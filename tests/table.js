@@ -115,9 +115,11 @@ async function run() {
     check(mc.w.players.length === 2 && mc.el('#playerOverviewContent').textContent.includes('Between stations') &&
         !('notes' in bus.data.tables[room].playerCharacters['uid-one']), 'Same-name players retain separate identities and private notes');
     a.click('#juiceUp');
+    a.click('#spendJuiceBtn');
     a.edit('#newStatusName', 'Ready');
     a.edit('#statusTier', '1');
     a.click('#createStatusBtn');
+    a.click('#closeJuiceModalBtn');
     a.click('#sendToMcBtn');
     await wait(25);
     mc.edit('#campaignSelect', mc.el('#campaignSelect').options[2].value, 'change');
@@ -273,13 +275,16 @@ async function run() {
     a.w.characterData.currentStatuses = [];
     a.click('#resetBtn');
     a.click('#juiceUp');
-    a.click('#spendJuiceBtn');
+    a.click('#juiceHouseRule');
+    a.click('#boostWithJuice');
     a.click('[data-move="resist"]');
     a.click('#rollBtn');
     const first = a.w.characterData.lastRoll;
     a.click('#rollBtn');
     check(first.juiceSpent === 1 && first.power === 1 && a.w.characterData.lastRoll.power === 0,
         'Spent Juice affects just the next regular roll');
+    check(first.juiceGained === 3, 'The optional house rule still awards three on a regular success');
+    a.click('#juiceHouseRule');
     const before = a.w.document.querySelectorAll('.move-icon');
     let count = 0;
     for (const move of before) {
@@ -288,6 +293,7 @@ async function run() {
             move.click();
             a.click('#rollBtn');
             const row = a.w.characterData.lastRoll;
+            if (row.move !== 'strike-a-pose' && row.juiceGained !== 0) throw Error('Unexpected Juice on ' + row.move);
             if (row.total === die * 2 && row.result === result && row.move === move.dataset.move) count++;
         }
     }
@@ -296,8 +302,115 @@ async function run() {
     check(reopened.w.recentRolls.length === 10 && reopened.w.players[0].rolls.length === 10,
         'Both MC histories stay bounded after a burst of rolls');
     await separateTables(reopened, room, a, b);
+    await testJuice();
     check(errors.length === 0, 'No uncaught application errors');
 }
+async function testJuice() {
+    const p = await client('player', 'pose');
+    const sheet = p.w.characterData;
+    const hit = async (die, options = []) => {
+        p.click('[data-move="strike-a-pose"]');
+        for (const option of options) p.click('#' + option);
+        p.w.Math.random = () => (die - .5) / 6;
+        p.click('#rollBtn');
+        await wait(550);
+    };
+    const tag = () => { p.edit('#newStoryTagName', 'Spotlight'); p.click('#createStoryTagBtn'); };
+    const finish = () => p.click('#closeJuiceModalBtn');
+    await hit(3);
+    check(!sheet.juice && !p.el('#juiceSpendingModal').open, 'A missed Strike a Pose gives no Juice or spending dialog');
+    await hit(4);
+    check(sheet.juice === 1 && p.el('#specialUpgrades').hidden, 'Zero Power at 7–9 still earns one Juice without upgrades');
+    tag();
+    finish();
+    p.click('#storyTagList button');
+    check(p.el('#totalPower').value === '1', 'A helpful story tag contributes one Power');
+    p.click('#resetBtn');
+    check(p.el('#totalPower').value === '0' && sheet.storyTags.length === 1, 'Reset deselects a tag without consuming it');
+    p.click('#storyTagList button:last-child');
+    await hit(4);
+    check(sheet.lastRoll.total === 7 && sheet.juice === 1 && !sheet.storyTags.length,
+        'An impeding temporary story tag applies −1 once and a negative-Power hit earns one Juice');
+    finish();
+    await hit(5);
+    check(sheet.juice === 3 && p.el('#modalJuiceCount').textContent === '2' && !p.el('#specialUpgrades').hidden,
+        'A 10+ earns two Juice without borrowing the previous balance');
+    const labels = [...p.w.document.querySelectorAll('#specialUpgrades .juice-choice')];
+    check(labels.length === 3 && labels.every(l => l.clientWidth > 180 && l.clientHeight >= 44 &&
+        l.scrollWidth <= l.clientWidth && l.scrollHeight <= l.clientHeight), 'All three upgrade labels wrap at phone width');
+    tag();
+    p.click('#prolongEffect');
+    p.click('#scaleUpEffect');
+    finish();
+    check(p.el('#closeJuiceModalBtn').disabled && !sheet.storyTags.length && sheet.juice === 3,
+        'An over-budget preview cannot spend Juice or change the sheet');
+    p.click('#scaleUpEffect');
+    p.click('#resetJuiceUpgrades');
+    check(!p.el('#prolongEffect').checked && p.el('#modalJuiceCount').textContent === '1' && sheet.juice === 3,
+        'Unchecked and reset choices restore the preview without erasing the tag');
+    p.click('#createdItemsList .juice-secondary');
+    check(p.el('#modalJuiceCount').textContent === '2' && p.el('#prolongEffect').disabled, 'Removing the effect also resets its upgrades');
+    tag();
+    p.click('#prolongEffect');
+    finish();
+    finish();
+    check(sheet.storyTags[0].isOngoing && sheet.juice === 1 && sheet.storyTags.length === 1,
+        'Confirm commits the selected upgrade and effect exactly once');
+    await hit(6);
+    check(sheet.lastRoll.juiceGained === 2 && !sheet.lastRoll.overdrive, 'Rolling 12 alone does not activate Overdrive');
+    tag();
+    p.click('#makeFlashier');
+    finish();
+    check(sheet.storyTags.length === 2 && sheet.storyTags[0].isOngoing && !sheet.storyTags[0].flashy &&
+        sheet.storyTags[1].flashy && sheet.storyTags[1].isTemporary, 'Same-name effects have independent upgrades');
+    await hit(6, ['poseOverdrive']);
+    check(sheet.lastRoll.juiceGained === 3 && sheet.lastRoll.overdrive, 'A 12+ in Overdrive earns at least three');
+    p.edit('#newStatusName', 'Ready');
+    p.edit('#statusTier', '2');
+    p.click('#createStatusBtn');
+    p.click('#prolongEffect');
+    finish();
+    check(sheet.currentStatuses[0].isPermanent && sheet.currentStatuses[0].tier === 2 && sheet.juice === 1,
+        'A two-tier status and one Overdrive upgrade cost exactly three');
+    await hit(4, ['poseVersatile']);
+    check(sheet.lastRoll.juiceGained === 2 && !p.el('#specialUpgrades').hidden && p.el('#statusPurchase').hidden,
+        'Love Is Versatile is conditional and only affects story tags');
+    finish();
+    p.click('#downtimePrepareBtn');
+    check(p.el('#modalJuiceCount').textContent === '3' && p.el('#specialUpgrades').hidden, 'Preparation has its own three-point budget');
+    p.edit('#newStatusName', 'Determined');
+    p.edit('#statusTier', '3');
+    p.click('#createStatusBtn');
+    finish();
+    p.click('#downtimeDeepenBtn');
+    p.edit('#deepenCluesSlider','2');
+    p.click('#confirmDeepenBtn');
+    check(sheet.clues === 2 && p.el('#modalJuiceCount').textContent === '1' && p.el('#storyPurchase').hidden,
+        'Deepen Relationship splits three points and opens relationship status spending');
+    finish();
+    p.click('#resetBtn');
+    check(sheet.juice === 4, 'Resetting the dice preserves unspent Juice');
+    p.click('#juiceHouseRule');
+    for (let n = 0; n < 4; n++) p.click('#boostWithJuice');
+    check(sheet.pendingJuice === 3 && sheet.juice === 1, 'House-rule boosts are opt-in and capped at three total');
+    p.click('#juiceHouseRule');
+    check(!sheet.pendingJuice && sheet.juice === 4 && p.el('#totalPower').value === '0', 'Disabling house rules refunds the unused boost');
+    p.click('#resetBtn');
+    p.click('[data-move="strike-a-pose"]');
+    p.click('#burnForGuaranteedHitBtn');
+    await wait(550);
+    check(sheet.lastRoll.guaranteedHit && sheet.lastRoll.juiceGained === 3 && sheet.lastRoll.total === 7 &&
+        p.el('#specialUpgrades').hidden && sheet.storyTags.length === 1 && sheet.storyTags[0].isTemporary &&
+        !sheet.burntTags.length, 'Burning an ongoing story tag spends just that tag and earns the guaranteed hit award');
+    finish();
+    p.edit('#theme0 .tag-input', 'Glass wings');
+    p.click('[data-move="resist"]');
+    const prior = sheet.juice;
+    p.click('#burnForGuaranteedHitBtn');
+    check(sheet.lastRoll.guaranteedHit && sheet.juice === prior, 'Guaranteed hits on other moves award no Juice');
+    p.close();
+}
+
 async function separateTables(first, original, a, b) {
     const other = await client('mc', 'other-host');
     const guest = await client('player', 'guest');

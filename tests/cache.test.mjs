@@ -37,7 +37,7 @@ for (const [name, root] of Object.entries({ mc, player })) {
             await wait;
         }
         assert.ok(claimed);
-        assert.deepEqual(current, new Set(['unrelated', 'queerz-' + other + '-v1', 'queerz-' + name + '-v2.2.0']));
+        assert.deepEqual(current, new Set(['unrelated', 'queerz-' + other + '-v1', 'queerz-' + name + '-v2.2.0-r2']));
         for (const request of [
             { method: 'GET', url: 'https://example.org/other/app.js' },
             { method: 'POST', url: scope + 'form' },

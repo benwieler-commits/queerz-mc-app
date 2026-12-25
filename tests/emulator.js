@@ -97,6 +97,36 @@ async function run() {
     await join(y, target);
     await until(() => y.el('#sceneInfo').textContent === 'Desert', 'Restore session');
     check(!errors.length && !b.w.recentRolls.length, 'Rejoining restores the correct scene and log');
+
+    // Use an actual player and MC with the emulator. Set deterministic dice
+    // only on this automatic test client, never in the hands-on rehearsal.
+    const hero = () => b.w.players.find(p => p.sessionId === y.w.currentUserId);
+    y.w.Math.random = () => 0.8;
+    y.click('[data-move="strike-a-pose"]');
+    y.click('#rollBtn');
+    await until(() => y.el('#juiceSpendingModal').open && hero()?.juice === 2 &&
+        b.el('#diceRollsContainer').textContent.includes('+2 Juice'), 'Strike a Pose');
+    y.edit('#newStoryTagName', 'Moonlit path');
+    y.click('#createStoryTagBtn');
+    y.click('#makeFlashier');
+    y.click('#resetJuiceUpgrades');
+    y.click('#prolongEffect');
+    await wait(1200);
+    check(hero().juice === 2 && !hero().playerTags.story.length && y.w.characterData.juice === 2,
+        'A preview and reset send no draft tags or charges to the MC');
+    y.click('#closeJuiceModalBtn');
+    await until(() => hero()?.juice === 0 && hero().playerTags.story.length === 1, 'Spend Juice');
+    check(hero().playerTags.story[0].isOngoing && !hero().playerTags.story[0].flashy &&
+        b.el('#playerOverviewContent').textContent.includes('Moonlit path · Ongoing') && b.w.recentRolls.length === 1,
+        'The MC sees the confirmed upgrade and cost exactly once');
+    y.click('#storyTagList button');
+    y.click('[data-move="resist"]');
+    y.click('#rollBtn');
+    await until(() => b.w.recentRolls.length === 2, 'Use tag');
+    check(b.w.recentRolls.some(r => r.move === 'resist' && r.total === 11 && r.power === 1 &&
+        r.tags.includes('Moonlit path') && !r.juiceGained) && y.w.characterData.storyTags.length === 1 &&
+        !y.w.characterData.juice && !a.w.recentRolls.some(r => r.sessionId === y.w.currentUserId),
+        'A relevant tag adds Power on the right table without awarding Juice on Resist');
 }
 
 (async () => {

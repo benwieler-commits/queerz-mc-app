@@ -18,7 +18,7 @@ const CORE_MOVES_REFERENCE = {
         name: 'Strike a Pose',
         trigger: 'Give self/ally positive status or make an impression',
         hardMove: 'HARD MOVE:\n• They don\'t buy it - impose negative status (tier 2-3)\n• Their reaction backfires - create major complication\n• Draw unwanted attention - introduce new threat\n• Expose vulnerability - take away protective tag',
-        softMove: 'SOFT MOVE (7-9 issues):\n• Limited Juice gain (reduce effectiveness)\n• Offer tough choice for upgrades\n• Status is temporary - will fade soon\n• Create minor complication or cost'
+        softMove: 'Strike a Pose hit\n• Grant Juice equal to Power, minimum 1.\n• Each story tag or positive status tier costs 1 Juice.\n• Effects are temporary. Upgrades require a 10+ or a specific improvement.'
     },
     'slay': {
         name: 'Slay',
@@ -277,7 +277,11 @@ function receiveRolls(player, rows, initial) {
 
 function rollDetails(roll) {
     const tags = Array.isArray(roll.tags) ? roll.tags.join(' · ') : '';
-    return [tags, roll.breakdown].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+    const award = Number(roll.juiceGained);
+    const juice = award > 0 ? '+' + award + ' Juice' +
+        (roll.overdrive ? ' · Overdrive' : '') + (roll.versatile ? ' · Love Is Versatile' : '') +
+        (roll.move === 'strike-a-pose' ? (roll.canUpgrade ? ' · Upgrades available' : '') : ' · House rule') : '';
+    return [tags, roll.breakdown, juice].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
 }
 
 function rollLabel(roll) {
@@ -1959,10 +1963,15 @@ function renderTags(player, type, editable = true) {
         const name = typeof tag === 'string' ? tag : tag.name || tag.rawString || 'Unnamed tag';
         const modifier = Number(tag.modifier) || (tag.positive ? 1 : -1) * Number(tag.tier);
         const tier = type === 'status' && modifier ? ' (' + (modifier > 0 ? '+' : '') + modifier + ')' : '';
+        const effect = owned ? '' : [
+            tag.isPermanent ? 'Permanent' : tag.isTemporary ? 'Temporary' : tag.isOngoing ? 'Ongoing' : '',
+            tag.scale === 'any' ? 'Any size' : Number(tag.scale) > 0 ? 'Scale +' + Number(tag.scale) : '',
+            tag.flashy === 'city' ? 'City spotlight' : tag.flashy ? 'Flashy' : ''
+        ].filter(Boolean).map(detail => ' · ' + detail).join('');
         const remove = owned && editable
             ? `<button type="button" class="remove-tag" aria-label="Remove tag" onclick="removeTagAt('${type}', ${index})">×</button>` : '';
         return `<div class="tag-badge neutral ${tag.burnt ? 'burnt-tag' : ''}">
-            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${owned ? '' : ' · Player'}${remove}</div>`;
+            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${effect}${owned ? '' : ' · Player'}${remove}</div>`;
     }
     return [...fromMC, ...fromPlayer].map(badge).join('') || '<span class="placeholder-text">No tags</span>';
 }
