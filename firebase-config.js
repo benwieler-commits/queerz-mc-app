@@ -39,53 +39,62 @@ try {
     console.error('❌ Firebase initialization failed:', error);
 }
 
-// Listen for player character data (when players send their characters)
-if (database) {
-    const playerCharsRef = ref(database, 'playerCharacters');
-    onValue(playerCharsRef, (snapshot) => {
-        const data = snapshot.val();
-        if (data) {
-            console.log('📥 Player character data received:', Object.keys(data));
-            // You can process player characters here if needed
-        }
-    });
-    
-    console.log('✅ MC App ready to broadcast and receive player data');
+// Start and tear down live reads with the Firebase auth session. Calling
+// goOnline() alone says nothing about whether sign-in or reads succeeded.
+let auth;
+let connected = false;
+const listeners = new Set();
+const failures = new Set();
+window.currentUserId = null;
+
+function refreshBadge() {
+    const badge = document.getElementById('connBadge');
+    if (!badge) return;
+    const live = connected && window.currentUserId && !failures.size;
+    badge.textContent = failures.size ? 'Sync error' : !connected ? 'Offline'
+        : live ? 'Live sync' : 'Signing in…';
+    badge.title = [...failures].join(', ');
 }
 
-// Anonymous authentication for MC users
-let auth;
-try {
+export function syncError(source, error) {
+    if (error) {
+        failures.add(source);
+        console.error(source, error);
+    } else {
+        failures.delete(source);
+    }
+    refreshBadge();
+}
+
+export function whenAuthenticated(start) {
+    let stop;
+    function restart() {
+        stop?.();
+        stop = window.currentUserId ? start() : null;
+    }
+    listeners.add(restart);
+    restart();
+    return () => { listeners.delete(restart); stop?.(); };
+}
+
+if (database) {
     auth = getAuth(app);
-    window.currentUserId = null;
-
-    // Sign in anonymously
-    signInAnonymously(auth).then(() => {
-        console.log('✅ Signed in anonymously for MC operations');
-    }).catch((error) => {
-        console.error('❌ Anonymous sign-in failed:', error);
+    onValue(ref(database, '.info/connected'), snapshot => {
+        connected = snapshot.val() === true;
+        refreshBadge();
     });
-
-    // Track auth state
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, user => {
+        window.currentUserId = user?.uid || null;
+        syncError('Sign-in failed', null);
+        listeners.forEach(restart => restart());
         if (user) {
-            window.currentUserId = user.uid;
-            console.log('✅ MC authenticated:', user.uid);
-
-            // Dispatch custom event so app.js can reload campaigns
             window.dispatchEvent(new CustomEvent('firebaseAuthReady', {
                 detail: { userId: user.uid }
             }));
         } else {
-            window.currentUserId = null;
+            signInAnonymously(auth).catch(error => syncError('Sign-in failed', error));
         }
-    });
-} catch (error) {
-    console.error('❌ Auth initialization failed:', error);
+    }, error => syncError('Sign-in failed', error));
 }
 
-// Export for campaign-manager-mc.js compatibility
-// firebase-broadcast.js expects 'db'
-// app.js uses window.firebaseDatabase
-// campaign-manager-mc.js expects { database, ref, set, get, push, onValue }
 export { database, db, ref, set, get, push, onValue, auth };

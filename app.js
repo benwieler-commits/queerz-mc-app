@@ -3,7 +3,7 @@
 // Main Application Logic
 // ===================================
 
-import { broadcast, listenToPlayers, listenToPlayerRolls } from './firebase-broadcast.js';
+import { broadcast, listenToPlayers, listenToPlayerRolls, formatStatusTag } from './firebase-broadcast.js';
 import {
     createCampaign,
     addScene,
@@ -121,6 +121,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Load campaigns
     await loadCampaigns();
+    if (currentSession.campaign) restoreSession(currentSession);
+    renderDowntime();
 
     // Initialize UI
     renderPlayers();
@@ -134,9 +136,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Listen for player data from Player App
     setupPlayerListener();
 
-    // Listen for player rolls
-    setupRollsListener();
-
     console.log('✅ MC Companion initialized');
 });
 
@@ -144,149 +143,146 @@ document.addEventListener('DOMContentLoaded', async () => {
 // PLAYER DATA SYNC FROM PLAYER APP
 // ===================================
 
-function setupPlayerListener() {
-    listenToPlayers((playerData) => {
-        console.log('📥 Syncing player data from Player App:', playerData);
+const rollSubscriptions = new Map();
+const openedAt = Date.now();
 
-        // playerData structure from Player App:
-        // playerCharacters/[uid]: {
-        //   name: string,
-        //   pronouns: string,
-        //   portraitUrl: string,
-        //   currentStatuses: [],
-        //   storyTags: [],
-        //   juice: number,
-        //   themes: []
-        // }
-
-        Object.entries(playerData).forEach(([playerId, data]) => {
-            const playerName = data.name || playerId || 'Unnamed Character';
-
-            // Find existing player or create new one
-            let player = players.find(p => p.name === playerName);
-
-            if (!player) {
-                // New player - add to spotlight
-                player = {
-                    name: playerName,
-                    pronouns: data.pronouns || '',
-                    portraitUrl: data.portraitUrl || '',
-                    juice: data.juice || 0,
-                    themes: data.themes || [],
-                    tags: {
-                        story: [],
-                        status: []
-                    },
-                    rolls: []
-                };
-                players.push(player);
-                console.log(`✅ Added new player from Player App: ${playerName}`);
-            } else {
-                // Ensure rolls array exists for existing players
-                if (!player.rolls) player.rolls = [];
-                // Update existing player data
-                if (data.pronouns) player.pronouns = data.pronouns;
-                if (data.portraitUrl) player.portraitUrl = data.portraitUrl;
-                if (data.juice !== undefined) player.juice = data.juice;
-                if (data.themes) player.themes = data.themes;
-            }
-
-            // Sync story tags from Player App
-            if (data.storyTags && Array.isArray(data.storyTags)) {
-                data.storyTags.forEach(tag => {
-                    if (!player.tags.story.includes(tag)) {
-                        player.tags.story.push(tag);
-                    }
-                });
-            }
-
-            // Sync status tags from Player App (currentStatuses → status tags)
-            if (data.currentStatuses && Array.isArray(data.currentStatuses)) {
-                data.currentStatuses.forEach(tag => {
-                    if (!player.tags.status.includes(tag)) {
-                        player.tags.status.push(tag);
-                    }
-                });
-            }
-        });
-
-        // Update UI
-        renderPlayers();
-        renderPlayerOverview();
-        saveToLocalStorage();
-    });
-
-    console.log('✅ Player listener setup - MC App ready to receive player broadcasts');
+function escapeHtml(value) {
+    return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// ===================================
-// PLAYER ROLLS LISTENER
-// ===================================
+function playerLabel(player) {
+    if (!player.sessionId || !players.some(other => other !== player && other.name === player.name)) {
+        return player.name;
+    }
+    return player.name + ' · ' + player.sessionId.slice(-4);
+}
 
-function setupRollsListener() {
-    listenToPlayerRolls((rollsData) => {
-        console.log('🎲 Received player rolls:', rollsData);
-
-        // rollsData structure:
-        // playerRolls/[playerName]: {
-        //   move: string,
-        //   dice: [num, num],
-        //   power: number,
-        //   total: number,
-        //   result: string,
-        //   resultType: 'hit'|'partial'|'miss',
-        //   timestamp: number
-        // }
-
-        Object.entries(rollsData).forEach(([playerName, rollData]) => {
-            // Find the player
-            const player = players.find(p => p.name === playerName);
-            if (!player) {
-                console.warn(`Roll received for unknown player: ${playerName}`);
-                return;
-            }
-
-            // Ensure rolls array exists
-            if (!player.rolls) player.rolls = [];
-
-            // Check if this is a new roll (not already processed)
-            const isDuplicate = player.rolls.some(r =>
-                r.timestamp === rollData.timestamp &&
-                r.move === rollData.move
-            );
-
-            if (!isDuplicate) {
-                // Add roll to player's history
-                player.rolls.push(rollData);
-
-                // Keep only last 10 rolls
-                if (player.rolls.length > 10) {
-                    player.rolls = player.rolls.slice(-10);
-                }
-
-                // Add to recent rolls for main panel display
-                recentRolls.unshift({
-                    playerName: playerName,
-                    ...rollData
-                });
-
-                // Keep only last 10 recent rolls
-                if (recentRolls.length > 10) {
-                    recentRolls = recentRolls.slice(0, 10);
-                }
-
-                // Show notification
-                showRollNotification(playerName, rollData);
-
-                // Update UI
-                renderPlayerOverview();
-                renderDiceRolls();
-                saveToLocalStorage();
-            }
-        });
+// The roster key belongs to the Firebase user. A name can be shared by
+// several people, or change when someone edits their character.
+function syncPlayer(uid, data) {
+    const name = data.name || 'Unnamed Character';
+    let player = players.find(p => p.sessionId === uid);
+    if (!player) {
+        // Adopt an existing manual/legacy slot at most once.
+        player = players.find(p => !p.sessionId && p.name === name);
+        if (!player) {
+            player = { tags: { story: [], status: [] }, rolls: [] };
+            players.push(player);
+        }
+    }
+    if (player.characterId && data.characterId && player.characterId !== data.characterId) {
+        if (players[activePlayerIndex] === player) activePlayerIndex = -1;
+        player.tags = { story: [], status: [] };
+        player.rolls = [];
+    }
+    Object.assign(player, {
+        characterId: data.characterId || null,
+        houseAffiliation: data.houseAffiliation || '', houseBasicAttack: data.houseBasicAttack || '',
+        signatureThemeIndex: data.signatureThemeIndex ?? 0,
+        sessionId: uid, name, pronouns: data.pronouns || '', portraitUrl: data.portraitUrl || '',
+        juice: data.juice ?? 0, clues: data.clues ?? 0, themes: data.themes || []
     });
+    player.rolls = player.rolls || [];
+    player.tags = player.tags || {};
+    // Only the MC's own tags travel back down. Older saves mixed player
+    // objects into this list. Replace the player snapshot, even when empty.
+    for (const type of ['story', 'status']) {
+        player.tags[type] = (player.tags[type] || []).filter(tag => tag && !tag.playerCreated);
+    }
+    player.playerTags = {
+        story: Array.isArray(data.storyTags) ? data.storyTags.filter(Boolean) : [],
+        status: Array.isArray(data.currentStatuses) ? data.currentStatuses.filter(Boolean) : []
+    };
+    return player;
+}
 
-    console.log('✅ Rolls listener setup - MC App ready to receive player rolls');
+function setupPlayerListener() {
+    let first = true;
+    listenToPlayers(roster => {
+        for (const [uid, stop] of rollSubscriptions) {
+            if (!roster[uid]) {
+                stop();
+                rollSubscriptions.delete(uid);
+            }
+        }
+        for (const [uid, data] of Object.entries(roster)) {
+            if (!data || typeof data !== 'object') continue;
+            const player = syncPlayer(uid, data);
+            if (data.lastRoll?.timestamp) receiveRolls(player, [data.lastRoll], first);
+            if (!rollSubscriptions.has(uid)) {
+                const stop = listenToPlayerRolls(uid, (rows, initial) => {
+                    // A session load can replace the player object.
+                    const current = players.find(p => p.sessionId === uid);
+                    if (current) receiveRolls(current, rows, initial);
+                });
+                rollSubscriptions.set(uid, stop);
+            }
+        }
+        first = false;
+        renderPlayers();
+        renderPlayerOverview();
+    });
+}
+
+function rollId(roll) {
+    return roll.id || (roll.timestamp + ':' + roll.move);
+}
+
+function receiveRolls(player, rows, initial) {
+    let changed = false;
+    for (const row of rows.sort((a, b) => a.timestamp - b.timestamp)) {
+        if (row.characterId && player.characterId && row.characterId !== player.characterId) continue;
+        const timestamp = Number(row.timestamp);
+        const total = Number(row.total ?? row.roll);
+        if (!Number.isFinite(timestamp) || !Number.isFinite(total)) continue;
+        const move = row.move || row.moveId || 'Unknown move';
+        const result = total < 7 ? 'miss' : total < 10 ? 'partial' : 'success';
+        const roll = {
+            ...row, timestamp, total, move, result, resultType: result,
+            dice: Array.isArray(row.dice) ? row.dice : [],
+            power: Number(row.power ?? row.modifier) || 0,
+            sessionId: player.sessionId, playerName: row.characterName || player.name
+        };
+        const id = rollId(roll);
+        if (player.rolls.some(r => rollId(r) === id)) continue;
+        // The live query is wider than the visible ten. Never replay rows
+        // that have already aged out of this player's history.
+        if (player.rolls.length >= 10 && timestamp < player.rolls[0].timestamp) continue;
+        player.rolls.push(roll);
+        player.rolls.sort((a, b) => a.timestamp - b.timestamp);
+        if (player.rolls.length > 10) player.rolls.shift();
+        if (!recentRolls.some(r => r.sessionId === player.sessionId && rollId(r) === id)) {
+            recentRolls.push(roll);
+            recentRolls.sort((a, b) => b.timestamp - a.timestamp);
+            recentRolls.splice(10);
+            if (!initial || timestamp >= openedAt) showRollNotification(rollLabel(roll), roll);
+        }
+        changed = true;
+    }
+    if (changed) {
+        renderPlayerOverview();
+        renderDiceRolls();
+        saveToLocalStorage();
+    }
+}
+
+function rollDetails(roll) {
+    const tags = Array.isArray(roll.tags) ? roll.tags.join(' · ') : '';
+    return [tags, roll.breakdown].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+}
+
+function rollLabel(roll) {
+    const player = players.find(p => p.sessionId === roll.sessionId && p.name === roll.playerName);
+    return player ? playerLabel(player) : roll.playerName;
+}
+
+function formatRoll(roll) {
+    if (roll.guaranteedHit) return 'Guaranteed hit · Power ' + Number(roll.power);
+    if (!roll.dice || roll.dice.length < 2) return 'Total';
+    const power = Number(roll.power) || 0;
+    return Number(roll.dice[0]) + ' + ' + Number(roll.dice[1]) +
+        (power < 0 ? ' − ' : ' + ') + Math.abs(power);
 }
 
 // ===================================
@@ -332,12 +328,66 @@ function loadFromLocalStorage() {
     }
 }
 
+// Named saves and downloaded JSON must not share nested references with
+// the live table. Only store clock values, not the chapter's entire script.
+function captureSession(name = currentSession.name) {
+    const { active, youAreEnough, proveYourWorth } = innerSpaceClocks;
+    return {
+        name, campaign: { id: currentCampaignId, arc: currentArc, chapter: currentChapter },
+        players, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
+        script: currentScriptState, usedTags, downtime: isDowntimeActive,
+        clocks: { active, youAreEnough, proveYourWorth }
+    };
+}
+
+function copy(value) {
+    return JSON.parse(JSON.stringify(value));
+}
+
+function restoreSession(saved) {
+    const state = copy(saved);
+    currentSession = state;
+    currentCampaignId = state.campaign?.id || null;
+    currentArc = state.campaign?.arc || 'arc-1';
+    currentChapter = state.campaign?.chapter || 1;
+    players = state.players || [];
+    activePlayerIndex = players[state.activePlayerIndex] ? state.activePlayerIndex : -1;
+    recentRolls = state.recentRolls || [];
+    checkpoints = state.checkpoints || [];
+    counters = state.counters || { ignorance: { current: 0 }, acceptance: { current: 0 }, rejection: { current: 0 } };
+    encounterState = state.encounterState || { active: false, enemies: [], enemyTrackers: {} };
+    isDowntimeActive = !!state.downtime;
+    usedTags = state.usedTags || {};
+    currentScriptState = { branchChoices: {}, counterStates: {}, ...state.script };
+    innerSpaceClocks.data = null;
+    innerSpaceClocks.active = !!state.clocks?.active;
+    innerSpaceClocks.youAreEnough = Math.max(0, Number(state.clocks?.youAreEnough) || 0);
+    innerSpaceClocks.proveYourWorth = Math.max(0, Number(state.clocks?.proveYourWorth) || 0);
+    document.getElementById('campaignSelect').value = currentCampaignId || '';
+    document.getElementById('arcSelect').value = currentArc;
+    document.getElementById('chapterSelect').value = currentChapter;
+    if (currentCampaignId && campaigns[currentCampaignId]) {
+        loadCampaignScript(currentCampaignId, true);
+        populateEnvironmentSelect(currentCampaignId);
+        populateNpcSelect(currentCampaignId);
+        populateMusicSelect(currentCampaignId);
+    } else {
+        document.getElementById('scriptTabs').innerHTML = '';
+        document.getElementById('scriptContent').textContent = 'Select a campaign to load its script.';
+    }
+    renderDowntime();
+    renderPlayers();
+    renderPlayerOverview();
+    renderCheckpoints();
+    renderDiceRolls();
+    renderEncounterPanel();
+    updateCounterDisplays();
+    updateInnerSpaceDisplay();
+}
+
 function saveToLocalStorage() {
     try {
-        currentSession.players = players;
-        currentSession.checkpoints = checkpoints;
-        currentSession.counters = counters;
-        currentSession.encounterState = encounterState;
+        currentSession = captureSession();
 
         localStorage.setItem('mcApp_players_v2', JSON.stringify(players));
         localStorage.setItem('mcApp_checkpoints', JSON.stringify(checkpoints));
@@ -413,7 +463,7 @@ let currentScriptState = {
     counterStates: {}
 };
 
-function loadCampaignScript(campaignId) {
+function loadCampaignScript(campaignId, restoring = false) {
     const campaign = campaigns[campaignId];
     if (!campaign) return;
 
@@ -428,8 +478,7 @@ function loadCampaignScript(campaignId) {
         scriptPanelTitle.textContent = campaign.name || 'Campaign Script';
     }
 
-    // Get first chapter
-    const chapter = campaign.chapters && campaign.chapters[0];
+    const chapter = campaign.chapters?.find(item => item.number === currentChapter) || campaign.chapters?.[0];
     if (!chapter) {
         scriptContent.innerHTML = '<p class="placeholder-text">No chapter content available</p>';
         return;
@@ -458,14 +507,17 @@ function loadCampaignScript(campaignId) {
     tabs.push({ id: 'aftermath', label: 'Aftermath' });
     tabs.push({ id: 'scaling', label: 'Scaling' });
 
-    tabs.forEach((tab, index) => {
+    const initial = tabs.find(tab => tab.id === currentScriptState.tab) || tabs[0];
+    tabs.forEach(tab => {
         const tabBtn = document.createElement('button');
-        tabBtn.className = `tab-btn ${index === 0 ? 'active' : ''}`;
+        tabBtn.className = `tab-btn ${tab === initial ? 'active' : ''}`;
         tabBtn.textContent = tab.label;
         tabBtn.onclick = () => {
             // Remove active from all tabs
             scriptTabs.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             tabBtn.classList.add('active');
+            currentScriptState.tab = tab.id;
+            saveToLocalStorage();
             if (tab.sceneData) {
                 displayScriptTab(chapter, tab.id, tab.sceneData);
             } else {
@@ -475,11 +527,8 @@ function loadCampaignScript(campaignId) {
         scriptTabs.appendChild(tabBtn);
     });
 
-    // Display overview by default
-    displayScriptTab(chapter, 'overview');
-
-    // Load checkpoints from campaign JSON if available
-    loadCampaignCheckpoints(campaign);
+    displayScriptTab(chapter, initial.id, initial.sceneData);
+    if (!restoring) loadCampaignCheckpoints(campaign);
 }
 
 // Load checkpoints from campaign JSON
@@ -615,7 +664,8 @@ function populateMusicSelect(campaignId) {
 // Helper function to render counter bubbles
 function renderCounterBubbles(type, limit, sceneId) {
     const stateKey = `${type}-${sceneId}`;
-    const currentState = currentScriptState.counterStates[stateKey] || 0;
+    const inner = sceneId === 'innerspace';
+    const currentState = inner ? innerSpaceClocks[type] : currentScriptState.counterStates[stateKey] || 0;
 
     let bubbles = '';
     for (let i = 0; i < limit; i++) {
@@ -623,10 +673,8 @@ function renderCounterBubbles(type, limit, sceneId) {
         bubbles += `<div class="counter-bubble ${filled}" data-counter="${type}" data-scene="${sceneId}" data-index="${i}"></div>`;
     }
 
-    const label = type === 'ignorance' ? 'Ignorance Limit' :
-                  type === 'youAreEnough' ? 'You Are Enough' :
-                  type === 'proveYourWorth' ? 'Prove Your Worth' :
-                  type === 'acceptance' ? 'Acceptance' : 'Rejection';
+    const label = inner ? clockSpecs()[type].label :
+        type === 'ignorance' ? 'Ignorance Limit' : type === 'acceptance' ? 'Acceptance' : 'Rejection';
     const color = type === 'ignorance' ? '#E89B9B' :
                   type === 'youAreEnough' ? '#4A7C7E' :
                   type === 'proveYourWorth' ? '#8B5A5A' :
@@ -761,17 +809,15 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
             loadInnerSpaceData(chapter);
 
             if (chapter.innerSpace) {
-                // Render youAreEnough/proveYourWorth counters for Inner Space
-                const youAreEnoughLimit = chapter.innerSpace.counters?.youAreEnough?.triggers?.length || 7;
-                const proveYourWorthLimit = chapter.innerSpace.counters?.proveYourWorth?.triggers?.length || 6;
+                const specs = clockSpecs();
 
                 html = `
                     <div class="innerspace-content">
                         <h2 style="color: #E89B9B;">Inner Space</h2>
 
                         <div class="innerspace-counters" style="margin: 20px 0; padding: 15px; background: rgba(74, 124, 126, 0.1); border-radius: 10px;">
-                            ${renderCounterBubbles('youAreEnough', youAreEnoughLimit, 'innerspace')}
-                            ${renderCounterBubbles('proveYourWorth', proveYourWorthLimit, 'innerspace')}
+                            ${renderCounterBubbles('youAreEnough', specs.youAreEnough.max, 'innerspace')}
+                            ${renderCounterBubbles('proveYourWorth', specs.proveYourWorth.max, 'innerspace')}
                         </div>
 
                         <div class="script-text" style="line-height: 1.7; margin: 20px 0;">
@@ -798,24 +844,13 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                         ${chapter.innerSpace.counters ? `
                             <h3 style="color: #E89B9B; margin-top: 30px;">Counter Triggers</h3>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
-                                ${chapter.innerSpace.counters.youAreEnough ? `
-                                    <div style="background: rgba(74, 124, 126, 0.15); padding: 15px; border-radius: 10px;">
-                                        <h4 style="color: #4A7C7E; margin-bottom: 10px;">You Are Enough</h4>
-                                        <p style="font-size: 14px; margin-bottom: 10px;">${chapter.innerSpace.counters.youAreEnough.description || ''}</p>
-                                        ${chapter.innerSpace.counters.youAreEnough.triggers ? `
-                                            <ul style="font-size: 13px;">${chapter.innerSpace.counters.youAreEnough.triggers.map(t => `<li style="margin: 5px 0;">${t}</li>`).join('')}</ul>
-                                        ` : ''}
+                                ${Object.values(specs).map(spec => `
+                                    <div class="point-guide">
+                                        <h4>${spec.label} · ${spec.max}</h4>
+                                        <p>${spec.description || ''}</p>
+                                        <ul>${spec.triggers.map(t => `<li>${t}</li>`).join('')}</ul>
                                     </div>
-                                ` : ''}
-                                ${chapter.innerSpace.counters.proveYourWorth ? `
-                                    <div style="background: rgba(139, 90, 90, 0.15); padding: 15px; border-radius: 10px;">
-                                        <h4 style="color: #8B5A5A; margin-bottom: 10px;">Prove Your Worth</h4>
-                                        <p style="font-size: 14px; margin-bottom: 10px;">${chapter.innerSpace.counters.proveYourWorth.description || ''}</p>
-                                        ${chapter.innerSpace.counters.proveYourWorth.triggers ? `
-                                            <ul style="font-size: 13px;">${chapter.innerSpace.counters.proveYourWorth.triggers.map(t => `<li style="margin: 5px 0;">${t}</li>`).join('')}</ul>
-                                        ` : ''}
-                                    </div>
-                                ` : ''}
+                                `).join('')}
                             </div>
                         ` : ''}
                     </div>
@@ -839,7 +874,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                                         <input type="radio" name="aftermath-outcome" value="${outcome.condition}"
                                             onchange="handleAftermathSelection('${outcome.condition}')"
                                             ${currentScriptState.branchChoices['aftermath'] === outcome.condition ? 'checked' : ''}>
-                                        <h3 style="display: inline; color: #F4D35E; text-transform: capitalize; margin-left: 10px;">${outcome.condition} Outcome</h3>
+                                        <h3 style="display: inline; color: #F4D35E; text-transform: capitalize; margin-left: 10px;">${outcome.condition} Outcome${outcome.nextVariation ? ' · Chapter 2, Variation ' + outcome.nextVariation : ''}</h3>
                                     </label>
                                     <p style="line-height: 1.7; margin: 15px 0;">${outcome.description}</p>
                                     ${outcome.consequences && outcome.consequences.length > 0 ? `
@@ -927,6 +962,11 @@ function attachCounterListeners() {
             const type = this.dataset.counter;
             const sceneId = this.dataset.scene;
             const index = parseInt(this.dataset.index);
+            if (sceneId === 'innerspace') {
+                innerSpaceClocks.active = true;
+                setClock(type, this.classList.contains('filled') ? index : index + 1);
+                return;
+            }
             const stateKey = `${type}-${sceneId}`;
 
             // Toggle: if clicking a filled bubble, empty from that point
@@ -1297,26 +1337,8 @@ function getSelectedPlayer() {
     return players[activePlayerIndex];
 }
 
-// Parse status tag and format for Player App
-// Converts "Shaken (-1 Ongoing)" → "shaken-1"
-// Converts "Wounded" → "wounded-2" (default penalty)
-function formatStatusForBroadcast(status) {
-    // Extract the tag name (before any parentheses)
-    const tagName = status.split('(')[0].trim();
-
-    // Convert to kebab-case (lowercase with hyphens)
-    const kebabCase = tagName
-        .toLowerCase()
-        .replace(/\s+/g, '-')
-        .replace(/[^a-z0-9-]/g, '');
-
-    // Extract numeric modifier from patterns like "(-1 Ongoing)" or "(-2 to Resist)"
-    const modifierMatch = status.match(/\(-?(\d+)/);
-    const modifier = modifierMatch ? modifierMatch[1] : '2'; // Default to -2 if no modifier specified
-
-    // Return in format "tag-name-modifier" (e.g., "shaken-1")
-    return `${kebabCase}-${modifier}`;
-}
+// Use one tier parser in quick actions and in the two broadcast paths.
+const formatStatusForBroadcast = formatStatusTag;
 
 function applyStatusToPlayer(player, status) {
     // Add ongoing status to player (MC-controlled, applies as penalty until removed)
@@ -1394,7 +1416,7 @@ function showRollNotification(playerName, rollData) {
 
     // Get move-specific prompts from Core Moves Reference
     const moveKey = rollData.move || rollData.moveId;
-    const moveReference = CORE_MOVES_REFERENCE[moveKey];
+    const moveReference = Object.prototype.hasOwnProperty.call(CORE_MOVES_REFERENCE, moveKey) ? CORE_MOVES_REFERENCE[moveKey] : null;
 
     // Check for miss/failure (6 or less)
     if (rollResult.includes('miss') || rollResult.includes('fail') || rollData.total <= 6) {
@@ -1438,17 +1460,18 @@ function showRollNotification(playerName, rollData) {
 
     notification.innerHTML = `
         <div class="roll-notif-header ${notificationClass}">
-            <h3>🎲 ${playerName} rolled ${rollData.moveName || rollData.move}</h3>
+            <h3>🎲 ${escapeHtml(playerName)} rolled ${escapeHtml(rollData.moveName || rollData.move)}</h3>
             <button class="close-notif-btn" onclick="this.parentElement.parentElement.remove()">×</button>
         </div>
         <div class="roll-notif-body">
             <div class="roll-result" style="color: ${resultColor};">
-                <strong>Roll:</strong> ${rollData.dice[0]} + ${rollData.dice[1]} ${rollData.power >= 0 ? '+' : ''}${rollData.power} = ${rollData.total}
+                <strong>Roll:</strong> ${formatRoll(rollData)} = ${rollData.total}
                 ${rollData.burntTagUsed ? ' 🔥 (Burnt Tag)' : ''}
             </div>
             <div class="roll-outcome" style="color: ${resultColor}; font-weight: bold; font-size: 1.2rem; margin: 8px 0;">
-                ${rollData.resultText || rollData.result || 'Roll Complete'}
+                ${escapeHtml(rollData.resultText || rollData.result || 'Roll Complete')}
             </div>
+            ${rollDetails(rollData)}
             <div class="mc-move-prompt" style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; margin-top: 8px;">
                 ${mcMovePrompt}
             </div>
@@ -1471,6 +1494,7 @@ function showRollNotification(playerName, rollData) {
 
 // Render Dice Rolls Panel
 function renderDiceRolls() {
+    window.recentRolls = recentRolls;
     const container = document.getElementById('diceRollsContainer');
     if (!container) return;
 
@@ -1485,7 +1509,7 @@ function renderDiceRolls() {
 
         // Get move-specific prompts from Core Moves Reference
         const moveKey = roll.move || roll.moveId;
-        const moveReference = CORE_MOVES_REFERENCE[moveKey];
+        const moveReference = Object.prototype.hasOwnProperty.call(CORE_MOVES_REFERENCE, moveKey) ? CORE_MOVES_REFERENCE[moveKey] : null;
 
         // Determine result type from roll data
         const rollResult = (roll.result || roll.resultType || '').toLowerCase();
@@ -1533,8 +1557,8 @@ function renderDiceRolls() {
             <div class="dice-roll-card" style="background: ${bgColor}; border: 2px solid ${borderColor};">
                 <div class="roll-card-header">
                     <div class="roll-player-info">
-                        <strong style="color: #F4D35E; font-size: 1.1rem;">${roll.playerName}</strong>
-                        <span style="color: #E89B9B; font-size: 0.9rem; margin-left: 10px;">${roll.move}</span>
+                        <strong style="color: #F4D35E; font-size: 1.1rem;">${escapeHtml(rollLabel(roll))}</strong>
+                        <span style="color: #E89B9B; font-size: 0.9rem; margin-left: 10px;">${escapeHtml(roll.moveName || roll.move)}</span>
                     </div>
                     <span style="color: #888; font-size: 0.85rem;">${timestamp}</span>
                 </div>
@@ -1542,14 +1566,15 @@ function renderDiceRolls() {
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
                         <span style="font-size: 1.5rem;">${moveIcon}</span>
                         <span style="color: #F5EFE6; font-size: 1rem;">
-                            🎲 ${roll.dice[0]} + ${roll.dice[1]} ${roll.power >= 0 ? '+' : ''}${roll.power} = <strong style="color: ${resultColor}; font-size: 1.2rem;">${roll.total}</strong>
+                            🎲 ${formatRoll(roll)} = <strong style="color: ${resultColor}; font-size: 1.2rem;">${Number(roll.total)}</strong>
                             ${roll.burntTagUsed ? ' 🔥' : ''}
                         </span>
                     </div>
                     <div style="color: ${resultColor}; font-weight: bold; font-size: 0.95rem; margin-bottom: 8px;">
-                        ${roll.result}
+                        ${escapeHtml(roll.result)}
                     </div>
                 </div>
+                ${rollDetails(roll)}
                 <div class="mc-move-suggestion" style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; border-left: 3px solid ${borderColor};">
                     <div style="color: #F5EFE6; font-size: 0.9rem; line-height: 1.4;">
                         ${mcMovePrompt}
@@ -1716,7 +1741,11 @@ window.handleBranchSelection = function(sceneNumber, nextScene, label) {
 
 // Handle aftermath outcome selection
 window.handleAftermathSelection = function(outcome) {
-    currentScriptState.branchChoices['aftermath'] = outcome;
+    currentScriptState.branchChoices.aftermath = outcome;
+    const chapter = campaigns[currentCampaignId]?.chapters?.find(c => c.number === currentScriptState.chapterId);
+    const chosen = chapter?.aftermath?.outcomes?.find(option => option.condition === outcome);
+    currentScriptState.nextVariation = chosen?.nextVariation || null;
+    if (chosen?.nextVariation) showNotification('Chapter 2 · Variation ' + chosen.nextVariation);
     console.log(`Aftermath outcome selected: ${outcome}`);
     saveToLocalStorage();
 };
@@ -1726,6 +1755,7 @@ window.handleAftermathSelection = function(outcome) {
 // ===================================
 
 function renderPlayers() {
+    window.players = players;
     const spotlightPlayers = document.getElementById('spotlightPlayers');
     if (!spotlightPlayers) return;
 
@@ -1739,7 +1769,7 @@ function renderPlayers() {
             playerBtn.classList.add('active');
         }
 
-        playerBtn.innerHTML = `${player.name} <span class="remove-player" data-index="${index}">×</span>`;
+        playerBtn.innerHTML = `${escapeHtml(playerLabel(player))} <span class="remove-player" data-index="${index}">×</span>`;
 
         playerBtn.addEventListener('click', (e) => {
             if (e.target.classList.contains('remove-player')) {
@@ -1811,12 +1841,12 @@ function updatePlayerTagsDisplay() {
 
     const player = players[activePlayerIndex];
     const html = `
-        <h4 style="color: #F4D35E; margin-bottom: 15px;">Tags for ${player.name}</h4>
+        <h4 style="color: #F4D35E; margin-bottom: 15px;">Tags for ${escapeHtml(playerLabel(player))}</h4>
 
         <div class="tag-section">
             <h4>Story Tags</h4>
             <div class="tags-display" id="storyTagsDisplay">
-                ${renderTags(player.tags.story, 'story')}
+                ${renderTags(player, 'story')}
                 <button class="add-tag-btn" onclick="showAddTagDialog('story')">+ Add Story Tag</button>
                 <button class="add-tag-btn" onclick="showBroadcastTagDialog('story')" style="background: rgba(232, 155, 155, 0.3); margin-left: 5px;" title="Apply tag to all players">📢 Broadcast Tag</button>
             </div>
@@ -1826,7 +1856,7 @@ function updatePlayerTagsDisplay() {
         <div class="tag-section">
             <h4>Status Tags <span style="font-size: 0.8em; color: #E89B9B; font-weight: normal;">(Ongoing Penalties - Click × to Remove)</span></h4>
             <div class="tags-display" id="statusTagsDisplay">
-                ${renderTags(player.tags.status, 'status')}
+                ${renderTags(player, 'status')}
                 <button class="add-tag-btn" onclick="showAddTagDialog('status')">+ Add Status Tag</button>
                 <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" style="background: rgba(232, 155, 155, 0.3); margin-left: 5px;" title="Apply tag to all players">📢 Broadcast Tag</button>
             </div>
@@ -1862,35 +1892,31 @@ function renderQuickStoryTagButtons() {
     `;
 }
 
-function renderTags(tags, type) {
-    if (!tags || tags.length === 0) {
-        return '<span class="placeholder-text">No tags</span>';
+function renderTags(player, type, editable = true) {
+    const fromMC = player.tags[type] || [];
+    const fromPlayer = player.playerTags?.[type] || [];
+    function badge(tag, index) {
+        const owned = index < fromMC.length;
+        const name = typeof tag === 'string' ? tag : tag.name || tag.rawString || 'Unnamed tag';
+        const modifier = Number(tag.modifier) || (tag.positive ? 1 : -1) * Number(tag.tier);
+        const tier = type === 'status' && modifier ? ' (' + (modifier > 0 ? '+' : '') + modifier + ')' : '';
+        const remove = owned && editable
+            ? `<button type="button" class="remove-tag" aria-label="Remove tag" onclick="removeTagAt('${type}', ${index})">×</button>` : '';
+        return `<div class="tag-badge neutral ${tag.burnt ? 'burnt-tag' : ''}">
+            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${owned ? '' : ' · Player'}${remove}</div>`;
     }
-
-    return tags.map(tag => {
-        // Handle both string tags and object tags with a name property
-        const tagName = typeof tag === 'object' ? (tag.name || 'Unnamed Tag') : tag;
-        const tagIsBurnt = typeof tag === 'object' && tag.burnt;
-        const tagType = getTagType(tag, type);
-        const burntClass = tagIsBurnt ? 'burnt-tag' : '';
-        const burntIndicator = tagIsBurnt ? '🔥 ' : '';
-
-        // Escape tag name for onclick handler
-        const escapedTag = typeof tag === 'object' ? JSON.stringify(tag).replace(/"/g, '&quot;') : tag.replace(/'/g, "\\'");
-
-        return `
-            <div class="tag-badge ${tagType} ${burntClass}">
-                ${burntIndicator}${tagName}
-                <span class="remove-tag" onclick="removeTag('${type}', '${escapedTag}')">×</span>
-            </div>
-        `;
-    }).join('');
+    return [...fromMC, ...fromPlayer].map(badge).join('') || '<span class="placeholder-text">No tags</span>';
 }
 
-function getTagType(tag, categoryType) {
-    // All tags are neutral - script-specific classification should be done via tag naming
-    return 'neutral';
-}
+window.removeTagAt = function(type, index) {
+    const tags = getSelectedPlayer()?.tags[type];
+    if (!tags || !tags[index]) return;
+    tags.splice(index, 1);
+    updatePlayerTagsDisplay();
+    renderPlayerOverview();
+    saveToLocalStorage();
+    broadcastTagsOnly();
+};
 
 window.showAddTagDialog = function(tagType) {
     if (activePlayerIndex === -1) {
@@ -1945,8 +1971,7 @@ window.closeTagDialog = function() {
 window.addTag = function(type, tag) {
     if (activePlayerIndex === -1) return;
 
-    // Clean tag: remove any trailing numbers (e.g., "Community Concern-2" → "Community Concern")
-    const cleanTag = typeof tag === 'string' ? tag.replace(/-\d+$/, '').trim() : tag;
+    const cleanTag = typeof tag === 'string' ? tag.trim() : tag;
 
     const player = players[activePlayerIndex];
     if (!player.tags[type].includes(cleanTag)) {
@@ -1990,38 +2015,6 @@ window.addCustomTag = function(type) {
 
     addTag(type, input.value.trim());
     closeTagDialog();
-};
-
-window.removeTag = function(type, tag) {
-    if (activePlayerIndex === -1) return;
-
-    const player = players[activePlayerIndex];
-
-    // Handle both string tags and object tags
-    let tagToRemove;
-    try {
-        // Try to parse as JSON (for object tags)
-        tagToRemove = JSON.parse(tag.replace(/&quot;/g, '"'));
-    } catch (e) {
-        // If parsing fails, treat as string
-        tagToRemove = tag.replace(/\\'/g, "'");
-    }
-
-    // Find and remove the tag
-    const index = player.tags[type].findIndex(t => {
-        if (typeof t === 'object' && typeof tagToRemove === 'object') {
-            return JSON.stringify(t) === JSON.stringify(tagToRemove);
-        }
-        return t === tagToRemove;
-    });
-
-    if (index > -1) {
-        player.tags[type].splice(index, 1);
-        updatePlayerTagsDisplay();
-        saveToLocalStorage();
-        // Automatically broadcast just tags without resetting layout/audio
-        broadcastTagsOnly();
-    }
 };
 
 // Broadcast tag to all players
@@ -2123,7 +2116,7 @@ function renderCheckpoints() {
                    ${checkpoint.completed ? 'checked' : ''}
                    onchange="toggleCheckpoint(${index})">
             <div class="checkpoint-label">
-                ${checkpoint.description}
+                ${escapeHtml(checkpoint.description)}
                 ${checkpoint.optional ? '<span class="optional-badge">(optional)</span>' : ''}
             </div>
         </div>
@@ -2138,7 +2131,7 @@ window.toggleCheckpoint = function(index) {
         currentChapter = checkpoints[index].nextChapter;
         const chapterSelect = document.getElementById('chapterSelect');
         if (chapterSelect) chapterSelect.value = currentChapter;
-        loadChapterContent();
+        if (campaigns[currentCampaignId]) loadCampaignScript(currentCampaignId, true);
     }
 
     renderCheckpoints();
@@ -2638,27 +2631,28 @@ function playNextInPlaylist() {
 // BROADCAST FUNCTIONALITY
 // ===================================
 
-async function broadcastTagsOnly() {
-    try {
-        // Broadcast only player tags and counters, without changing music/environment/npc
-        // This prevents resetting the audio player
-        const payload = {
-            players: players.map(p => ({
-                name: p.name,
-                storyTags: p.tags.story || [],
-                // Format status tags for Player App (e.g., "Shaken (-1 Ongoing)" → "shaken-1")
-                currentStatuses: (p.tags.status || []).map(status => formatStatusForBroadcast(status))
-            })),
-            spotlightedPlayer: activePlayerIndex >= 0 ? players[activePlayerIndex]?.name : null,
-            counters: counters,
-            timestamp: Date.now(),
-            tagsOnly: true  // Flag to indicate this is a tags-only update
-        };
+function rosterPayload() {
+    return {
+        players: players.map(player => ({
+            name: player.name,
+            sessionId: player.sessionId || null,
+            characterId: player.characterId || null,
+            storyTags: (player.tags.story || []).filter(tag => !tag?.playerCreated),
+            currentStatuses: (player.tags.status || []).filter(tag => !tag?.playerCreated)
+                .map(formatStatusForBroadcast).filter(Boolean)
+        })),
+        spotlightedPlayer: getSelectedPlayer()?.name || null,
+        spotlightedSessionId: getSelectedPlayer()?.sessionId || null,
+        counters
+    };
+}
 
-        await broadcast(payload);
-        console.log('✅ Tags broadcast successful (audio not affected)');
+async function broadcastTagsOnly() {
+    renderPlayerOverview();
+    try {
+        await broadcast({ ...rosterPayload(), tagsOnly: true });
     } catch (error) {
-        console.error('❌ Tags broadcast failed:', error);
+        showNotification('Tags could not be sent. ' + error.message);
     }
 }
 
@@ -2683,15 +2677,8 @@ async function broadcastToPlayers() {
                 isLooping: isLooping,
                 playlist: playlist
             },
-            players: players.map(p => ({
-                name: p.name,
-                storyTags: p.tags.story || [],
-                // Format status tags for Player App (e.g., "Shaken (-1 Ongoing)" → "shaken-1")
-                currentStatuses: (p.tags.status || []).map(status => formatStatusForBroadcast(status))
-            })),
-            spotlightedPlayer: activePlayerIndex >= 0 ? players[activePlayerIndex]?.name : null,
-            counters: counters,
-            timestamp: Date.now()
+            ...rosterPayload(),
+            downtimeUnlocked: isDowntimeActive
         };
 
         await broadcast(payload);
@@ -2710,15 +2697,8 @@ async function broadcastToPlayers() {
 
 function exportCampaignProgress() {
     const exportData = {
-        campaign: {
-            id: currentCampaignId,
-            arc: currentArc,
-            chapter: currentChapter
-        },
+        ...captureSession(),
         session: currentSession.name,
-        players: players,
-        checkpoints: checkpoints,
-        counters: counters,
         exportDate: new Date().toISOString()
     };
 
@@ -2766,7 +2746,9 @@ function importCampaignProgress() {
                 const importData = JSON.parse(event.target.result);
                 
                 // Validate the import data
-                if (!importData.campaign || !importData.players) {
+                if (!importData.campaign || !Array.isArray(importData.players) ||
+                    importData.players.some(player => !player || !Array.isArray(player.tags?.story) ||
+                        !Array.isArray(player.tags?.status)) || !Array.isArray(importData.checkpoints)) {
                     alert('Invalid campaign file. Missing required data.');
                     return;
                 }
@@ -2781,39 +2763,14 @@ function importCampaignProgress() {
                 
                 if (!confirm(confirmMsg)) return;
                 
-                // Apply imported data
-                if (importData.campaign) {
-                    currentCampaignId = importData.campaign.id || currentCampaignId;
-                    currentArc = importData.campaign.arc || currentArc;
-                    currentChapter = importData.campaign.chapter || currentChapter;
+                const previous = copy(captureSession());
+                try {
+                    restoreSession({ ...importData, name: importData.session || importData.name || 'Imported session' });
+                } catch (error) {
+                    restoreSession(previous);
+                    throw error;
                 }
-                
-                if (importData.session) {
-                    currentSession.name = importData.session;
-                }
-                
-                if (importData.players && Array.isArray(importData.players)) {
-                    players = importData.players;
-                    renderPlayers();
-                    renderPlayerOverview();
-                }
-                
-                if (importData.checkpoints) {
-                    checkpoints = importData.checkpoints;
-                }
-                
-                if (importData.counters) {
-                    counters = importData.counters;
-                }
-                
-                // Save to local storage
                 saveToLocalStorage();
-                
-                // Update UI
-                if (typeof updateCampaignUI === 'function') {
-                    updateCampaignUI();
-                }
-                
                 showExportIndicator('✅ Campaign progress imported!');
                 console.log('✅ Campaign progress imported:', importData);
                 
@@ -2836,34 +2793,28 @@ function importCampaignProgress() {
 
 let isDowntimeActive = false;
 
-function toggleDowntime() {
-    isDowntimeActive = !isDowntimeActive;
-    
-    // Broadcast downtime status to all players
-    const payload = {
-        downtimeUnlocked: isDowntimeActive,
-        timestamp: Date.now(),
-        tagsOnly: true  // Don't interrupt music or location
-    };
-    
-    broadcast(payload);
-    
-    // Update UI
-    const downtimeBtn = document.getElementById('downtimeBtn');
-    if (downtimeBtn) {
-        if (isDowntimeActive) {
-            downtimeBtn.textContent = '🔒 End Downtime';
-            downtimeBtn.classList.add('active');
-            showNotification('🌙 DOWNTIME STARTED - Players can now edit Growth/Shade/Release');
-        } else {
-            downtimeBtn.textContent = '🌙 Start Downtime';
-            downtimeBtn.classList.remove('active');
-            showNotification('🔒 DOWNTIME ENDED - Growth/Shade/Release locked');
-        }
+function renderDowntime() {
+    const btn = document.getElementById('downtimeBtn');
+    btn.textContent = isDowntimeActive ? '🔒 End Downtime' : '🌙 Start Downtime';
+    btn.classList.toggle('active', isDowntimeActive);
+    window.isDowntimeActive = isDowntimeActive;
+}
+
+async function toggleDowntime() {
+    const btn = document.getElementById('downtimeBtn');
+    const next = !isDowntimeActive;
+    btn.disabled = true;
+    try {
+        await broadcast({ downtimeUnlocked: next, tagsOnly: true });
+        isDowntimeActive = next;
+        renderDowntime();
+        saveToLocalStorage();
+        showNotification(next ? '🌙 Downtime started' : '🔒 Downtime ended');
+    } catch (error) {
+        showNotification('Downtime change failed. ' + error.message);
+    } finally {
+        btn.disabled = false;
     }
-    
-    console.log(`🌙 Downtime ${isDowntimeActive ? 'STARTED' : 'ENDED'}`);
-    saveToLocalStorage();
 }
 
 // ===================================
@@ -2878,9 +2829,9 @@ window.saveCurrentSession = function() {
     const existingIndex = savedSessions.findIndex(s => s.name === name);
 
     if (existingIndex >= 0) {
-        savedSessions[existingIndex] = {...currentSession};
+        savedSessions[existingIndex] = copy(captureSession());
     } else {
-        savedSessions.push({...currentSession});
+        savedSessions.push(copy(captureSession()));
     }
 
     saveToLocalStorage();
@@ -2892,7 +2843,7 @@ window.saveSessionAs = function() {
     const name = prompt('Enter new session name:');
     if (!name) return;
 
-    const newSession = {...currentSession, name};
+    const newSession = copy(captureSession(name));
     savedSessions.push(newSession);
 
     saveToLocalStorage();
@@ -2912,7 +2863,7 @@ function renderSessionList() {
     container.innerHTML = savedSessions.map((session, index) => `
         <div style="background: rgba(74, 124, 126, 0.2); padding: 15px; margin: 10px 0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
             <div>
-                <h4 style="color: #F4D35E; margin-bottom: 5px;">${session.name}</h4>
+                <h4 style="color: #F4D35E; margin-bottom: 5px;">${escapeHtml(session.name)}</h4>
                 <p style="color: rgba(245, 239, 230, 0.7); font-size: 0.9rem;">
                     Players: ${session.players?.length || 0} | Checkpoints: ${session.checkpoints?.length || 0}
                 </p>
@@ -2928,14 +2879,7 @@ function renderSessionList() {
 window.loadSession = function(index) {
     if (!savedSessions[index]) return;
 
-    currentSession = {...savedSessions[index]};
-    players = currentSession.players || [];
-    checkpoints = currentSession.checkpoints || [];
-    counters = currentSession.counters || {ignorance: {current: 0}, acceptance: {current: 0}, rejection: {current: 0}};
-
-    renderPlayers();
-    renderCheckpoints();
-    updateCounterDisplays();
+    restoreSession(savedSessions[index]);
     saveToLocalStorage();
 
     const sessionModal = document.getElementById('sessionModal');
@@ -2999,7 +2943,15 @@ function setupEventListeners() {
     // Campaign selection
     const campaignSelect = document.getElementById('campaignSelect');
     campaignSelect?.addEventListener('change', (e) => {
+        if (currentCampaignId === e.target.value) return;
         currentCampaignId = e.target.value;
+        currentChapter = 1;
+        currentScriptState = { branchChoices: {}, counterStates: {} };
+        usedTags = {};
+        Object.assign(innerSpaceClocks, { active: false, data: null, youAreEnough: 0, proveYourWorth: 0 });
+        updateInnerSpaceDisplay();
+        encounterState = { active: false, enemies: [], enemyTrackers: {} };
+        renderEncounterPanel();
         if (currentCampaignId && campaigns[currentCampaignId]) {
             loadCampaignScript(currentCampaignId);
             // Populate asset dropdowns with campaign-specific assets
@@ -3007,6 +2959,11 @@ function setupEventListeners() {
             populateNpcSelect(currentCampaignId);
             populateMusicSelect(currentCampaignId);
         }
+        saveToLocalStorage();
+    });
+    document.getElementById('arcSelect')?.addEventListener('change', event => {
+        currentArc = event.target.value;
+        saveToLocalStorage();
     });
 
     // Checkpoint management
@@ -3162,15 +3119,15 @@ function renderPlayerOverview() {
                 return `
                     <div style="background: ${bgColor}; border: 2px solid ${borderColor}; border-radius: 10px; padding: 10px; margin: 5px 0; font-size: 0.9rem;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                            <strong style="color: #F4D35E;">${roll.move}</strong>
+                            <strong style="color: #F4D35E;">${escapeHtml(roll.moveName || roll.move)}</strong>
                             <span style="color: #E89B9B; font-size: 0.8rem;">${timestamp}</span>
                         </div>
                         <div style="color: #F5EFE6;">
-                            🎲 Dice: ${roll.dice[0]} + ${roll.dice[1]} ${roll.power >= 0 ? '+' : ''}${roll.power} = <strong>${roll.total}</strong>
+                            🎲 Dice: ${formatRoll(roll)} = <strong>${Number(roll.total)}</strong>
                             ${roll.burntTagUsed ? ' 🔥' : ''}
                         </div>
                         <div style="color: ${roll.resultType === 'miss' ? '#ff6b6b' : roll.resultType === 'partial' ? '#F4D35E' : '#4ADE80'}; font-weight: bold; margin-top: 5px;">
-                            ${roll.result}
+                            ${escapeHtml(roll.result)}
                         </div>
                     </div>
                 `;
@@ -3179,19 +3136,23 @@ function renderPlayerOverview() {
 
         return `
             <div style="background: rgba(74, 124, 126, 0.2); padding: 20px; margin: 15px 0; border-radius: 15px; border: 2px solid rgba(74, 124, 126, 0.4);">
-                <h3 style="color: #F4D35E; margin-bottom: 15px;">${player.name}</h3>
+                <h3 style="color: #F4D35E; margin-bottom: 15px;">${escapeHtml(playerLabel(player))}</h3>
+                <p>${[player.pronouns, player.houseAffiliation, player.houseBasicAttack].filter(Boolean).map(escapeHtml).join(' · ')}</p>
+                <p>${(player.themes || []).map((theme, i) =>
+                    (i === player.signatureThemeIndex ? '★ ' : '') + escapeHtml(theme.name)).join(' · ')}</p>
+                <p>Juice ${Number(player.juice) || 0} · Clues ${Number(player.clues) || 0}</p>
 
                 <div style="margin-bottom: 15px;">
                     <h4 style="color: #E89B9B; margin-bottom: 10px;">Story Tags</h4>
                     <div class="tags-display">
-                        ${renderTags(player.tags.story, 'story')}
+                        ${renderTags(player, 'story', false)}
                     </div>
                 </div>
 
                 <div style="margin-bottom: 15px;">
                     <h4 style="color: #E89B9B; margin-bottom: 10px;">Status Tags</h4>
                     <div class="tags-display">
-                        ${renderTags(player.tags.status, 'status')}
+                        ${renderTags(player, 'status', false)}
                     </div>
                 </div>
 
@@ -3215,6 +3176,21 @@ const innerSpaceClocks = {
     data: null  // Will hold chapter.innerSpace data when loaded
 };
 
+// Keep the original two control IDs for existing saves. A chapter owns
+// the labels, limits, triggers and endings. Trigger examples are not ticks.
+function clockSpecs() {
+    const entries = Object.entries(innerSpaceClocks.data?.counters || {});
+    function spec(index, label, max, outcome) {
+        const [id, counter] = entries[index] || ['', {}];
+        const title = id.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+        return { label: title || label, max, outcome, triggers: [], ...counter };
+    }
+    return {
+        youAreEnough: spec(0, 'Progress', 7, 'redeemed'),
+        proveYourWorth: spec(1, 'Opposition', 6, 'lost')
+    };
+}
+
 function renderInnerSpaceClocks() {
     // If no data loaded, show placeholder
     if (!innerSpaceClocks.data) {
@@ -3237,20 +3213,11 @@ function renderInnerSpaceClocks() {
         `;
     }
 
-    // Get limits from JSON data
-    const youAreEnoughMax = innerSpaceClocks.data.counters?.youAreEnough?.max || 7;
-    const proveYourWorthMax = innerSpaceClocks.data.counters?.proveYourWorth?.max || 6;
-
-    // Get triggers/point guides from JSON
-    const youAreEnoughTriggers = innerSpaceClocks.data.counters?.youAreEnough?.triggers || [
-        '+3: Core wound addressed',
-        '+2: Significant progress',
-        '+1: Small step forward'
-    ];
-    const proveYourWorthTriggers = innerSpaceClocks.data.counters?.proveYourWorth?.triggers || [
-        '+2: Major setback',
-        '+1: Minor setback'
-    ];
+    const { youAreEnough: progress, proveYourWorth: opposition } = clockSpecs();
+    const youAreEnoughMax = progress.max;
+    const proveYourWorthMax = opposition.max;
+    const youAreEnoughTriggers = progress.triggers;
+    const proveYourWorthTriggers = opposition.triggers;
 
     // Get core wounds summary
     const coreWoundsList = innerSpaceClocks.data.coreWounds?.map(w => w.name).join(', ') || 'None specified';
@@ -3268,7 +3235,7 @@ function renderInnerSpaceClocks() {
 
             <div class="clocks-container">
                 <div class="clock you-are-enough">
-                    <h3>You Are Enough</h3>
+                    <h3>${progress.label}</h3>
                     <div class="clock-description">
                         Healing and redemption
                     </div>
@@ -3288,7 +3255,7 @@ function renderInnerSpaceClocks() {
                 </div>
 
                 <div class="clock prove-your-worth">
-                    <h3>Prove Your Worth</h3>
+                    <h3>${opposition.label}</h3>
                     <div class="clock-description">
                         Ignorance fighting back
                     </div>
@@ -3312,41 +3279,35 @@ function renderInnerSpaceClocks() {
     `;
 }
 
+function syncClocks() {
+    updateInnerSpaceDisplay();
+    document.querySelectorAll('.counter-bubble[data-scene="innerspace"]').forEach(bubble => {
+        bubble.classList.toggle('filled', Number(bubble.dataset.index) < innerSpaceClocks[bubble.dataset.counter]);
+    });
+    saveToLocalStorage();
+}
+
+function setClock(key, value) {
+    const spec = clockSpecs()[key];
+    if (!spec) return;
+    innerSpaceClocks[key] = Math.min(spec.max, Math.max(0, value));
+    syncClocks();
+}
+
 window.activateInnerSpace = function() {
     innerSpaceClocks.active = true;
-    innerSpaceClocks.youAreEnough = 0;
-    innerSpaceClocks.proveYourWorth = 0;
-    updateInnerSpaceDisplay();
-    showNotification('Inner Space clocks activated!');
+    syncClocks();
 };
 
 window.deactivateInnerSpace = function() {
-    if (confirm("Close Inner Space? This will reset both clocks.")) {
+    if (confirm('Close Inner Space and reset both clocks?')) {
         innerSpaceClocks.active = false;
-        innerSpaceClocks.youAreEnough = 0;
-        innerSpaceClocks.proveYourWorth = 0;
-        updateInnerSpaceDisplay();
+        window.resetInnerSpace();
     }
 };
 
-window.adjustClock = function(clockName, amount) {
-    innerSpaceClocks[clockName] = Math.max(0, innerSpaceClocks[clockName] + amount);
-
-    // Check max values from data
-    const youAreEnoughMax = innerSpaceClocks.data?.counters?.youAreEnough?.max || 7;
-    const proveYourWorthMax = innerSpaceClocks.data?.counters?.proveYourWorth?.max || 6;
-
-    if (clockName === 'youAreEnough') {
-        innerSpaceClocks.youAreEnough = Math.min(youAreEnoughMax, innerSpaceClocks.youAreEnough);
-    } else {
-        innerSpaceClocks.proveYourWorth = Math.min(proveYourWorthMax, innerSpaceClocks.proveYourWorth);
-    }
-
-    updateInnerSpaceDisplay();
-
-    // Show notification
-    const clockLabel = clockName === 'youAreEnough' ? 'You Are Enough' : 'Prove Your Worth';
-    showNotification(`${clockLabel}: ${amount > 0 ? '+' : ''}${amount}`);
+window.adjustClock = function(key, amount) {
+    setClock(key, innerSpaceClocks[key] + amount);
 };
 
 function renderClockBoxes(filled, total, type) {
@@ -3360,31 +3321,15 @@ function renderClockBoxes(filled, total, type) {
 }
 
 function checkInnerSpaceOutcome() {
-    const youAreEnoughMax = innerSpaceClocks.data?.counters?.youAreEnough?.max || 7;
-    const proveYourWorthMax = innerSpaceClocks.data?.counters?.proveYourWorth?.max || 6;
-
-    if (innerSpaceClocks.youAreEnough >= youAreEnoughMax) {
+    for (const [key, spec] of Object.entries(clockSpecs())) {
+        if (innerSpaceClocks[key] < spec.max) continue;
+        const title = spec.outcome === 'redeemed' ? 'SUCCESS!' :
+            spec.outcome === 'partial' ? 'PARTIAL SUCCESS' : 'LOST TO IGNORANCE';
         return `
-            <div class="outcome success">
-                <div class="outcome-icon">🎉</div>
-                <div class="outcome-title">SUCCESS!</div>
-                <div class="outcome-text">
-                    You Are Enough reached ${youAreEnoughMax}. The core wound has been addressed.
-                    Healing and redemption achieved!
-                </div>
-                <button onclick="resetInnerSpace()" class="outcome-btn">Complete & Reset</button>
-            </div>
-        `;
-    } else if (innerSpaceClocks.proveYourWorth >= proveYourWorthMax) {
-        return `
-            <div class="outcome failure">
-                <div class="outcome-icon">💔</div>
-                <div class="outcome-title">LOST TO IGNORANCE</div>
-                <div class="outcome-text">
-                    Prove Your Worth reached ${proveYourWorthMax}. Ignorance has taken hold.
-                    Redemption is still possible in the future, but will be much harder.
-                </div>
-                <button onclick="resetInnerSpace()" class="outcome-btn">Complete & Reset</button>
+            <div class="outcome ${spec.outcome === 'redeemed' ? 'success' : 'failure'}">
+                <div class="outcome-title">${title}</div>
+                <p>${spec.label} reached ${spec.max}. Confirm the outcome in Aftermath or adjust the clock.</p>
+                <button onclick="resetInnerSpace()" class="outcome-btn">Reset clocks</button>
             </div>
         `;
     }
@@ -3411,7 +3356,7 @@ function unloadInnerSpaceData() {
 window.resetInnerSpace = function() {
     innerSpaceClocks.youAreEnough = 0;
     innerSpaceClocks.proveYourWorth = 0;
-    updateInnerSpaceDisplay();
+    syncClocks();
     showNotification("Inner Space clocks reset");
 };
 

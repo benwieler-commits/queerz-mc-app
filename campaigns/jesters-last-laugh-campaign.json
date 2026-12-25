@@ -231,6 +231,8 @@
         ],
         "counters": {
           "acceptHimself": {
+            "label": "Accept Himself",
+            "outcome": "redeemed",
             "max": 6,
             "triggers": [
               "+3 Points: Directly addressing 'Only Weak Men Cry' core wound, creating powerful counter-narrative with Strike A Pose, using Slay to destroy Father's Voice (on 10+), offering vulnerability with no deflection",
@@ -239,11 +241,13 @@
             ]
           },
           "rejection": {
+            "label": "Rejection",
+            "outcome": "partial",
             "max": 5,
             "triggers": [
               "+2 Points: Attacking Danny without addressing pain, reinforcing that he's 'wrong' without empathy, treating Tough Crowd as disposable, mocking his nostalgia",
               "+1 Point: Dismissing his feelings, rushing through emotional moments, focusing only on fighting",
-              "CRITICAL: If Rejection reaches 5, Danny retreats deeper into Ignorance and escapes. He becomes recurring antagonist."
+              "At 5, Danny gets away but his Pawns are free. Choose Partial in Aftermath."
             ]
           }
         },
@@ -281,6 +285,7 @@
         "outcomes": [
           {
             "condition": "redeemed",
+            "nextVariation": "A",
             "description": "Danny removes his Star of Ignorance voluntarily. The Tough Crowd is freed from their brainwashing - confused, ashamed, but FREE. Danny commits to making amends: apologizing to Rosa, Marcus, and other performers, helping repair the damage, possibly turning Moretti's into a venue that honors the past while embracing the present. He offers to help the players understand other 'old school' entertainers who might be struggling. Begins therapy to process his father's abuse.",
             "tags": [
               "helped-danny-heal",
@@ -291,7 +296,14 @@
             "nextChapterImpact": "Danny becomes an ally in future chapters. Can provide information about the Ignorant Seven and their recruitment tactics. The Theater District is stronger and more unified. Other fallen icons might be easier to reach with Danny's testimony about redemption. However, Dr. Pierce may reference 'that comedian who went soft' as an example of weakness."
           },
           {
+            "condition": "partial",
+            "nextVariation": "B",
+            "description": "Rejection reaches 5. Danny slips away with his joke book. The Tough Crowd breaks free and can decide what happens next.",
+            "nextChapterImpact": "Open Chapter 2 at the Theater District coffee cart. Maria has news of a professor asking about Danny."
+          },
+          {
             "condition": "lost",
+            "nextVariation": "C",
             "description": "Danny flees deeper into his Ignorance, convinced the world will never understand him. The Tough Crowd remains under his influence. The harassment continues. Moretti's stays crystallized and dangerous. Danny may ally with other Justice Knights, particularly Dr. Pierce, who validates his 'strength through cruelty' philosophy. The Theater District remains under threat.",
             "tags": [
               "dannys-vendetta",
@@ -425,7 +437,7 @@
           "name": "Inner Space - The Jester (Full Form)",
           "type": "psychological-combat",
           "location": "dannys-inner-space",
-          "description": "Full Justice Knight psychological battle in Danny's apartment. Players must balance building Accept-Himself (6 to succeed) while preventing Rejection (5 = failure). Combat is emotional warfare - ANY move can affect both meters.",
+          "description": "Full Justice Knight psychological battle in Danny's apartment. Players must balance building Accept-Himself (6 to succeed) while preventing Rejection (5 = partial success). Combat is emotional warfare - ANY move can affect both meters.",
           "counters": {
             "acceptHimself": {
               "max": 6,

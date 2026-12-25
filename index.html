@@ -71,6 +71,7 @@
         <section class="panel broadcast-panel">
             <div class="panel-header">
                 <h3>🎬 Broadcast to Players</h3>
+                <span id="connBadge" role="status">Connecting…</span>
                 <button class="header-btn broadcast-btn" id="broadcastAllBtn">📡 Broadcast All</button>
             </div>
             <div class="broadcast-grid">
@@ -161,9 +162,6 @@
                 <h3>🏷️ Player Tags</h3>
                 <button id="downtimeBtn" class="downtime-btn" onclick="toggleDowntime()">🌙 Start Downtime</button>
                 <button class="header-btn" id="playerOverviewBtn">👥 All Players</button>
-                <button id="downtimeBtn" class="downtime-btn" onclick="toggleDowntime()">
-    🌙 Start Downtime
-</button>
             </div>
             <div id="playerTagsContainer">
                 <p class="placeholder-text">Select a player from the spotlight to manage tags</p>

@@ -5,23 +5,8 @@
 // Status Tags: example-tag-1 through example-tag-6 (negative modifier, always ongoing)
 // ================================
 
-import { db } from "./firebase-config.js";
-import { ref, set, onValue, goOnline } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-// Ensure Firebase is online
-try {
-  goOnline(db);
-  console.log('✅ Firebase connected successfully');
-
-  const badge = document.getElementById("connBadge");
-  if (badge) {
-    badge.textContent = "● Live Sync";
-    badge.classList.remove("offline");
-    badge.classList.add("online");
-  }
-} catch (e) {
-  console.warn("⚠️ Firebase connection issue:", e);
-}
+import { db, ref, onValue, whenAuthenticated, syncError } from './firebase-config.js';
+import { update, query, limitToLast, orderByKey } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ================================
 // TAG FORMAT UTILITIES
@@ -41,7 +26,13 @@ try {
  * @returns {string} Formatted tag like "example-status-2"
  */
 export function formatStatusTag(status) {
-  if (!status || typeof status !== 'string') return '';
+  if (status && typeof status === 'object') {
+    const name = status.name || status.text || status.rawString;
+    if (typeof name !== 'string' || !name.trim()) return '';
+    const tier = Math.abs(Number(status.modifier ?? status.tier));
+    return formatStatusTag(tier >= 1 && tier <= 6 ? name.replace(/-[1-6]$/, '') + '-' + tier : name);
+  }
+  if (!status || typeof status !== 'string' || !status.trim()) return '';
   
   // Normalize: trim and convert to lowercase for pattern matching
   const normalized = status.trim().toLowerCase();
@@ -121,12 +112,12 @@ export function formatStatusTag(status) {
     .toLowerCase()
     .replace(/[''`]/g, '')          // Remove apostrophes and backticks
     .replace(/\s+/g, '-')           // Spaces to hyphens
-    .replace(/[^a-z0-9-]/g, '')     // Remove special characters
+    .replace(/[^\p{L}\p{M}\p{N}\p{So}-]/gu, '')
     .replace(/-+/g, '-')            // Collapse multiple hyphens
     .replace(/^-|-$/g, '');         // Remove leading/trailing hyphens
   
   // Return formatted tag: "kebab-case-number"
-  const result = `${kebabCase}-${modifier}`;
+  const result = `${kebabCase || baseName}-${modifier}`;
   console.log(`📌 Formatted status: "${status}" → "${result}"`);
   return result;
 }
@@ -154,9 +145,9 @@ export function formatStoryTag(tag) {
   // Convert to kebab-case
   return tag
     .toLowerCase()
-    .replace(/['']/g, 's')          // Handle possessives (Jay's → jays)
+    .replace(/['’]/g, '')
     .replace(/\s+/g, '-')           // Spaces to hyphens
-    .replace(/[^a-z0-9-]/g, '')     // Remove special characters
+    .replace(/[^\p{L}\p{M}\p{N}\p{So}-]/gu, '')
     .replace(/-+/g, '-')            // Collapse multiple hyphens
     .replace(/^-|-$/g, '')          // Remove leading/trailing hyphens
     .replace(/-\d+$/, '');          // Remove trailing numbers (story tags don't have modifiers)
@@ -234,29 +225,26 @@ window.formatStatusForBroadcast = formatStatusTag;
  * @param {Object} payload - Complete broadcast payload
  * @returns {Promise}
  */
-export function broadcast(payload) {
-  if (!payload) {
-    console.warn('⚠️ Cannot broadcast empty payload');
-    return Promise.reject(new Error('Empty payload'));
+export async function broadcast(payload) {
+  if (!payload || !db || !window.currentUserId) throw new Error('Wait for MC sign-in before broadcasting.');
+  // Patch only changed children. A spotlight, NPC or downtime update must
+  // not erase the location and audio that a late joiner needs.
+  const { environment, ...patch } = payload;
+  if (environment) patch.location = environment;
+  if ('spotlightedPlayer' in patch) {
+    if (!('spotlight' in patch)) patch.spotlight = null;
+    if (!('spotlightedSessionId' in patch)) patch.spotlightedSessionId = null;
   }
-  
-  // Convert 'environment' to 'location' for Player App compatibility
-  if (payload.environment) {
-    payload.location = {
-      name: payload.environment.name || 'Unknown Location',
-      description: payload.environment.description || '',
-      imageUrl: payload.environment.imageUrl || '',
-      tags: payload.environment.tags || []
-    };
-    delete payload.environment;
+  if (patch.location && !('music' in patch)) patch.music = null;
+  patch.tagsOnly = !!payload.tagsOnly;
+  patch.timestamp = Date.now();
+  try {
+    await update(ref(db, 'mcBroadcast'), patch);
+    syncError('Broadcast failed', null);
+  } catch (error) {
+    syncError('Broadcast failed', error);
+    throw error;
   }
-  
-  console.log('📡 Broadcasting to players:', payload);
-  
-  return set(ref(db, "mcBroadcast"), {
-    ...payload,
-    timestamp: Date.now()
-  });
 }
 
 /**
@@ -448,212 +436,41 @@ export function broadcastCompleteScene(sceneData) {
   
   console.log('📡 Broadcasting complete scene:', payload);
   
-  return set(ref(db, "mcBroadcast"), payload);
+  return broadcast(payload);
 }
 
 // ================================
 // LISTEN FROM PLAYERS
 // ================================
 
-/**
- * Listen for player character data
- * Also checks for lastRoll data as a backup for dice roll detection
- */
+// A roster update and a roll event can arrive in either order. The app
+// merges them using the same event ID, including on reconnect.
 export function listenToPlayers(callback) {
-  const playersRef = ref(db, "playerCharacters");
-  
-  // Track last seen roll timestamps to avoid duplicate notifications
-  const lastSeenRolls = {};
-  
-  onValue(playersRef, (snapshot) => {
-    const data = snapshot.val();
-    if (data) {
-      console.log('📥 Received player data:', Object.keys(data));
-      
-      // Check each player for new rolls (backup detection)
-      Object.entries(data).forEach(([sessionId, playerData]) => {
-        if (playerData.lastRoll && playerData.lastRoll.timestamp) {
-          const rollTimestamp = playerData.lastRoll.timestamp;
-          const playerName = playerData.name || 'Unknown';
-          
-          // Check if this is a new roll we haven't seen
-          if (!lastSeenRolls[sessionId] || lastSeenRolls[sessionId] < rollTimestamp) {
-            lastSeenRolls[sessionId] = rollTimestamp;
-            
-            // Create roll data object matching MC App's expected format
-            const rollData = {
-              move: playerData.lastRoll.move,
-              moveId: playerData.lastRoll.move,
-              moveName: playerData.lastRoll.moveName || playerData.lastRoll.move || 'Unknown Move',
-              dice: playerData.lastRoll.dice || [0, 0],
-              power: playerData.lastRoll.power || 0,
-              total: playerData.lastRoll.total || 0,
-              result: playerData.lastRoll.result,
-              resultType: playerData.lastRoll.result,
-              resultText: playerData.lastRoll.resultText,
-              timestamp: rollTimestamp,
-              burntTagUsed: playerData.lastRoll.burntTagUsed || false,
-              guaranteedHit: playerData.lastRoll.guaranteedHit || false
-            };
-            
-            console.log('🎲 NEW ROLL detected from playerCharacters:', {
-              player: playerName,
-              move: rollData.moveName,
-              total: rollData.total,
-              result: rollData.result
-            });
-            
-            // ================================
-            // CALL MC APP'S NOTIFICATION SYSTEM
-            // ================================
-            // The MC App's showRollNotification() function already has:
-            // - Beautiful notification styling
-            // - CORE_MOVES_REFERENCE integration
-            // - Move-specific Hard/Soft/Success prompts
-            // - Auto-dismiss after 15 seconds
-            
-            if (typeof window.showRollNotification === 'function') {
-              console.log('✅ Calling MC App showRollNotification()');
-              window.showRollNotification(playerName, rollData);
-            } else {
-              console.log('⚠️ showRollNotification not found, dispatching event instead');
-              // Dispatch event as fallback
-              document.dispatchEvent(new CustomEvent('player-roll-detected', {
-                detail: { playerName, rollData }
-              }));
-            }
-            
-            // Also update recentRolls if available (for dice rolls panel)
-            if (typeof window.recentRolls !== 'undefined' && Array.isArray(window.recentRolls)) {
-              window.recentRolls.unshift({
-                playerName: playerName,
-                ...rollData
-              });
-              if (window.recentRolls.length > 10) {
-                window.recentRolls = window.recentRolls.slice(0, 10);
-              }
-              // Update the dice rolls panel if function exists
-              if (typeof window.renderDiceRolls === 'function') {
-                window.renderDiceRolls();
-              }
-            }
-          }
-        }
-      });
-      
-      callback(data);
-    }
-  });
+  return whenAuthenticated(() => onValue(ref(db, 'playerCharacters'), snapshot => {
+    syncError('Player list unavailable', null);
+    callback(snapshot.val() || {});
+  }, error => syncError('Player list unavailable', error)));
 }
 
-/**
- * Listen for player dice rolls and provide MC move prompts
- * 
- * Roll Results:
- * - 6 or less: MISS → MC makes HARD MOVE
- * - 7-9: PARTIAL SUCCESS → MC makes SOFT MOVE
- * - 10+: SUCCESS → Player gets what they want
- */
-export function listenToPlayerRolls(callback) {
-  const rollsRef = ref(db, "playerRolls");
-  
-  onValue(rollsRef, (snapshot) => {
-    const data = snapshot.val();
-    
-    if (!data) return;
-    
-    console.log('🎲 Player rolls received:', data);
-    
-    // Process each player's roll
-    Object.entries(data).forEach(([sessionId, rollData]) => {
-      if (!rollData) return;
-      
-      // Handle both result formats
-      const result = (rollData.result || rollData.resultType || '').toLowerCase();
-      const total = rollData.roll || rollData.total || 0;
-      const characterName = rollData.characterName || 'Unknown Player';
-      const move = rollData.move || rollData.moveName || 'Unknown Move';
-      
-      // Determine move type based on result AND total
-      let moveType = '';
-      let movePrompt = '';
-      
-      // Check for miss/failure (6 or less)
-      if (result.includes('miss') || result.includes('fail') || total <= 6) {
-        moveType = 'hard';
-        movePrompt = `❌ MISS - ${characterName} rolled ${total} on ${move}\n\n⚠️ MAKE A HARD MOVE:\n- Deal damage or apply severe status (tier 2-3)\n- Create major complication\n- Take away something important\n- Separate the players\n- Turn their move back on them`;
-      } 
-      // Check for partial success (7-9)
-      else if (result.includes('partial') || (total >= 7 && total <= 9)) {
-        moveType = 'soft';
-        movePrompt = `⚡ PARTIAL SUCCESS - ${characterName} rolled ${total} on ${move}\n\n💡 MAKE A SOFT MOVE:\n- Offer tough choice\n- Apply minor status (tier 1)\n- Complicate situation\n- Show approaching threat\n- Tell the cost and ask`;
-      } 
-      // Success (10+)
-      else {
-        moveType = 'success';
-        movePrompt = `✅ SUCCESS! - ${characterName} rolled ${total} on ${move}\n\n🌟 Player succeeds! Consider:\n- Grant story tag (clue reminder)\n- Advance the scene\n- Reward creative play\n- Move the narrative forward`;
+export function listenToPlayerRolls(uid, callback) {
+  // Keep reads scoped to this player. Allow room for the old flat fields
+  // alongside push keys until the last legacy client is retired.
+  const source = query(ref(db, 'playerRolls/' + uid), orderByKey(), limitToLast(25));
+  const label = 'Rolls unavailable for ' + uid.slice(-4);
+  return whenAuthenticated(() => {
+    let first = true;
+    return onValue(source, snapshot => {
+      syncError(label, null);
+      const data = snapshot.val() || {};
+      const rolls = Object.values(data).filter(row => row && typeof row === 'object' && row.timestamp);
+      if (data.timestamp && (data.total != null || data.roll != null)) {
+        const { characterName, roll, total, result, move, modifier, timestamp } = data;
+        rolls.push({ characterName, total: total ?? roll, result, move, power: modifier, timestamp });
       }
-      
-      // Display prompt in MC App
-      displayMcMovePrompt(movePrompt, rollData, moveType);
-      
-      // Call callback if provided
-      if (callback) {
-        callback({
-          sessionId,
-          rollData: {
-            ...rollData,
-            characterName,
-            move,
-            total,
-            moveType,
-            movePrompt
-          }
-        });
-      }
-    });
+      callback(rolls, first);
+      first = false;
+    }, error => syncError(label, error));
   });
-}
-
-/**
- * Display MC move prompt in the app
- */
-function displayMcMovePrompt(prompt, rollData, moveType) {
-  console.log('📢 MC Move Prompt:', prompt);
-  
-  // Determine styling based on move type
-  let bgColor, borderColor;
-  switch (moveType) {
-    case 'hard':
-      bgColor = 'rgba(255, 107, 107, 0.2)';
-      borderColor = '#ff6b6b';
-      break;
-    case 'soft':
-      bgColor = 'rgba(244, 211, 94, 0.2)';
-      borderColor = '#F4D35E';
-      break;
-    default:
-      bgColor = 'rgba(74, 222, 128, 0.2)';
-      borderColor = '#4ADE80';
-  }
-  
-  // Try to display in MC App UI
-  const promptArea = document.getElementById('mcMovePrompt');
-  if (promptArea) {
-    promptArea.innerHTML = `
-      <div class="mc-move-notification" style="background: ${bgColor}; border: 2px solid ${borderColor}; border-radius: 8px; padding: 15px; margin: 10px 0;">
-        <strong>🎲 Player Roll Detected!</strong>
-        <pre style="white-space: pre-wrap; margin: 10px 0;">${prompt}</pre>
-        <button onclick="this.parentElement.remove()" class="btn" style="margin-top: 10px;">Dismiss</button>
-      </div>
-    `;
-    promptArea.style.display = 'block';
-  }
-  
-  // Dispatch custom event for other handlers
-  document.dispatchEvent(new CustomEvent('player-roll-detected', {
-    detail: { prompt, rollData, moveType }
-  }));
 }
 
 /**
@@ -713,5 +530,5 @@ console.log('   📥 MC listens ← playerCharacters, playerRolls');
 console.log('   🏷️ STATUS TAGS: "example-tag-1" through "example-tag-6"');
 console.log('   📖 STORY TAGS: "example-tag" (no modifier)');
 console.log('   🎵 Music only stops on LOCATION change');
-console.log('   🎲 Roll detection: playerRolls (primary) + playerCharacters.lastRoll (backup)');
+console.log('   🎲 Roll events plus legacy character snapshots');
 console.log('   ⚡ Move prompts: 6- = Hard Move, 7-9 = Soft Move, 10+ = Success');
