@@ -1,15 +1,32 @@
 # QUEERZ! MC Companion — Deployment Package
 
-## 2.1.0 development build
+## 2.2.0 · Host separate tables
 
-Use the matching Player Companion branch for the [local multiplayer rehearsal](tests/README.md). The test server replaces Firebase and blocks external media. Opening the application directly still connects to its configured project.
+1. Choose **Create table**. Each new table starts with a clean roster, campaign progress and dice log. Choose the campaign and scene for this group.
+2. Use **Copy code** and share it privately with your players. Each player opens the matching Player app, enters the code and selects **Join table**. Anyone signed in with that code can join while the table is open.
+3. Use **Broadcast All** to share the scene. Players who join late receive the latest broadcast. An MC’s rolls panel and player overview belong to the selected table.
+4. **Leave table** returns to your standalone workspace. The open group can keep playing. **Pause for everyone** stops play for that group until you resume. Players then rejoin with the same code.
+5. Enter or select an existing code and choose **Resume table**. Only the original Firebase login can resume hosting. This app uses anonymous sign-in, so use the same browser profile and keep its site data. Export progress regularly.
+
+Named saves, checkpoints and clocks are stored on the MC’s device by login and table. The live scene and roll events remain in Firebase. Closing a tab can leave its last summary in the roster. The roster records shared sheets. It does not track connection status. A player’s explicit **Leave table** removes their seat. Pause retains the table data.
+
+### Test before deployment
+
+Use the matching Player Companion branch for the [local multiplayer rehearsal](tests/README.md). The test server uses either Firebase emulators or an in-memory substitute and blocks external media. Opening the application directly still connects to its configured project.
 
 - The roster uses Firebase identity and the selected character ID. A short suffix distinguishes identical names. Player-supplied tags are shown separately from the tags the MC controls.
 - The MC applies partial updates to the existing scene. The two roll views share the same ten most recent results per view. The underlying event list is retained in Firebase.
 - The script and Inner Space panel use the chapter's clock limits. Select the final outcome in Aftermath. Danny's partial outcome records the Chapter 2 Variation B handoff. Only the bundled chapters are playable here.
 - Named saves and JSON exports include campaign, selected script tab, choices, clocks, encounter, downtime and player history. Loading one restores the MC's local state. Use Broadcast All to send the restored roster and downtime with the currently selected scene.
 
-This branch retains a shared table. Before production rollout, test sign-in and the database rules on an isolated Firebase project, with the MC and two player devices. Deploy the MC reader before the updated player writer. Keep a JSON export of characters and campaign progress before switching.
+### Release checklist
+
+- Coordinate this build with [Player 2.2](https://github.com/benwieler-commits/queerz-player-app/tree/dev/2.2.0-table-sessions). An app merge does not update Firebase rules.
+- Before switching, export sheets and campaign progress and back up current rules and data. Review [database.rules.json](database.rules.json) against any other apps using that project. It is a complete, default-deny ruleset for these apps. A permissive parent rule would grant access regardless of child restrictions.
+- The rules use anonymous Firebase Authentication. Under `tables/{code}`, the MC owns the broadcast and cloud campaigns. Members write their own summary and append their own rolls. Full backups stay at `users/{uid}`. A code is an invitation. Create a fresh table if a code is shared beyond your group.
+- Test both builds together on a separate Firebase project or the local emulators first. Verify joins, roll delivery, pause and rejoin from two player devices. For the live cutover, stop play and coordinate the rules and both app releases. Refresh both installed apps before creating a new table.
+- These rules disable the old shared paths. 2.1 clients will lose live synchronization after the cutover. Existing records remain in place. There is no automatic assignment of legacy data to a group. To continue an older local campaign, export it in standalone mode and use **Import Campaign** in the intended table. Check the roster before broadcasting.
+- For rollback, restore the backed-up rules and matching app versions together. Keep new table data separate.
 
 This package is prepared for static hosting (GitHub Pages / Netlify / Cloudflare Pages).  
 It replaces Google Drive links with local relative paths (placeholders). You should add your real media files into the `images/` and `music/` folders before deploying.

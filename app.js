@@ -3,14 +3,11 @@
 // Main Application Logic
 // ===================================
 
+import { activeTable, mountTables } from './table-session.js';
+import { db, resetSyncStatus } from './firebase-config.js';
 import { broadcast, listenToPlayers, listenToPlayerRolls, formatStatusTag } from './firebase-broadcast.js';
-import {
-    createCampaign,
-    addScene,
-    loadCampaign,
-    getMyCampaigns,
-    listenToCampaign
-} from './campaign-manager-mc.js';
+import { getMyCampaigns } from './campaign-manager-mc.js';
+
 
 // ===================================
 // CORE MOVES REFERENCE
@@ -113,6 +110,9 @@ let savedSessions = [];
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('🎨 Initializing MC Companion...');
 
+    const defaults = Object.fromEntries(['environmentSelect', 'npcSelect', 'musicSelect'].map(id =>
+        [id, document.getElementById(id).innerHTML]));
+
     // Load from local storage
     loadFromLocalStorage();
 
@@ -133,8 +133,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Initialize Inner Space clocks
     initInnerSpace();
 
-    // Listen for player data from Player App
-    setupPlayerListener();
+    // The local session stays separate until an MC explicitly hosts or resumes.
+    mountTables(db, 'mc', table => switchWorkspace(table, defaults));
 
     console.log('✅ MC Companion initialized');
 });
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ===================================
 
 const rollSubscriptions = new Map();
-const openedAt = Date.now();
+let openedAt = Date.now();
 
 function escapeHtml(value) {
     return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -200,6 +200,13 @@ function syncPlayer(uid, data) {
 function setupPlayerListener() {
     let first = true;
     listenToPlayers(roster => {
+        // An explicit leave removes the live seat, but not manual characters
+        // or roll history already recorded in this table's log.
+        const selected = players[activePlayerIndex];
+        const previousCount = players.length;
+        players = players.filter(p => !p.sessionId || Object.prototype.hasOwnProperty.call(roster, p.sessionId));
+        activePlayerIndex = selected ? players.indexOf(selected) : -1;
+        const left = previousCount !== players.length;
         for (const [uid, stop] of rollSubscriptions) {
             if (!roster[uid]) {
                 stop();
@@ -219,6 +226,7 @@ function setupPlayerListener() {
                 rollSubscriptions.set(uid, stop);
             }
         }
+        if (left) broadcastTagsOnly();
         first = false;
         renderPlayers();
         renderPlayerOverview();
@@ -289,21 +297,70 @@ function formatRoll(roll) {
 // LOCAL STORAGE
 // ===================================
 
+// Keep the existing unprefixed saves for standalone play. Never copy them
+// into a newly created table, even for a returning MC on the same device.
+let workspace = '';
+
+function switchWorkspace(table, defaults) {
+    saveToLocalStorage();
+    workspace = table ? 'queerz.' + table.uid + '.' + table.code + '.' : '';
+    rollSubscriptions.clear(); // The table has already detached all listeners.
+    resetSyncStatus();
+    openedAt = Date.now();
+
+    document.querySelectorAll('.roll-notification, .notification-toast, #encounter-container, #scene-tags-container, #tagDialog, #broadcastTagDialog')
+        .forEach(node => node.remove());
+    document.querySelectorAll('.modal').forEach(node => node.classList.add('hidden'));
+    const audio = document.getElementById('audioPlayer');
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.loop = isLooping = false;
+    currentPlaylistIndex = 0;
+    playlist = [];
+    document.getElementById('playlistTracks').textContent = '';
+    document.getElementById('loopMusicBtn').classList.remove('active');
+    document.getElementById('nowPlaying').textContent = 'No track playing';
+    renderPlaylist();
+    for (const [id, html] of Object.entries(defaults)) {
+        document.getElementById(id).innerHTML = html;
+    }
+    for (const id of Object.keys(campaigns)) {
+        if (id.startsWith('firebase-')) delete campaigns[id];
+    }
+    populateCampaignSelect();
+    savedSessions = [];
+    currentSession = { name: 'Default Session' };
+    players = [];
+    checkpoints = [];
+    recentRolls = [];
+    loadFromLocalStorage();
+    restoreSession(currentSession);
+    renderSessionList();
+    if (!table) return;
+    setupPlayerListener();
+    getMyCampaigns().then(list => {
+        if (activeTable !== table || !list.length) return;
+        for (const campaign of list) campaigns['firebase-' + campaign.id] = campaign;
+        populateCampaignSelect();
+        document.getElementById('campaignSelect').value = currentCampaignId || '';
+    });
+}
+
 function loadFromLocalStorage() {
     try {
-        const savedPlayers = localStorage.getItem('mcApp_players_v2');
+        const savedPlayers = localStorage.getItem(workspace + 'mcApp_players_v2');
         if (savedPlayers) players = JSON.parse(savedPlayers);
 
-        const savedCheckpoints = localStorage.getItem('mcApp_checkpoints');
+        const savedCheckpoints = localStorage.getItem(workspace + 'mcApp_checkpoints');
         if (savedCheckpoints) checkpoints = JSON.parse(savedCheckpoints);
 
-        const savedCounters = localStorage.getItem('mcApp_counters');
+        const savedCounters = localStorage.getItem(workspace + 'mcApp_counters');
         if (savedCounters) counters = JSON.parse(savedCounters);
 
-        const savedSessionsData = localStorage.getItem('mcApp_sessions_v2');
+        const savedSessionsData = localStorage.getItem(workspace + 'mcApp_sessions_v2');
         if (savedSessionsData) savedSessions = JSON.parse(savedSessionsData);
 
-        const savedCurrentSession = localStorage.getItem('mcApp_currentSession_v2');
+        const savedCurrentSession = localStorage.getItem(workspace + 'mcApp_currentSession_v2');
         if (savedCurrentSession) {
             currentSession = JSON.parse(savedCurrentSession);
             players = currentSession.players || [];
@@ -319,7 +376,7 @@ function loadFromLocalStorage() {
             };
         }
 
-        const savedRecentRolls = localStorage.getItem('mcApp_recentRolls');
+        const savedRecentRolls = localStorage.getItem(workspace + 'mcApp_recentRolls');
         if (savedRecentRolls) recentRolls = JSON.parse(savedRecentRolls);
 
         console.log('✅ Loaded from localStorage');
@@ -336,6 +393,7 @@ function captureSession(name = currentSession.name) {
         name, campaign: { id: currentCampaignId, arc: currentArc, chapter: currentChapter },
         players, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
         script: currentScriptState, usedTags, downtime: isDowntimeActive,
+        media: ['environmentSelect', 'npcSelect', 'musicSelect'].map(id => document.getElementById(id)?.value || ''),
         clocks: { active, youAreEnough, proveYourWorth }
     };
 }
@@ -375,6 +433,13 @@ function restoreSession(saved) {
         document.getElementById('scriptTabs').innerHTML = '';
         document.getElementById('scriptContent').textContent = 'Select a campaign to load its script.';
     }
+    ['environmentSelect', 'npcSelect', 'musicSelect'].forEach((id, i) => {
+        const field = document.getElementById(id);
+        if (state.media?.[i]) field.value = state.media[i];
+        if (field.selectedIndex < 0) field.selectedIndex = 0;
+    });
+    const music = document.getElementById('musicSelect');
+    if (music.value) document.getElementById('audioPlayer').src = music.value;
     renderDowntime();
     renderPlayers();
     renderPlayerOverview();
@@ -389,12 +454,12 @@ function saveToLocalStorage() {
     try {
         currentSession = captureSession();
 
-        localStorage.setItem('mcApp_players_v2', JSON.stringify(players));
-        localStorage.setItem('mcApp_checkpoints', JSON.stringify(checkpoints));
-        localStorage.setItem('mcApp_counters', JSON.stringify(counters));
-        localStorage.setItem('mcApp_currentSession_v2', JSON.stringify(currentSession));
-        localStorage.setItem('mcApp_sessions_v2', JSON.stringify(savedSessions));
-        localStorage.setItem('mcApp_recentRolls', JSON.stringify(recentRolls));
+        localStorage.setItem(workspace + 'mcApp_players_v2', JSON.stringify(players));
+        localStorage.setItem(workspace + 'mcApp_checkpoints', JSON.stringify(checkpoints));
+        localStorage.setItem(workspace + 'mcApp_counters', JSON.stringify(counters));
+        localStorage.setItem(workspace + 'mcApp_currentSession_v2', JSON.stringify(currentSession));
+        localStorage.setItem(workspace + 'mcApp_sessions_v2', JSON.stringify(savedSessions));
+        localStorage.setItem(workspace + 'mcApp_recentRolls', JSON.stringify(recentRolls));
     } catch (error) {
         console.error('❌ Error saving to localStorage:', error);
     }
@@ -427,12 +492,6 @@ async function loadCampaigns() {
                 console.warn(`⚠️ Error loading ${filename}:`, err.message);
             }
         }
-
-        // Load from Firebase
-        const firebaseCampaigns = await getMyCampaigns();
-        firebaseCampaigns.forEach(campaign => {
-            campaigns[`firebase-${campaign.id}`] = campaign;
-        });
 
         // Populate campaign dropdown
         populateCampaignSelect();
@@ -540,7 +599,7 @@ function loadCampaignCheckpoints(campaign) {
     // Check if we need to reload checkpoints:
     // 1. If checkpoints array is empty, OR
     // 2. If the campaign has changed (different campaign ID)
-    const lastLoadedCampaign = localStorage.getItem('mcApp_lastLoadedCampaign');
+    const lastLoadedCampaign = localStorage.getItem(workspace + 'mcApp_lastLoadedCampaign');
     const shouldReloadCheckpoints = checkpoints.length === 0 || lastLoadedCampaign !== campaign.id;
 
     if (shouldReloadCheckpoints) {
@@ -554,7 +613,7 @@ function loadCampaignCheckpoints(campaign) {
         }));
 
         // Store which campaign these checkpoints belong to
-        localStorage.setItem('mcApp_lastLoadedCampaign', campaign.id);
+        localStorage.setItem(workspace + 'mcApp_lastLoadedCampaign', campaign.id);
 
         renderCheckpoints();
         saveToLocalStorage();
@@ -1802,7 +1861,7 @@ function addPlayer(name) {
 
     players.push(newPlayer);
     renderPlayers();
-    broadcastToPlayers();
+    if (activeTable) broadcastToPlayers();
 }
 
 function removePlayer(index) {
@@ -1814,7 +1873,7 @@ function removePlayer(index) {
             activePlayerIndex--;
         }
         renderPlayers();
-        broadcastToPlayers();
+        if (activeTable) broadcastToPlayers();
     }
 }
 
@@ -2649,6 +2708,7 @@ function rosterPayload() {
 
 async function broadcastTagsOnly() {
     renderPlayerOverview();
+    if (!activeTable) return;
     try {
         await broadcast({ ...rosterPayload(), tagsOnly: true });
     } catch (error) {
@@ -2657,6 +2717,7 @@ async function broadcastTagsOnly() {
 }
 
 async function broadcastToPlayers() {
+    const table = activeTable;
     try {
         const environmentSelect = document.getElementById('environmentSelect');
         const npcSelect = document.getElementById('npcSelect');
@@ -2682,6 +2743,8 @@ async function broadcastToPlayers() {
         };
 
         await broadcast(payload);
+        if (table !== activeTable) return;
+        saveToLocalStorage();
 
         showExportIndicator('Broadcast sent to players!');
         console.log('✅ Broadcast successful');
@@ -2731,6 +2794,7 @@ function showExportIndicator(message) {
  * Import campaign progress from a JSON file
  */
 function importCampaignProgress() {
+    const table = activeTable;
     // Create hidden file input
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -2742,6 +2806,7 @@ function importCampaignProgress() {
         
         const reader = new FileReader();
         reader.onload = (event) => {
+            if (table !== activeTable) return;
             try {
                 const importData = JSON.parse(event.target.result);
                 
@@ -2801,11 +2866,13 @@ function renderDowntime() {
 }
 
 async function toggleDowntime() {
+    const table = activeTable;
     const btn = document.getElementById('downtimeBtn');
     const next = !isDowntimeActive;
     btn.disabled = true;
     try {
-        await broadcast({ downtimeUnlocked: next, tagsOnly: true });
+        if (table) await broadcast({ downtimeUnlocked: next, tagsOnly: true });
+        if (table !== activeTable) return;
         isDowntimeActive = next;
         renderDowntime();
         saveToLocalStorage();

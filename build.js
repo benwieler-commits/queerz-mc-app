@@ -52,6 +52,7 @@ copyFile('styles.css', path.join(wwwDir, 'styles.css'));
 copyFile('manifest.json', path.join(wwwDir, 'manifest.json'));
 copyFile('service-worker.js', path.join(wwwDir, 'service-worker.js'));
 copyFile('firebase-config.js', path.join(wwwDir, 'firebase-config.js'));
+copyFile('table-session.js', path.join(wwwDir, 'table-session.js'));
 copyFile('firebase-broadcast.js', path.join(wwwDir, 'firebase-broadcast.js'));
 copyFile('campaign-manager-mc.js', path.join(wwwDir, 'campaign-manager-mc.js'));
 

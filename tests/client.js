@@ -9,3 +9,5 @@ window.plays = 0;
 HTMLMediaElement.prototype.play = async function() { window.plays++; };
 URL.createObjectURL = blob => { window.exported = blob; return 'blob:local'; };
 HTMLAnchorElement.prototype.click = () => {};
+
+window.testCampaigns = () => import('/mc/campaign-manager-mc.js');

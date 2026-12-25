@@ -1,4 +1,4 @@
-window.bus = { data: {}, paths: [], listeners: new Set(), sequence: 0, online: true };
+window.bus = { data: {}, paths: [], reads: [], listeners: new Set(), sequence: 0, online: true };
 window.errors = [];
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const checks = [];
@@ -37,10 +37,31 @@ async function client(app, uid) {
     }
     return { w, el, edit, click, upload, close: () => frame.remove() };
 }
+function code(c) {
+    return c.el('#tableCode').textContent.replace(/-/g, '');
+}
+async function host(c) {
+    c.click('#createTable');
+    await wait(35);
+    if (!code(c)) throw Error('Create failed. ' + c.el('#tableMessage').textContent);
+    return code(c);
+}
+async function join(c, key) {
+    c.edit('#tableInput', key);
+    c.click('#joinTable');
+    await wait(35);
+}
 async function run() {
     const mc = await client('mc', 'director');
     const a = await client('player', 'uid-one');
     const b = await client('player', 'uid-two');
+    check(!code(mc) && !code(a) && !bus.paths.length && bus.reads.every(p => p === '.info/connected'),
+        'Opening either app stays local and never reads a shared table');
+    const room = await host(mc);
+    await join(a, room.toLowerCase());
+    await join(b, mc.el('#tableCode').textContent);
+    check(room.length === 16 && code(a) === room && code(b) === room,
+        'Players can join using lowercase or a formatted invite');
     check(!!mc.el('#campaignSelect').options[2], 'Both bundled campaigns load');
     const name = "Écho / A.B #1";
     a.edit('#characterName', name);
@@ -92,7 +113,7 @@ async function run() {
     b.click('#sendToMcBtn');
     await wait(30);
     check(mc.w.players.length === 2 && mc.el('#playerOverviewContent').textContent.includes('Between stations') &&
-        !('notes' in bus.data.playerCharacters['uid-one']), 'Same-name players retain separate identities and private notes');
+        !('notes' in bus.data.tables[room].playerCharacters['uid-one']), 'Same-name players retain separate identities and private notes');
     a.click('#juiceUp');
     a.edit('#newStatusName', 'Ready');
     a.edit('#statusTier', '1');
@@ -110,6 +131,7 @@ async function run() {
         a.el('#playerSpotlight').textContent.includes('(you)') && !b.el('#playerSpotlight').textContent.includes('(you)'),
         'Targeting uses the right player and preserves local tags');
     const late = await client('player', 'newcomer');
+    await join(late, room);
     check(late.el('#sceneInfo').textContent === a.el('#sceneInfo').textContent &&
         late.el('#spotlightInfo').textContent.includes('Mama Jay') && late.w.characterData.downtimeUnlocked &&
         late.el('#playerSpotlight').textContent.includes(name) && a.w.plays === 1,
@@ -137,6 +159,8 @@ async function run() {
     mc.close();
     await wait(60);
     const reopened = await client('mc','director');
+    await wait(35);
+    check(code(reopened) === room, 'An MC reload resumes the same open table in this tab');
     check(reopened.el('#downtimeBtn').textContent.includes('End Downtime'), 'MC reload retains downtime');
     check(reopened.w.recentRolls.length === 3 && !reopened.el('.roll-notification'), 'An MC reload does not replay old prompts');
     const tab = (c, name) => [...c.w.document.querySelectorAll('#scriptTabs .tab-btn')]
@@ -271,7 +295,141 @@ async function run() {
     check(count === 21, 'All seven core moves resolve at 6, 8 and 10');
     check(reopened.w.recentRolls.length === 10 && reopened.w.players[0].rolls.length === 10,
         'Both MC histories stay bounded after a burst of rolls');
+    await separateTables(reopened, room, a, b);
     check(errors.length === 0, 'No uncaught application errors');
+}
+async function separateTables(first, original, a, b) {
+    const other = await client('mc', 'other-host');
+    const guest = await client('player', 'guest');
+    await join(other, original);
+    check(!code(other) && !other.w.players.length, 'A different MC cannot take over an existing code');
+    const second = await host(other);
+    check(guest.el('#tableInput').getBoundingClientRect().right <= guest.w.innerWidth &&
+        guest.el('#joinTable').getBoundingClientRect().right <= guest.w.innerWidth,
+        'The code input and join button fit a phone viewport');
+    check(second !== original && !other.w.players.length && !other.w.recentRolls.length &&
+        !other.el('#campaignSelect').value && !other.w.isDowntimeActive,
+        'A second table starts without campaign, roster, downtime or rolls');
+    const manager = await other.w.testCampaigns();
+    const draft = await manager.createCampaign({ name:'Other table arc' });
+    check(bus.data.tables[second].campaigns[draft].metadata.mcUserId === 'other-host' &&
+        !bus.data.tables[original].campaigns, 'Custom MC campaigns are stored under the hosting table');
+    const start = bus.paths.length;
+    guest.edit('#characterName', 'Move tester');
+    guest.click('[data-move="resist"]');
+    guest.click('#rollBtn');
+    guest.click('#sendToMcBtn');
+    await join(guest, 'tables/invalid');
+    await join(guest, 'ZZZZ-ZZZZ-ZZZZ-ZZZZ');
+    check(!code(guest) && Object.keys(bus.data.tables).length === 2 &&
+        !bus.paths.slice(start).some(path => path.split('/').includes('guest')),
+        'Bad codes and local rolls never publish or create tables');
+    await join(guest, second);
+    check(other.w.players.length === 1 && !other.w.recentRolls.length && !bus.data.tables[second].playerCharacters.guest.lastRoll,
+        'Joining sends the current custom sheet without previous rolls');
+    await other.w.broadcast({ location: {name:'Planet Two'}, npc: {name:'Another guide'}, downtimeUnlocked:false });
+    other.click('#spotlightPlayers .player-btn');
+    other.w.addTag('status', 'Aflame-3');
+    guest.click('#rollBtn');
+    await wait(60);
+    check(other.w.recentRolls.length === 1 && first.w.recentRolls.every(row => row.sessionId !== 'guest') &&
+        guest.el('#sceneInfo').textContent === 'Planet Two' && guest.w.characterData.currentStatuses[0]?.mcCreated &&
+        !a.el('#sceneInfo').textContent.includes('Planet Two') && !a.w.characterData.currentStatuses.some(t => t.mcCreated),
+        'Two groups with identical names have independent scenes, tags and roll histories');
+    await first.w.broadcast({ location: {name:'First group'}, downtimeUnlocked:true });
+    check(a.el('#sceneInfo').textContent === 'First group' && b.w.characterData.downtimeUnlocked &&
+        !guest.w.characterData.downtimeUnlocked && guest.el('#sceneInfo').textContent === 'Planet Two',
+        'The other group never receives a scene or downtime command');
+    guest.w.Math.random = () => 0.99;
+    guest.click('[data-move="slay"]');
+    guest.click('#rollBtn');
+    guest.w.queueSnapshots = [];
+    await other.w.broadcast({ location: {name:'Old callback'} });
+    const stale = guest.w.queueSnapshots;
+    guest.w.queueSnapshots = null;
+    guest.click('#leaveTable');
+    await wait(25);
+    check(!code(guest) && !other.w.players.length && !guest.w.characterData.lastRoll &&
+        !guest.w.characterData.currentStatuses.length && !guest.el('#playerSpotlight').textContent &&
+        !guest.el('#sceneImage').hasAttribute('src') && guest.w.characterData.name === 'Move tester' &&
+        !bus.data.tables[second].members.guest, 'Leaving removes just that seat, clears MC data and preserves the sheet');
+    await join(guest, original);
+    for (const fire of stale) fire();
+    await other.w.broadcast({ location: {name:'Wrong table'} });
+    check(stale.length && guest.el('#sceneInfo').textContent === 'First group' && first.w.players.length === 3 &&
+        !first.w.players.find(p => p.sessionId === 'guest').rolls.length,
+        'Late callbacks and old roll details stay out after a player switches tables');
+    await wait(510);
+    check(guest.el('#slayUpgradesModal').classList.contains('hidden') &&
+        !bus.data.tables[original].playerCharacters.guest.lastRoll, 'Old move dialogs and summaries cannot follow a switch');
+    const alone = await client('player','solo');
+    alone.edit('#characterName','Independent');
+    await join(alone, second);
+    await other.w.toggleDowntime();
+    check(alone.w.characterData.downtimeUnlocked, 'Second MC can control its own downtime');
+    other.w.deny = true;
+    other.click('#pauseTable');
+    await wait(35);
+    check(code(other) === second && code(alone) === second && other.el('#tableMessage').textContent.includes('failed'),
+        'A rejected pause keeps the active group connected');
+    other.w.deny = false;
+    other.click('#pauseTable');
+    await wait(35);
+    check(!code(other) && !code(alone) && !alone.w.characterData.downtimeUnlocked &&
+        code(a) === original && a.w.characterData.downtimeUnlocked, 'Pause disconnects only the intended group');
+    await join(alone, second);
+    check(!code(alone), 'Paused tables reject new joins');
+    await join(other, second);
+    await join(alone, second);
+    check(code(other) === second && code(alone) === second && alone.el('#sceneInfo').textContent === 'Wrong table' &&
+        other.w.recentRolls.length === 2, 'The original MC resumes the paused group and its history');
+    alone.click('#leaveTable');
+    const hold = c => {
+        let release;
+        c.w.holdRead = new Promise(resolve => { release = resolve; });
+        return () => { c.w.holdRead = null; release(); };
+    };
+    const reconnect = hold(alone);
+    await join(alone, original);
+    const connection = connected => {
+        bus.online = connected;
+        for (const listener of [...bus.listeners]) listener('.info/connected');
+    };
+    connection(false);
+    check(alone.el('#tableEntry').disabled && first.el('#connBadge').textContent === 'Offline',
+        'Disconnected clients cannot start a new join');
+    connection(true);
+    reconnect();
+    await wait(35);
+    check(!code(alone) && !bus.data.tables[original].members.solo && code(a) === original &&
+        a.el('#syncBadge').textContent === 'Live sync', 'A dropped join never activates late and existing tables reconnect');
+    const release = hold(alone);
+    await join(alone, original);
+    alone.w.testAuth('changed');
+    release();
+    await wait(35);
+    check(!code(alone) && !alone.el('#tableInput').value && !bus.data.tables[original].members.changed,
+        'Changing login cancels an in-flight join and clears its code');
+    await join(alone, second);
+    alone.w.testAuth('third');
+    await other.w.broadcast({ location: { name:'After login' } });
+    check(!code(alone) && !alone.el('#sceneInfo').textContent.includes('After login'),
+        'Changing login detaches a live scene listener');
+    first.click('#leaveTable');
+    const third = await host(first);
+    check(third !== original && first.w.players.length === 0 && first.w.recentRolls.length === 0 &&
+        !first.el('#campaignSelect').value && !first.el('#sessionList h4') && !first.w.isDowntimeActive,
+        'One MC can run two campaigns without carrying over saves, rolls or settings');
+    a.click('#rollBtn');
+    await wait(30);
+    check(!first.w.players.length && !first.w.recentRolls.length, 'Former roster and roll listeners are detached');
+    first.click('#leaveTable');
+    await join(first, original);
+    check(first.el('#sessionList h4') && first.el('#campaignSelect').value && first.w.players.length === 3 &&
+        first.w.recentRolls.length === 10, 'Returning restores only that table’s saves and roster');
+    check([...bus.reads, ...bus.paths].every(path => path === '.info/connected' ||
+        path.startsWith('users/') || /^tables\/[A-HJ-NP-Z2-9]{16}\//.test(path)),
+        'No app uses global campaign, roster, broadcast or roll paths');
 }
 (async () => {
 let result;
