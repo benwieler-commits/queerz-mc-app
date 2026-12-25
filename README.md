@@ -1,5 +1,16 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## 2.1.0 development build
+
+Use the matching Player Companion branch for the [local multiplayer rehearsal](tests/README.md). The test server replaces Firebase and blocks external media. Opening the application directly still connects to its configured project.
+
+- The roster uses Firebase identity and the selected character ID. A short suffix distinguishes identical names. Player-supplied tags are shown separately from the tags the MC controls.
+- The MC applies partial updates to the existing scene. The two roll views share the same ten most recent results per view. The underlying event list is retained in Firebase.
+- The script and Inner Space panel use the chapter's clock limits. Select the final outcome in Aftermath. Danny's partial outcome records the Chapter 2 Variation B handoff. Only the bundled chapters are playable here.
+- Named saves and JSON exports include campaign, selected script tab, choices, clocks, encounter, downtime and player history. Loading one restores the MC's local state. Use Broadcast All to send the restored roster and downtime with the currently selected scene.
+
+This branch retains a shared table. Before production rollout, test sign-in and the database rules on an isolated Firebase project, with the MC and two player devices. Deploy the MC reader before the updated player writer. Keep a JSON export of characters and campaign progress before switching.
+
 This package is prepared for static hosting (GitHub Pages / Netlify / Cloudflare Pages).  
 It replaces Google Drive links with local relative paths (placeholders). You should add your real media files into the `images/` and `music/` folders before deploying.
 
