@@ -1,0 +1,102 @@
+// Only the local demo project is permitted in this suite.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+
+const rulesText = await readFile(new URL('../database.rules.json', import.meta.url), 'utf8');
+const one = 'tables/ABCDEFGHJKLMNPQR';
+const two = 'tables/23456789ABCDEFGH';
+const first = { owner: 'mc1', open: true };
+const sheet = { name: 'Écho / A.B #1', sessionId: 'hero', characterId: 'custom' };
+const roll = { id: 'roll1', sessionId: 'hero', characterId: 'custom', timestamp: 500, total: 9 };
+
+// Each case depends on successful writes in earlier rows. A missing fourth
+// argument is a read, and an explicit null means a deletion.
+const cases = [
+    [false, null, one + '/info/open'],
+    [false, 'mc1', 'tables'],
+    [false, 'mc1', 'tables/SHORT/info', first],
+    [false, 'mc2', one + '/info', first],
+    [true, 'mc1', one + '/info', first],
+    [true, 'mc2', two + '/info', { owner:'mc2', open:true }],
+    [false, 'mc2', one + '/info', { owner:'mc2', open:true }],
+    [false, 'mc1', one + '/info/owner', 'mc2'],
+    [false, 'mc2', one + '/info/open', false],
+    [true, 'mc1', one + '/info'],
+    [false, 'hero', one + '/info'],
+    [true, 'hero', one + '/info/open'],
+    [false, 'hero', one + '/mcBroadcast'],
+    [false, 'hero', one + '/playerCharacters/hero', sheet],
+    [false, 'hero', one + '/members/another', true],
+    [true, 'hero', one + '/members/hero', true],
+    [true, 'mc1', one + '/mcBroadcast', { location: { name:'Workshop' } }],
+    [true, 'mc1', one + '/mcBroadcast/downtimeUnlocked', true],
+    [true, 'hero', one + '/mcBroadcast'],
+    [false, 'hero', two + '/mcBroadcast'],
+    [false, 'hero', one + '/mcBroadcast', { downtimeUnlocked:true }],
+    [false, 'mc2', one + '/mcBroadcast', { downtimeUnlocked:true }],
+    [false, 'hero', two + '/playerCharacters/hero', sheet],
+    [true, 'hero', one + '/playerCharacters/hero', sheet],
+    [false, 'hero', one + '/playerCharacters/hero', { ...sheet, sessionId:'another' }],
+    [false, 'another', one + '/playerCharacters/hero', null],
+    [true, 'mc1', one + '/playerCharacters'],
+    [false, 'mc2', one + '/playerCharacters'],
+    [false, 'hero', one + '/playerCharacters'],
+    [true, 'hero', one + '/playerRolls/hero/roll1', roll],
+    [false, 'hero', one + '/playerRolls/hero/roll1', roll],
+    [false, 'hero', one + '/playerRolls/hero/roll1', null],
+    [false, 'hero', one + '/playerRolls/hero/wrongId', roll],
+    [false, 'hero', two + '/playerRolls/hero/roll1', roll],
+    [false, 'another', one + '/playerRolls/hero/roll2', { ...roll, id:'roll2' }],
+    [true, 'mc1', one + '/playerRolls/hero'],
+    [false, 'mc2', one + '/playerRolls/hero'],
+    [false, 'hero', one + '/playerRolls/hero'],
+    [true, 'mc1', one + '/campaigns/c1', {name:'Draft'}],
+    [true, 'mc1', one + '/campaigns'],
+    [false, 'hero', one + '/campaigns'],
+    [false, 'mc2', one + '/campaigns/c1'],
+    [true, 'hero', 'users/hero/characters/custom', sheet],
+    [false, 'mc1', 'users/hero/characters/custom'],
+    [false, 'mc1', 'mcBroadcast', { text:'legacy' }],
+    [false, 'hero', 'playerCharacters/hero', sheet],
+    [true, 'mc1', one + '/info/open', false],
+    [false, 'hero', one + '/mcBroadcast'],
+    [false, 'hero', one + '/playerCharacters/hero', sheet],
+    [false, 'hero', one + '/playerRolls/hero/roll2', { ...roll, id:'roll2' }],
+    [false, 'another', one + '/members/another', true],
+    [true, 'mc1', one + '/info/open', true],
+    [true, 'hero', one + '/playerCharacters/hero', null],
+    [true, 'hero', one + '/members/hero', null],
+    [false, 'hero', one + '/mcBroadcast']
+];
+
+const host = process.env.FIREBASE_DATABASE_EMULATOR_HOST;
+test(cases.length + ' Firebase table permission checks', {
+    skip: !host && 'Use npm --prefix tests run rules',
+    timeout: 30000
+}, async () => {
+    assert.equal(host, '127.0.0.1:9000');
+    // The Node RTDB transport otherwise proxies local WebSockets on some hosts.
+    delete process.env.HTTP_PROXY;
+    delete process.env.http_proxy;
+    const { initializeTestEnvironment, assertFails, assertSucceeds } = await import('@firebase/rules-unit-testing');
+    const env = await initializeTestEnvironment({
+        projectId: 'demo-queerz',
+        database: { host:'127.0.0.1', port:9000, rules:rulesText }
+    });
+    try {
+        const clients = new Map();
+        await env.clearDatabase();
+        for (const [ok, uid, path, value] of cases) {
+            if (!clients.has(uid)) {
+                const user = uid ? env.authenticatedContext(uid) : env.unauthenticatedContext();
+                clients.set(uid, user.database());
+            }
+            const target = clients.get(uid).ref(path);
+            const op = value === undefined ? target.once('value') : target.set(value);
+            await (ok ? assertSucceeds(op) : assertFails(op));
+        }
+    } finally {
+        await env.cleanup();
+    }
+});

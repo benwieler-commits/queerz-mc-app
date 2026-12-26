@@ -1,14 +1,42 @@
-# Rehearse a table locally
+# Playtest with Firebase on your computer
 
-Use Node 20 or newer and the paired development branches. No packages or Firebase credentials are needed. With the two repository folders side by side, run these commands from the MC project.
+Check out the matching 2.2 branches in sibling folders named `queerz-mc-app` and `queerz-player-app`. Run these commands from the MC folder with Node 22 or 24 and JDK 25. This setup uses Firebase’s demo project mode. You do not need a production login or a project key. The first installation downloads the test tools and database emulator.
+
+```sh
+npm --prefix tests install --ignore-scripts
+npm --prefix tests run rules
+npm --prefix tests run rehearse
+```
+
+**Rules** runs allow and deny checks against [the proposed Realtime Database rules](../database.rules.json). The terminal shows permission warnings for the requests that should fail. Look for zero failed tests at the end. The test clears only its local demo database. Run it separately from the browser rehearsal.
+
+**Rehearse** starts local Authentication and Realtime Database emulators and prints a loopback URL. Open that URL in your browser. The automatic rehearsal uses two MC windows and two players. It exercises separate anonymous identities, same-name original characters, targeting, rapid rolls, leaving, switching groups, pausing and resuming.
+
+For a hands-on session, use **Open MC** and **Open Player** at the top of that page. Create a table and paste the code into the player tab. Try a second pair with a different code. Each tab gets a fresh temporary login, so keep an MC tab open to resume its table. Stop the server and emulators with Ctrl+C.
+
+### Check the floating spotlight
+
+Connect two named characters. Open **Campaign Script**, scroll into a scene and use the bottom picker to pass the spotlight. Check the script stays at the same line and only that character sees “(you)”. Choose **Request a move**, pick the other character and send **Get a Clue**. Choose **Back to table**. Roll on that player's sheet and open **Requests (1)** to finish with **Done**. Verify **Clear** removes the spotlight on both sheets. Repeat on a narrow screen.
+
+### Check a retaliation
+
+With a named player connected, roll Strike a Pose. Leave the Juice window open on a hit. In the MC's **Player Tags** panel, choose that character under **Request a move**. Enter Cornered at tier 2 and trigger automatic Resist. No player input is required. Confirm the outcome once, then finish the original Juice choices. Try the same procedure with a different player in the spotlight. Test an ordinary request and use **Share what changed** to describe what happened.
+
+The emulator run exercises automatic and invited moves, separate and group targets, pending and cancelled effects, tier-one reduction, a miss without escalation, and keeping a Juice draft open. The in-memory run also checks notebook export, privacy of shared summaries and the minimum Clue award.
+
+## What stays local
+
+The server substitutes a demo configuration in memory, uses the same Firebase web SDK version as the apps and restricts connections to loopback. The emulators listen on 127.0.0.1, ports 9099 and 9000. It disables service workers and remote media for these tests. Use the printed URL. Serving either app directly uses its normal Firebase configuration.
+
+## Additional checks without Firebase
+
+The following commands need only Node. Open the printed URL for the second command.
 
 ```sh
 node --test tests/cache.test.mjs
 node tests/serve.mjs
 ```
 
-Open the loopback URL printed by the server. It runs the real application modules in separate frames, including a fresh player sheet and two same-name players. The result and the checks appear above the frames and in the terminal. Stop the server with Ctrl+C. To use a different player folder, pass its path as the first argument to the server and set PLAYER_APP for the cache tests.
+The in-memory rehearsal exercises the full character editor, imports, moves, campaign saves, multiple groups, delayed events, connection changes and rejected writes. It counts playback requests without fetching media. Use the PLAYER_APP environment variable with an absolute path if the Player checkout is elsewhere.
 
-The server only listens on the local machine. It substitutes an in-memory database, disables service worker registration, blocks remote requests and counts audio play commands. One simulated rejection is intentional. The checks cover custom and legacy characters, failed imports, targeting, sending and receiving rolls, campaign saves, and both sets of Inner Space clocks.
-
-This checks the client protocol. It does not test deployed Firebase rules, actual network timing, audible playback, or device installation. The normal app pages outside this test server still reference the configured database.
+These checks do not deploy rules, migrate legacy data, test production connectivity or verify installation on physical devices.

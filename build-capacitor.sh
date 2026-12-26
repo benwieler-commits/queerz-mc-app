@@ -11,6 +11,7 @@ cp manifest.json www/
 cp service-worker.js www/
 cp -r icons www/
 cp firebase-config.js www/
+cp table-session.js www/
 cp firebase-broadcast.js www/
 cp campaign-manager-mc.js www/
 

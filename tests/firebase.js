@@ -6,7 +6,10 @@ export const initializeApp = () => ({});
 export const getAuth = () => ({});
 export const getDatabase = () => ({});
 export const signInAnonymously = async () => {};
-export const onAuthStateChanged = (_, cb) => setTimeout(() => cb({ uid }), 10);
+export function onAuthStateChanged(_, cb) {
+    window.testAuth = next => cb(next ? { uid: next } : null);
+    setTimeout(() => window.testAuth(uid), 10);
+}
 export const orderByKey = () => {};
 export const limitToLast = n => n;
 export const query = (path, order, limit) => ({ path, limit });
@@ -22,12 +25,22 @@ function snapshot(path, limit) {
     if (value && limit) value = Object.fromEntries(Object.entries(value).slice(-limit));
     return { exists: () => value != null, val: () => JSON.parse(JSON.stringify(value ?? null)) };
 }
-export const get = async path => snapshot(path);
+export const get = async path => {
+    bus.reads.push(path);
+    if (window.holdRead) await window.holdRead;
+    return snapshot(path);
+};
 export function onValue(source, cb) {
     const path = source.path || source;
+    bus.reads.push(path);
     function notify(key) {
-        if (key === path || key.startsWith(path + '/')) cb(snapshot(path, source.limit));
+        if (notify.matches(key)) {
+            const snap = snapshot(path, source.limit);
+            if (window.queueSnapshots) window.queueSnapshots.push(() => cb(snap));
+            else cb(snap);
+        }
     }
+    notify.matches = key => key === path || key.startsWith(path + '/') || path.startsWith(key + '/');
     bus.listeners.add(notify);
     notify(path);
     const unsubscribe = () => bus.listeners.delete(notify);
@@ -35,16 +48,27 @@ export function onValue(source, cb) {
     return unsubscribe;
 }
 
-function write(source, data, patch) {
+function write(source, data, patch, quiet = false) {
     if (window.deny) throw Error('Test write denied');
     const path = source.path || source;
+    if (patch) {
+        const changed = Object.entries(data).map(([key, value]) => {
+            const child = path + '/' + key;
+            write(child, value, false, true);
+            return child;
+        });
+        for (const notify of [...bus.listeners]) {
+            const key = changed.find(k => notify.matches(k));
+            if (key) notify(key);
+        }
+        return;
+    }
     bus.paths.push(path);
     const parts = path.split('/');
     const last = parts.pop();
     let node = bus.data;
     for (const part of parts) node = node[part] || (node[part] = {});
-    const next = patch ? { ...node[last], ...data } : data;
-    const serialized = JSON.stringify(next, (key, value) => {
+    const serialized = JSON.stringify(data, (key, value) => {
         if (value === undefined || (typeof value === 'number' && !Number.isFinite(value))) {
             throw Error('Invalid database value at ' + key);
         }
@@ -52,7 +76,7 @@ function write(source, data, patch) {
     });
     if (serialized) node[last] = JSON.parse(serialized);
     else delete node[last];
-    for (const notify of [...bus.listeners]) notify(path);
+    if (!quiet) for (const notify of [...bus.listeners]) notify(path);
 }
 export const set = async (source, data) => write(source, data, false);
 export const update = async (source, data) => write(source, data, true);

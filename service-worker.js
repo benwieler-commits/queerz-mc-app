@@ -1,11 +1,12 @@
 const CACHE_PREFIX = 'queerz-mc-v';
-const CACHE_NAME = CACHE_PREFIX + '2.1.0';
+const CACHE_NAME = CACHE_PREFIX + '2.2.0-r4';
 const urlsToCache = [
   './',
   './index.html',
   './app.js',
   './styles.css',
   './campaign-manager-mc.js',
+  './table-session.js',
   './firebase-config.js',
   './firebase-broadcast.js',
   './manifest.json'

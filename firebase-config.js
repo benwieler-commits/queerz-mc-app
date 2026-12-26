@@ -1,3 +1,4 @@
+import { tableConnection, activeTable } from './table-session.js';
 // ================================
 // QUEERZ! MC COMPANION APP
 // Firebase Configuration - COMPATIBLE WITH ALL FILES
@@ -43,50 +44,44 @@ try {
 // goOnline() alone says nothing about whether sign-in or reads succeeded.
 let auth;
 let connected = false;
-const listeners = new Set();
 const failures = new Set();
 window.currentUserId = null;
 
 function refreshBadge() {
     const badge = document.getElementById('connBadge');
     if (!badge) return;
-    const live = connected && window.currentUserId && !failures.size;
+    const live = connected && activeTable && !failures.size;
     badge.textContent = failures.size ? 'Sync error' : !connected ? 'Offline'
-        : live ? 'Live sync' : 'Signing in…';
+        : live ? 'Live sync' : window.currentUserId ? 'Local session' : 'Signing in…';
     badge.title = [...failures].join(', ');
 }
 
 export function syncError(source, error) {
     if (error) {
         failures.add(source);
-        console.error(source, error);
+        console.error(source, error.code || error.name);
     } else {
         failures.delete(source);
     }
     refreshBadge();
 }
 
-export function whenAuthenticated(start) {
-    let stop;
-    function restart() {
-        stop?.();
-        stop = window.currentUserId ? start() : null;
-    }
-    listeners.add(restart);
-    restart();
-    return () => { listeners.delete(restart); stop?.(); };
+export function resetSyncStatus() {
+    failures.clear();
+    refreshBadge();
 }
 
 if (database) {
     auth = getAuth(app);
     onValue(ref(database, '.info/connected'), snapshot => {
         connected = snapshot.val() === true;
+        tableConnection(window.currentUserId, connected);
         refreshBadge();
     });
     onAuthStateChanged(auth, user => {
         window.currentUserId = user?.uid || null;
         syncError('Sign-in failed', null);
-        listeners.forEach(restart => restart());
+        tableConnection(window.currentUserId, connected);
         if (user) {
             window.dispatchEvent(new CustomEvent('firebaseAuthReady', {
                 detail: { userId: user.uid }

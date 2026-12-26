@@ -3,14 +3,11 @@
 // Main Application Logic
 // ===================================
 
+import { activeTable, mountTables } from './table-session.js';
+import { db, push, resetSyncStatus } from './firebase-config.js';
 import { broadcast, listenToPlayers, listenToPlayerRolls, formatStatusTag } from './firebase-broadcast.js';
-import {
-    createCampaign,
-    addScene,
-    loadCampaign,
-    getMyCampaigns,
-    listenToCampaign
-} from './campaign-manager-mc.js';
+import { getMyCampaigns } from './campaign-manager-mc.js';
+
 
 // ===================================
 // CORE MOVES REFERENCE
@@ -21,7 +18,7 @@ const CORE_MOVES_REFERENCE = {
         name: 'Strike a Pose',
         trigger: 'Give self/ally positive status or make an impression',
         hardMove: 'HARD MOVE:\n• They don\'t buy it - impose negative status (tier 2-3)\n• Their reaction backfires - create major complication\n• Draw unwanted attention - introduce new threat\n• Expose vulnerability - take away protective tag',
-        softMove: 'SOFT MOVE (7-9 issues):\n• Limited Juice gain (reduce effectiveness)\n• Offer tough choice for upgrades\n• Status is temporary - will fade soon\n• Create minor complication or cost'
+        softMove: 'Strike a Pose hit\n• Grant Juice equal to Power, minimum 1.\n• Each story tag or positive status tier costs 1 Juice.\n• Effects are temporary. Upgrades require a 10+ or a specific improvement.'
     },
     'slay': {
         name: 'Slay',
@@ -49,9 +46,9 @@ const CORE_MOVES_REFERENCE = {
     },
     'resist': {
         name: 'Resist',
-        trigger: 'Avoid status being imposed on you',
-        hardMove: 'HARD MOVE (6-):\n• Take full status as intended\n• Status is worse than expected - increase tier by 1\n• You resist but something else breaks - lose protective tag\n• Create collateral damage\n• Ongoing effect - status continues',
-        softMove: 'SOFT MOVE (7-9):\n• Take status with one less tier (already handled by move)\n• Choose: Take reduced status OR minor complication\n• Resistance has a cost'
+        trigger: 'React to an incoming status without taking a turn',
+        hardMove: 'Take the original status at its stated tier. No further consequence.',
+        softMove: 'Reduce the status by one tier. Tier 1 clears completely.'
     },
     'be-vulnerable': {
         name: 'Be Vulnerable',
@@ -113,11 +110,16 @@ let savedSessions = [];
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('🎨 Initializing MC Companion...');
 
+    const defaults = Object.fromEntries(['environmentSelect', 'npcSelect', 'musicSelect'].map(id =>
+        [id, document.getElementById(id).innerHTML]));
+
     // Load from local storage
     loadFromLocalStorage();
 
     // Setup event listeners
     setupEventListeners();
+    setupRequests();
+    setupSpotlight();
 
     // Load campaigns
     await loadCampaigns();
@@ -133,8 +135,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Initialize Inner Space clocks
     initInnerSpace();
 
-    // Listen for player data from Player App
-    setupPlayerListener();
+    // The local session stays separate until an MC explicitly hosts or resumes.
+    mountTables(db, 'mc', table => switchWorkspace(table, defaults));
 
     console.log('✅ MC Companion initialized');
 });
@@ -144,7 +146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ===================================
 
 const rollSubscriptions = new Map();
-const openedAt = Date.now();
+let openedAt = Date.now();
 
 function escapeHtml(value) {
     return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -200,6 +202,13 @@ function syncPlayer(uid, data) {
 function setupPlayerListener() {
     let first = true;
     listenToPlayers(roster => {
+        // An explicit leave removes the live seat, but not manual characters
+        // or roll history already recorded in this table's log.
+        const selected = players[activePlayerIndex];
+        const previousCount = players.length;
+        players = players.filter(p => !p.sessionId || Object.prototype.hasOwnProperty.call(roster, p.sessionId));
+        activePlayerIndex = selected ? players.indexOf(selected) : -1;
+        const left = previousCount !== players.length;
         for (const [uid, stop] of rollSubscriptions) {
             if (!roster[uid]) {
                 stop();
@@ -219,6 +228,7 @@ function setupPlayerListener() {
                 rollSubscriptions.set(uid, stop);
             }
         }
+        if (left) broadcastTagsOnly();
         first = false;
         renderPlayers();
         renderPlayerOverview();
@@ -269,7 +279,13 @@ function receiveRolls(player, rows, initial) {
 
 function rollDetails(roll) {
     const tags = Array.isArray(roll.tags) ? roll.tags.join(' · ') : '';
-    return [tags, roll.breakdown].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+    const award = Number(roll.juiceGained);
+    const juice = award > 0 ? '+' + award + ' Juice' +
+        (roll.overdrive ? ' · Overdrive' : '') + (roll.versatile ? ' · Love Is Versatile' : '') +
+        (roll.move === 'strike-a-pose' ? (roll.canUpgrade ? ' · Upgrades available' : '') : ' · House rule') : '';
+    const questions = roll.move === 'get-a-clue' && roll.total >= 7
+        ? 'Questions earned · ' + Math.max(1, roll.power) + ' · Answer honestly. Grant a story tag only if the answer puts something useful in play.' : '';
+    return [tags, roll.breakdown, juice, questions].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
 }
 
 function rollLabel(roll) {
@@ -289,21 +305,73 @@ function formatRoll(roll) {
 // LOCAL STORAGE
 // ===================================
 
+// Keep the existing unprefixed saves for standalone play. Never copy them
+// into a newly created table, even for a returning MC on the same device.
+let workspace = '';
+
+function switchWorkspace(table, defaults) {
+    if (desk('moveDialog').open) desk('moveDialog').close();
+    desk('moveGuide').open = false;
+    saveToLocalStorage();
+    workspace = table ? 'queerz.' + table.uid + '.' + table.code + '.' : '';
+    rollSubscriptions.clear(); // The table has already detached all listeners.
+    resetSyncStatus();
+    openedAt = Date.now();
+
+    document.querySelectorAll('.roll-notification, .notification-toast, #encounter-container, #scene-tags-container, #tagDialog, #broadcastTagDialog')
+        .forEach(node => node.remove());
+    document.querySelectorAll('.modal').forEach(node => node.classList.add('hidden'));
+    const audio = document.getElementById('audioPlayer');
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.loop = isLooping = false;
+    currentPlaylistIndex = 0;
+    playlist = [];
+    document.getElementById('playlistTracks').textContent = '';
+    document.getElementById('loopMusicBtn').classList.remove('active');
+    document.getElementById('nowPlaying').textContent = 'No track playing';
+    renderPlaylist();
+    for (const [id, html] of Object.entries(defaults)) {
+        document.getElementById(id).innerHTML = html;
+    }
+    for (const id of Object.keys(campaigns)) {
+        if (id.startsWith('firebase-')) delete campaigns[id];
+    }
+    populateCampaignSelect();
+    savedSessions = [];
+    currentSession = { name: 'Default Session' };
+    players = [];
+    checkpoints = [];
+    recentRolls = [];
+    loadFromLocalStorage();
+    restoreSession(currentSession);
+    renderSessionList();
+    startRequests(table);
+    if (!table) return;
+    setupPlayerListener();
+    getMyCampaigns().then(list => {
+        if (activeTable !== table || !list.length) return;
+        for (const campaign of list) campaigns['firebase-' + campaign.id] = campaign;
+        populateCampaignSelect();
+        document.getElementById('campaignSelect').value = currentCampaignId || '';
+    });
+}
+
 function loadFromLocalStorage() {
     try {
-        const savedPlayers = localStorage.getItem('mcApp_players_v2');
+        const savedPlayers = localStorage.getItem(workspace + 'mcApp_players_v2');
         if (savedPlayers) players = JSON.parse(savedPlayers);
 
-        const savedCheckpoints = localStorage.getItem('mcApp_checkpoints');
+        const savedCheckpoints = localStorage.getItem(workspace + 'mcApp_checkpoints');
         if (savedCheckpoints) checkpoints = JSON.parse(savedCheckpoints);
 
-        const savedCounters = localStorage.getItem('mcApp_counters');
+        const savedCounters = localStorage.getItem(workspace + 'mcApp_counters');
         if (savedCounters) counters = JSON.parse(savedCounters);
 
-        const savedSessionsData = localStorage.getItem('mcApp_sessions_v2');
+        const savedSessionsData = localStorage.getItem(workspace + 'mcApp_sessions_v2');
         if (savedSessionsData) savedSessions = JSON.parse(savedSessionsData);
 
-        const savedCurrentSession = localStorage.getItem('mcApp_currentSession_v2');
+        const savedCurrentSession = localStorage.getItem(workspace + 'mcApp_currentSession_v2');
         if (savedCurrentSession) {
             currentSession = JSON.parse(savedCurrentSession);
             players = currentSession.players || [];
@@ -319,7 +387,7 @@ function loadFromLocalStorage() {
             };
         }
 
-        const savedRecentRolls = localStorage.getItem('mcApp_recentRolls');
+        const savedRecentRolls = localStorage.getItem(workspace + 'mcApp_recentRolls');
         if (savedRecentRolls) recentRolls = JSON.parse(savedRecentRolls);
 
         console.log('✅ Loaded from localStorage');
@@ -336,6 +404,7 @@ function captureSession(name = currentSession.name) {
         name, campaign: { id: currentCampaignId, arc: currentArc, chapter: currentChapter },
         players, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
         script: currentScriptState, usedTags, downtime: isDowntimeActive,
+        media: ['environmentSelect', 'npcSelect', 'musicSelect'].map(id => document.getElementById(id)?.value || ''),
         clocks: { active, youAreEnough, proveYourWorth }
     };
 }
@@ -375,6 +444,13 @@ function restoreSession(saved) {
         document.getElementById('scriptTabs').innerHTML = '';
         document.getElementById('scriptContent').textContent = 'Select a campaign to load its script.';
     }
+    ['environmentSelect', 'npcSelect', 'musicSelect'].forEach((id, i) => {
+        const field = document.getElementById(id);
+        if (state.media?.[i]) field.value = state.media[i];
+        if (field.selectedIndex < 0) field.selectedIndex = 0;
+    });
+    const music = document.getElementById('musicSelect');
+    if (music.value) document.getElementById('audioPlayer').src = music.value;
     renderDowntime();
     renderPlayers();
     renderPlayerOverview();
@@ -389,12 +465,12 @@ function saveToLocalStorage() {
     try {
         currentSession = captureSession();
 
-        localStorage.setItem('mcApp_players_v2', JSON.stringify(players));
-        localStorage.setItem('mcApp_checkpoints', JSON.stringify(checkpoints));
-        localStorage.setItem('mcApp_counters', JSON.stringify(counters));
-        localStorage.setItem('mcApp_currentSession_v2', JSON.stringify(currentSession));
-        localStorage.setItem('mcApp_sessions_v2', JSON.stringify(savedSessions));
-        localStorage.setItem('mcApp_recentRolls', JSON.stringify(recentRolls));
+        localStorage.setItem(workspace + 'mcApp_players_v2', JSON.stringify(players));
+        localStorage.setItem(workspace + 'mcApp_checkpoints', JSON.stringify(checkpoints));
+        localStorage.setItem(workspace + 'mcApp_counters', JSON.stringify(counters));
+        localStorage.setItem(workspace + 'mcApp_currentSession_v2', JSON.stringify(currentSession));
+        localStorage.setItem(workspace + 'mcApp_sessions_v2', JSON.stringify(savedSessions));
+        localStorage.setItem(workspace + 'mcApp_recentRolls', JSON.stringify(recentRolls));
     } catch (error) {
         console.error('❌ Error saving to localStorage:', error);
     }
@@ -427,12 +503,6 @@ async function loadCampaigns() {
                 console.warn(`⚠️ Error loading ${filename}:`, err.message);
             }
         }
-
-        // Load from Firebase
-        const firebaseCampaigns = await getMyCampaigns();
-        firebaseCampaigns.forEach(campaign => {
-            campaigns[`firebase-${campaign.id}`] = campaign;
-        });
 
         // Populate campaign dropdown
         populateCampaignSelect();
@@ -540,7 +610,7 @@ function loadCampaignCheckpoints(campaign) {
     // Check if we need to reload checkpoints:
     // 1. If checkpoints array is empty, OR
     // 2. If the campaign has changed (different campaign ID)
-    const lastLoadedCampaign = localStorage.getItem('mcApp_lastLoadedCampaign');
+    const lastLoadedCampaign = localStorage.getItem(workspace + 'mcApp_lastLoadedCampaign');
     const shouldReloadCheckpoints = checkpoints.length === 0 || lastLoadedCampaign !== campaign.id;
 
     if (shouldReloadCheckpoints) {
@@ -554,7 +624,7 @@ function loadCampaignCheckpoints(campaign) {
         }));
 
         // Store which campaign these checkpoints belong to
-        localStorage.setItem('mcApp_lastLoadedCampaign', campaign.id);
+        localStorage.setItem(workspace + 'mcApp_lastLoadedCampaign', campaign.id);
 
         renderCheckpoints();
         saveToLocalStorage();
@@ -1137,7 +1207,7 @@ function renderEncounterDetails(encounter) {
     if (encounter.quickStatusEffects) {
         const quickSection = document.createElement('div');
         quickSection.className = 'quick-status-section';
-        quickSection.innerHTML = '<h4>Quick Status Effects (click to apply):</h4>';
+        quickSection.innerHTML = '<h4>Quick effects · Harmful effects open automatic Resist</h4>';
 
         if (encounter.quickStatusEffects.helpful) {
             const helpfulDiv = document.createElement('div');
@@ -1318,13 +1388,30 @@ function createQuickStatusButton(status, type) {
             return;
         }
 
-        applyStatusToPlayer(selectedPlayer, status);
-
-        // Visual feedback
-        btn.classList.add('applied');
-        setTimeout(() => btn.classList.remove('applied'), 500);
-
-        showFeedback(`Applied ${status} to ${selectedPlayer.name}`, 'success');
+        if (type === 'harmful') {
+            if (!selectedPlayer.sessionId || !activeTable) {
+                showFeedback('Automatic Resist needs a connected character. No status applied.', 'warning');
+                return;
+            }
+            const formatted = formatStatusForBroadcast(status);
+            openMoveDialog();
+            desk('resistPower').value = '0';
+            desk('resistReason').value = '';
+            desk('moveTarget').value = selectedPlayer.sessionId;
+            desk('requestMove').value = 'resist';
+            desk('incomingStatus').value = formatted.slice(0, -2).replaceAll('-', ' ');
+            desk('incomingTier').value = formatted.slice(-1);
+            renderRequests();
+            return;
+        }
+        if (type === 'helpful') {
+            const tier = Number(formatStatusForBroadcast(status).slice(-1));
+            const name = String(status).replace(/\s*\(.+?\)|-[1-6]$/g, '').trim();
+            if (!selectedPlayer.tags.status.some(item => item.name === name && item.modifier === tier)) {
+                addTag('status', { name, tier, positive: true, modifier: tier, isOngoing: true });
+            }
+            return;
+        }
     });
 
     return btn;
@@ -1339,30 +1426,6 @@ function getSelectedPlayer() {
 
 // Use one tier parser in quick actions and in the two broadcast paths.
 const formatStatusForBroadcast = formatStatusTag;
-
-function applyStatusToPlayer(player, status) {
-    // Add ongoing status to player (MC-controlled, applies as penalty until removed)
-    // Statuses applied from MC App are harmful/negative effects that persist
-
-    // Format the status for broadcast (e.g., "Shaken (-1 Ongoing)" → "shaken-1")
-    const formattedStatus = formatStatusForBroadcast(status);
-
-    // Check if already applied (check formatted version)
-    const alreadyApplied = player.tags.status.some(s => {
-        const formatted = formatStatusForBroadcast(s);
-        return formatted === formattedStatus;
-    });
-
-    if (!alreadyApplied) {
-        // Store the original display format for MC App UI
-        player.tags.status.push(status);
-        updatePlayerTagsDisplay();
-        saveToLocalStorage();
-        // Broadcast the formatted version to Player App
-        // These will apply as ongoing penalties to rolls
-        broadcastTagsOnly();
-    }
-}
 
 function removeStatusFromPlayer(player, status) {
     // Remove ongoing status from player
@@ -1393,6 +1456,13 @@ function showFeedback(message, type) {
 // ===================================
 
 // Show roll notification with MC move prompt
+function resistGuidance(roll) {
+    const outcome = roll.total >= 10 ? 'Avoided · No status.' :
+        roll.total >= 7 ? CORE_MOVES_REFERENCE.resist.softMove : CORE_MOVES_REFERENCE.resist.hardMove;
+    return '<strong>Resist</strong> · ' + outcome + (roll.total >= 12 ?
+        ' If Resist has Overdrive, ask the player about reflecting the effect or taking ongoing tier-1 defense.' : '');
+}
+
 function showRollNotification(playerName, rollData) {
     console.log('🎲 showRollNotification called for:', playerName, rollData);
     
@@ -1429,7 +1499,7 @@ function showRollNotification(playerName, rollData) {
         } else {
             mcMovePrompt = '⚠️ HARD MOVE: Make a harsh, direct consequence (deal harm, separate them, turn move back, make construct move, take their stuff, make them buy, give status)';
         }
-        console.log('💥 MISS detected - Hard Move required');
+
     }
     // Check for partial success (7-9)
     else if (rollResult.includes('partial') || (rollData.total >= 7 && rollData.total <= 9)) {
@@ -1442,7 +1512,7 @@ function showRollNotification(playerName, rollData) {
         } else {
             mcMovePrompt = '⚡ SOFT MOVE: Offer a cost, complication, or hard choice';
         }
-        console.log('⚡ PARTIAL SUCCESS detected - Soft Move required');
+
     }
     // Success (10+)
     else {
@@ -1458,6 +1528,7 @@ function showRollNotification(playerName, rollData) {
     }
 
 
+    if (moveKey === 'resist') mcMovePrompt = resistGuidance(rollData);
     notification.innerHTML = `
         <div class="roll-notif-header ${notificationClass}">
             <h3>🎲 ${escapeHtml(playerName)} rolled ${escapeHtml(rollData.moveName || rollData.move)}</h3>
@@ -1551,6 +1622,7 @@ function renderDiceRolls() {
             }
         }
 
+        if (moveKey === 'resist') mcMovePrompt = resistGuidance(roll);
         const timestamp = new Date(roll.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
         return `
@@ -1723,8 +1795,8 @@ function removeSceneTagFromPlayer(player, displayName) {
 }
 
 function highlightSpotlightBar() {
-    // Temporarily highlight the spotlight bar to draw attention
-    const spotlightBar = document.querySelector('.spotlight-bar');
+    const dock = desk('spotlightDock');
+    const spotlightBar = dock.hidden ? document.querySelector('.spotlight-bar') : dock;
     if (spotlightBar) {
         spotlightBar.classList.add('highlight-prompt');
         setTimeout(() => spotlightBar.classList.remove('highlight-prompt'), 1500);
@@ -1754,8 +1826,126 @@ window.handleAftermathSelection = function(outcome) {
 // PLAYER MANAGEMENT
 // ===================================
 
+// The compact bar is a second view of the same selection. Keep the select
+// intact during roll and sheet updates, especially while its menu is open.
+function syncSpotlight() {
+    const picker = desk('spotlightPicker');
+    const labels = players.map(playerLabel);
+    const rosterChanged = picker.options.length !== labels.length + 2 ||
+        labels.some((name, index) => picker.options[index + 1]?.text !== name);
+    if (rosterChanged) {
+        picker.replaceChildren(new Option('No spotlight', ''),
+            ...labels.map((name, i) => new Option(name, String(i))),
+            new Option('+ Add player…', 'add'));
+    }
+    picker.value = getSelectedPlayer() ? String(activePlayerIndex) : '';
+    picker.title = getSelectedPlayer() ? playerLabel(getSelectedPlayer()) : 'Choose who has the spotlight';
+    for (const clear of document.querySelectorAll('[data-clear-spotlight]')) {
+        clear.disabled = !getSelectedPlayer();
+    }
+}
+
+// Keep one live form, including its draft and incoming replies. Leave
+// its space on the page while the MC uses it over the campaign script.
+function openMoveDialog() {
+    const popup = desk('moveDialog');
+    if (popup.open) return;
+    const slot = desk('moveSlot');
+    if (slot.firstElementChild) slot.style.minHeight = slot.getBoundingClientRect().height + 'px';
+    popup.append(desk('moveDesk'));
+    popup.showModal();
+    popup.scrollTop = 0;
+    desk('moveTarget').focus({ preventScroll: true });
+}
+
+function setupSpotlight() {
+    const dock = desk('spotlightDock');
+    const bar = document.querySelector('.spotlight-bar');
+    const header = document.querySelector('.app-header');
+    const picker = desk('spotlightPicker');
+    const popup = desk('moveDialog');
+    const slot = desk('moveSlot');
+    let pinnedHeight = 0;
+    const updateDock = () => {
+        const rect = bar.getBoundingClientRect();
+        const panelOpen = document.querySelector('.side-panel:not(.hidden)');
+        // A large group may occupy more than one row. Expose the picker
+        // as soon as any names disappear under the header.
+        dock.hidden = !panelOpen && rect.top >= pinnedHeight - 1 && rect.bottom <= innerHeight;
+    };
+    function measure() {
+        pinnedHeight = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+        document.documentElement.style.setProperty('--mc-header', pinnedHeight + 'px');
+        updateDock();
+    }
+    const size = new ResizeObserver(measure);
+    size.observe(bar);
+    size.observe(header);
+    const panels = new MutationObserver(updateDock);
+    document.querySelectorAll('.side-panel').forEach(panel =>
+        panels.observe(panel, { attributes: true, attributeFilter: ['class'] }));
+    window.addEventListener('scroll', updateDock, { passive: true });
+    window.addEventListener('resize', measure);
+    measure();
+
+    picker.addEventListener('change', () => {
+        if (picker.value === 'add') {
+            syncSpotlight();
+            desk('addPlayerBtn').click();
+            desk('playerNameInput').focus({ preventScroll: true });
+            return;
+        }
+        const index = picker.value === '' ? -1 : Number(picker.value);
+        if (index === -1 || players[index]) setActivePlayer(index);
+    });
+    document.querySelectorAll('[data-clear-spotlight]').forEach(button => {
+        button.onclick = () => setActivePlayer(-1);
+    });
+
+    for (const button of document.querySelectorAll('[data-open-moves]')) {
+        button.onclick = () => {
+            openMoveDialog();
+            // On a short screen the result would otherwise be below the fold.
+            if (desk('moveQueue').childElementCount) {
+                desk('moveQueue').focus({ preventScroll: true });
+                popup.scrollTop = desk('moveQueue').offsetTop - popup.querySelector('.move-return').offsetHeight;
+            }
+        };
+    }
+    desk('backToTable').onclick = () => popup.close();
+    // Native dialog close events can be delayed in a background tab.
+    // Restore the inline controls as soon as the dialog leaves the top layer.
+    const restore = new MutationObserver(() => {
+        if (popup.open) return;
+        slot.append(desk('moveDesk'));
+        slot.style.minHeight = '';
+        desk('moveFeedback').textContent = '';
+    });
+    restore.observe(popup, { attributes: true, attributeFilter: ['open'] });
+    popup.addEventListener('click', event => {
+        if (event.target !== popup) return;
+        const rect = popup.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) popup.close();
+    });
+}
+
+// Match the roll to what the hero describes. These examples are MC hints,
+// never prefilled dialogue or additional effects sent to the player.
+const moveHints = {
+    'get-a-clue': 'They want to uncover something hidden. Why is the guard stalling? If the guard answers freely, just tell them.',
+    'strike-a-pose': 'They set up an advantage. A hero rallies a nervous friend before they face the crowd.',
+    'talk-it-out': 'They want to reach an agreement. A hero asks the guards to let the crowd leave peacefully.',
+    'slay': 'They want to impose a status or break through resistance. A speech can shake a crowd’s confidence.',
+    'care': 'They help someone recover. A hero calms a frightened friend so they can act again.',
+    'be-vulnerable': 'They take a risk. A hero crosses the collapsing stage to reach a trapped performer.',
+    'resist': 'A warning alone needs no roll. When a Pawn would actually give someone Shaken-2, enter Shaken and tier 2 before applying it.'
+};
+
+
 function renderPlayers() {
     window.players = players;
+    syncSpotlight();
     const spotlightPlayers = document.getElementById('spotlightPlayers');
     if (!spotlightPlayers) return;
 
@@ -1765,6 +1955,7 @@ function renderPlayers() {
     players.forEach((player, index) => {
         const playerBtn = document.createElement('button');
         playerBtn.className = 'player-btn';
+        playerBtn.setAttribute('aria-pressed', String(index === activePlayerIndex));
         if (index === activePlayerIndex) {
             playerBtn.classList.add('active');
         }
@@ -1802,7 +1993,7 @@ function addPlayer(name) {
 
     players.push(newPlayer);
     renderPlayers();
-    broadcastToPlayers();
+    if (activeTable) broadcastToPlayers();
 }
 
 function removePlayer(index) {
@@ -1814,14 +2005,13 @@ function removePlayer(index) {
             activePlayerIndex--;
         }
         renderPlayers();
-        broadcastToPlayers();
+        if (activeTable) broadcastToPlayers();
     }
 }
 
 function setActivePlayer(index) {
     activePlayerIndex = index;
     renderPlayers();
-    updatePlayerTagsDisplay();
     // Broadcast spotlight change to Player App
     broadcastTagsOnly();
 }
@@ -1831,6 +2021,7 @@ function setActivePlayer(index) {
 // ===================================
 
 function updatePlayerTagsDisplay() {
+    renderRequests();
     const container = document.getElementById('playerTagsContainer');
     if (!container) return;
 
@@ -1844,7 +2035,8 @@ function updatePlayerTagsDisplay() {
         <h4 style="color: #F4D35E; margin-bottom: 15px;">Tags for ${escapeHtml(playerLabel(player))}</h4>
 
         <div class="tag-section">
-            <h4>Story Tags</h4>
+            <h4>Story tags · What can they use?</h4>
+            <p>Give an ongoing tag for something in play, like a backstage pass. The player chooses +1 or −1 when it matters. Remove it when it leaves the story.</p>
             <div class="tags-display" id="storyTagsDisplay">
                 ${renderTags(player, 'story')}
                 <button class="add-tag-btn" onclick="showAddTagDialog('story')">+ Add Story Tag</button>
@@ -1854,14 +2046,14 @@ function updatePlayerTagsDisplay() {
         </div>
 
         <div class="tag-section">
-            <h4>Status Tags <span style="font-size: 0.8em; color: #E89B9B; font-weight: normal;">(Ongoing Penalties - Click × to Remove)</span></h4>
+            <h4>Statuses · How are they doing?</h4>
             <div class="tags-display" id="statusTagsDisplay">
                 ${renderTags(player, 'status')}
-                <button class="add-tag-btn" onclick="showAddTagDialog('status')">+ Add Status Tag</button>
-                <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" style="background: rgba(232, 155, 155, 0.3); margin-left: 5px;" title="Apply tag to all players">📢 Broadcast Tag</button>
+                <button class="add-tag-btn" onclick="showAddTagDialog('status')">Apply directly · No Resist</button>
+                <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" title="Apply without rolling">All players · No Resist</button>
             </div>
             <p style="font-size: 0.85em; color: #888; font-style: italic; margin-top: 8px;">
-                ℹ️ Status tags are ongoing effects that apply penalties to player rolls until you remove them.
+                Use automatic Resist above for incoming harm. Apply directly only for unavoidable effects, corrections or a roll already resolved.
             </p>
         </div>
     `;
@@ -1900,10 +2092,15 @@ function renderTags(player, type, editable = true) {
         const name = typeof tag === 'string' ? tag : tag.name || tag.rawString || 'Unnamed tag';
         const modifier = Number(tag.modifier) || (tag.positive ? 1 : -1) * Number(tag.tier);
         const tier = type === 'status' && modifier ? ' (' + (modifier > 0 ? '+' : '') + modifier + ')' : '';
+        const effect = owned ? (type === 'story' ? ' · Ongoing' : '') : [
+            tag.isPermanent ? 'Permanent' : tag.isTemporary ? 'Temporary' : tag.isOngoing ? 'Ongoing' : '',
+            tag.scale === 'any' ? 'Any size' : Number(tag.scale) > 0 ? 'Scale +' + Number(tag.scale) : '',
+            tag.flashy === 'city' ? 'City spotlight' : tag.flashy ? 'Flashy' : ''
+        ].filter(Boolean).map(detail => ' · ' + detail).join('');
         const remove = owned && editable
             ? `<button type="button" class="remove-tag" aria-label="Remove tag" onclick="removeTagAt('${type}', ${index})">×</button>` : '';
         return `<div class="tag-badge neutral ${tag.burnt ? 'burnt-tag' : ''}">
-            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${owned ? '' : ' · Player'}${remove}</div>`;
+            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${effect}${owned ? '' : ' · Player'}${remove}</div>`;
     }
     return [...fromMC, ...fromPlayer].map(badge).join('') || '<span class="placeholder-text">No tags</span>';
 }
@@ -1926,7 +2123,7 @@ window.showAddTagDialog = function(tagType) {
 
     const dialogHTML = `
         <div style="max-height: 400px; overflow-y: auto;">
-            <p style="margin-bottom: 15px; color: #E89B9B;">Enter a script-specific tag for the current scene:</p>
+            <p style="margin-bottom: 15px; color: #E89B9B;">${tagType === 'status' ? 'Apply immediately without Resist. Include the tier, e.g. Tired-1.' : 'Name something this character can use in the story.'}</p>
             <input type="text" id="customTagInput" class="text-input" placeholder="Custom tag name" autofocus>
             <button class="header-btn" style="margin-top: 10px; width: 100%;" onclick="addCustomTag('${tagType}')">Add Tag</button>
         </div>
@@ -1980,7 +2177,7 @@ window.addTag = function(type, tag) {
         saveToLocalStorage();
         // Automatically broadcast just tags without resetting layout/audio
         broadcastTagsOnly();
-        showNotification(`${type === 'story' ? 'Story' : 'Status'} tag awarded: ${cleanTag}`);
+        showNotification(`${type === 'story' ? 'Story' : 'Status'} tag awarded: ${cleanTag.name || cleanTag}`);
     }
 };
 
@@ -1995,6 +2192,10 @@ window.awardStoryTag = function(tagName) {
 
 // Show notification toast
 function showNotification(message) {
+    if (desk('moveDialog').open) {
+        desk('moveFeedback').textContent = message;
+        return;
+    }
     const existing = document.querySelector('.notification-toast');
     if (existing) existing.remove();
 
@@ -2029,7 +2230,7 @@ window.showBroadcastTagDialog = function(tagType) {
             <p style="margin-bottom: 15px; color: #E89B9B;">
                 This tag will be added to <strong>ALL ${players.length} player(s)</strong> in the session.
                 <br><br>
-                Use this for group-wide effects like Justice Knight debuffs or environmental tags.
+                ${tagType === 'status' ? 'No Resist will be rolled. Use Request a move for incoming harm.' : 'Use this for scene features the whole group can invoke.'}
             </p>
             <input type="text" id="broadcastTagInput" class="text-input" placeholder="Tag name (e.g., 'Keeper's Judgment')" autofocus>
             <button class="header-btn" style="margin-top: 10px; width: 100%;" onclick="addBroadcastTag('${tagType}')">📢 Add to All Players</button>
@@ -2631,6 +2832,260 @@ function playNextInPlaylist() {
 // BROADCAST FUNCTIONALITY
 // ===================================
 
+// Each player can have a regular move and a reflex in flight independently.
+// The MC owns the prompt. Only the target's app can create its matching roll.
+const desk = id => document.getElementById(id);
+let prompts = {};
+let pendingSend = false;
+let promptsReady = false;
+const replies = new Map();
+const liveSeats = () => players.filter(p => p.sessionId && p.characterId);
+const seatFor = q => liveSeats().find(p => p.sessionId === q.uid && p.characterId === q.characterId);
+const reactionKey = (move, uid) => (move === 'resist' ? 'reaction_' : 'action_') + uid;
+
+function startRequests(table) {
+    prompts = {};
+    promptsReady = pendingSend = false;
+    replies.clear(); // Admission teardown detaches its listeners.
+    for (const id of ['incomingStatus', 'moveContext', 'sceneChange', 'heartChange', 'resistReason']) desk(id).value = '';
+    desk('moveTarget').replaceChildren();
+    desk('requestMove').value = 'resist';
+    desk('resistPower').value = '0';
+    desk('incomingTier').value = '2';
+    desk('outcomeEditor').open = desk('powerDetails').open = false;
+    renderRequests();
+    if (!table) return;
+    table.listen(table.ref('mcBroadcast/prompts'), snapshot => {
+        prompts = snapshot.val() || {};
+        promptsReady = true;
+        const active = Object.values(prompts).filter(q => q?.state === 'pending');
+        for (const [id, reply] of replies) {
+            if (!active.some(q => q.id === id)) {
+                reply.stop();
+                replies.delete(id);
+            }
+        }
+        // Watch by key so clearing the ten most recent rolls never loses a decision.
+        for (const q of active) {
+            if (replies.has(q.id)) continue;
+            const reply = {};
+            replies.set(q.id, reply);
+            reply.stop = table.listen(table.ref('playerRolls/' + q.uid + '/' + q.id), snap => {
+                const r = snap.val();
+                reply.roll = r && r.requestId === q.id && r.id === q.id && r.sessionId === q.uid &&
+                    r.characterId === q.characterId && r.move === q.move && Number.isInteger(r.total) ? r : null;
+                renderRequests();
+            }, () => showNotification('Could not read the requested roll. Check the table connection.'));
+        }
+        renderRequests();
+    }, () => showNotification('Could not read move requests. Rejoin the table.'));
+}
+
+function requestTargets() {
+    const value = desk('moveTarget').value;
+    if (value === 'all') return liveSeats().length > 1 ? liveSeats() : [];
+    if (!value) return liveSeats().filter(p => p === getSelectedPlayer());
+    return liveSeats().filter(p => p.sessionId === value);
+}
+
+function resistResult(q, total) {
+    const tier = total >= 10 ? 0 : total >= 7 ? q.tier - 1 : q.tier;
+    const outcome = total >= 10 ? 'Avoided' : total >= 7 ? 'Reduced by one tier' : 'Full effect';
+    return { tier, outcome: outcome + ' · ' + (tier ? q.status + '-' + tier : 'no status') };
+}
+
+function renderRequests() {
+    const target = desk('moveTarget');
+    const old = target.value;
+    const selected = getSelectedPlayer();
+    const linked = liveSeats();
+    const options = [[linked.includes(selected) ? 'Spotlight · ' + playerLabel(selected) : 'Choose a linked player', '']];
+    for (const p of linked) options.push([playerLabel(p), p.sessionId]);
+    if (linked.length > 1) options.push(['All linked players', 'all']);
+    if (old && !options.some(([, value]) => value === old)) {
+        options.push(['Target unavailable · choose again', old, true]);
+    }
+    // A roll or a sheet refresh should not close an open chooser.
+    if (target.options.length !== options.length || options.some(([label, value, disabled = false], i) => {
+        const o = target.options[i];
+        return o.text !== label || o.value !== value || o.disabled !== disabled;
+    })) {
+        target.replaceChildren(...options.map(([label, value, disabled = false]) =>
+            Object.assign(new Option(label, value), { disabled })));
+        target.value = old;
+    }
+    const move = desk('requestMove').value;
+    const reflex = move === 'resist';
+    const targets = requestTargets();
+    const busy = targets.some(p => prompts[reactionKey(move, p.sessionId)]?.state === 'pending');
+    desk('moveHint').textContent = moveHints[move] || '';
+    desk('resistInputs').hidden = !reflex;
+    desk('requestContext').hidden = reflex;
+    desk('resistPowerValue').textContent = desk('resistPower').value || '0';
+    const who = targets.length > 1 ? 'All linked players' : targets[0] ? playerLabel(targets[0]) : '';
+    desk('requestHelp').textContent = !activeTable ? 'Host a table to send requests.' :
+        !linked.length ? 'Have a player join the table with a named character. Manual entries cannot receive requests.' :
+        !targets.length ? 'Choose a linked player. You can keep the spotlight where it is.' :
+        busy ? 'Check the request below. Finish or cancel it before sending another of this kind.' :
+        reflex ? who + ' · Automatic roll. Confirm the result below to apply any remaining status.' :
+        who + ' · The player selects the move and tags, then rolls. Review the result below and choose Done.';
+    desk('sendMove').textContent = reflex ? 'Trigger automatic Resist' : 'Request ' + CORE_MOVES_REFERENCE[move]?.name;
+    desk('sendMove').disabled = !promptsReady || pendingSend || busy || !targets.length;
+    const count = Object.values(prompts).filter(q => q?.state === 'pending').length;
+    for (const open of document.querySelectorAll('[data-open-moves]')) {
+        open.textContent = count ? 'Requests (' + count + ')' : 'Request a move';
+    }
+    const list = desk('moveQueue');
+    list.replaceChildren();
+    for (const [key, q] of Object.entries(prompts)) {
+        if (q?.state !== 'pending') continue;
+        const player = seatFor(q);
+        const roll = replies.get(q.id)?.roll;
+        const resist = q.move === 'resist';
+        const item = document.createElement('article');
+        const title = document.createElement('strong');
+        title.textContent = (player ? playerLabel(player) : q.name + ' (away)') + ' · ' +
+            (resist ? q.status + '-' + q.tier : CORE_MOVES_REFERENCE[q.move]?.name);
+        const status = document.createElement('p');
+        status.textContent = !roll ? (resist ? 'Waiting for the automatic roll…' : 'Waiting for the player to select tags and roll…') :
+            formatRoll(roll) + ' = ' + roll.total + ' · ' +
+            (resist ? resistResult(q, roll.total).outcome : roll.resultText);
+        item.append(title, status);
+        const action = (label, confirm) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.dataset.action = confirm ? 'confirm' : 'close';
+            button.disabled = pendingSend;
+            button.onclick = () => finishRequest(key, q, confirm);
+            item.append(button);
+        };
+        if (resist && roll && player) action('Confirm result', true);
+        action(!resist && roll ? 'Done' : 'Cancel', false);
+        list.append(item);
+    }
+}
+
+async function sendRequest() {
+    const table = activeTable;
+    const targets = requestTargets();
+    const move = desk('requestMove').value;
+    if (!table || !targets.length || desk('sendMove').disabled) return;
+    desk('moveFeedback').textContent = '';
+    const fields = {};
+    if (move === 'resist') {
+        const status = desk('incomingStatus').value.trim().replace(/-[1-6]$/, '').trim();
+        if (!status) return showNotification('Name the incoming status first.');
+        const tier = Number(desk('incomingTier').value);
+        if (!Number.isInteger(tier) || tier < 1 || tier > 6) return showNotification('Choose a tier from 1 to 6.');
+        const power = Number(desk('resistPower').value);
+        if (!Number.isSafeInteger(power)) return showNotification('Enter whole points of Power.');
+        const reason = desk('resistReason').value.trim();
+        if (power && !reason) return showNotification('Tell the player which tags or statuses count.');
+        Object.assign(fields, { status, tier, power, reason });
+    } else fields.context = desk('moveContext').value.trim();
+    const patch = { tagsOnly: true };
+    for (const player of targets) {
+        const uid = player.sessionId;
+        const key = reactionKey(move, uid);
+        if (prompts[key]?.state === 'pending') return;
+        patch['prompts/' + key] = {
+            id: push(table.ref('playerRolls/' + uid)).key, uid, characterId: player.characterId,
+            name: player.name, move, state: 'pending', ...fields
+        };
+    }
+    pendingSend = true;
+    renderRequests();
+    try {
+        await broadcast(patch);
+        if (activeTable !== table) return;
+        if (desk('moveDialog').open && !desk('moveFeedback').textContent) {
+            desk('moveFeedback').textContent = move === 'resist' ? 'Resist triggered. Check the result below.' :
+                'Sent. You can return to the table while you wait.';
+        }
+        desk('moveContext').value = desk('incomingStatus').value = desk('resistReason').value = '';
+        desk('resistPower').value = '0';
+    } catch {
+        showNotification('Move request failed. Check the table and try again.');
+    } finally {
+        if (activeTable === table) { pendingSend = false; renderRequests(); }
+    }
+}
+
+async function finishRequest(key, q, confirm) {
+    const table = activeTable;
+    if (!table || pendingSend || prompts[key]?.id !== q.id || prompts[key].state !== 'pending') return;
+    desk('moveFeedback').textContent = '';
+    const patch = { tagsOnly: true, ['prompts/' + key]: null };
+    const player = seatFor(q);
+    let added;
+    if (confirm) {
+        const roll = replies.get(q.id)?.roll;
+        if (!roll || !player || q.move !== 'resist') return;
+        const result = resistResult(q, roll.total);
+        patch['prompts/' + key] = { ...q, state: 'confirmed', outcome: result.outcome,
+            finalTier: result.tier, total: roll.total };
+        if (result.tier) {
+            const tag = { name: q.status, tier: result.tier, modifier: -result.tier, isOngoing: true };
+            if (player.tags.status.some(t => !(t.modifier > 0) && formatStatusForBroadcast(t) === formatStatusForBroadcast(tag))) {
+                showNotification('That condition is already on the sheet. Resolve stacking at the table.');
+            } else {
+                player.tags.status.push(tag);
+                added = tag;
+            }
+            Object.assign(patch, rosterPayload());
+        }
+    }
+    pendingSend = true;
+    renderRequests();
+    try {
+        // The resulting status and receipt travel in one database update.
+        await broadcast(patch);
+        if (activeTable === table && desk('moveDialog').open && !desk('moveFeedback').textContent) {
+            desk('moveFeedback').textContent = confirm ? 'Result confirmed.' : 'Request closed.';
+        }
+        if (activeTable === table && added) {
+            updatePlayerTagsDisplay();
+            renderPlayerOverview();
+            saveToLocalStorage();
+        }
+    } catch {
+        if (added) player.tags.status = player.tags.status.filter(t => t !== added);
+        updatePlayerTagsDisplay();
+        showNotification('Could not resolve this request. Try again.');
+    } finally {
+        if (activeTable === table) { pendingSend = false; renderRequests(); }
+    }
+}
+
+function setupRequests() {
+    for (const [key, spec] of Object.entries(CORE_MOVES_REFERENCE)) {
+        desk('requestMove').add(new Option(key === 'resist' ? 'Resist · automatic' : spec.name, key));
+    }
+    desk('requestMove').value = 'resist';
+    desk('requestMove').onchange = desk('moveTarget').onchange = () => {
+        desk('moveFeedback').textContent = '';
+        renderRequests();
+    };
+    desk('resistPower').oninput = () => { desk('resistPowerValue').textContent = desk('resistPower').value || '0'; };
+    desk('sendMove').onclick = sendRequest;
+    async function share(clear) {
+        const table = activeTable;
+        if (!table) return showNotification('Host a table first.');
+        const scene = desk('sceneChange').value.trim();
+        const shift = desk('heartChange').value.trim();
+        if (!clear && !scene) return showNotification('Describe what happened in the scene.');
+        try {
+            await broadcast({ tagsOnly: true, sceneOutcome: clear ? null : { scene, shift } });
+            if (table !== activeTable) return;
+            desk('sceneChange').value = desk('heartChange').value = '';
+            showNotification(clear ? 'Outcome cleared.' : 'Outcome shared with the table.');
+        } catch { showNotification('Could not change the shared outcome.'); }
+    }
+    desk('shareChange').onclick = () => share(false);
+    desk('clearChange').onclick = () => share(true);
+}
+
 function rosterPayload() {
     return {
         players: players.map(player => ({
@@ -2639,7 +3094,7 @@ function rosterPayload() {
             characterId: player.characterId || null,
             storyTags: (player.tags.story || []).filter(tag => !tag?.playerCreated),
             currentStatuses: (player.tags.status || []).filter(tag => !tag?.playerCreated)
-                .map(formatStatusForBroadcast).filter(Boolean)
+                .map(tag => typeof tag === 'object' && Number.isInteger(tag.modifier) ? tag : formatStatusForBroadcast(tag)).filter(Boolean)
         })),
         spotlightedPlayer: getSelectedPlayer()?.name || null,
         spotlightedSessionId: getSelectedPlayer()?.sessionId || null,
@@ -2649,6 +3104,7 @@ function rosterPayload() {
 
 async function broadcastTagsOnly() {
     renderPlayerOverview();
+    if (!activeTable) return;
     try {
         await broadcast({ ...rosterPayload(), tagsOnly: true });
     } catch (error) {
@@ -2657,6 +3113,7 @@ async function broadcastTagsOnly() {
 }
 
 async function broadcastToPlayers() {
+    const table = activeTable;
     try {
         const environmentSelect = document.getElementById('environmentSelect');
         const npcSelect = document.getElementById('npcSelect');
@@ -2682,6 +3139,8 @@ async function broadcastToPlayers() {
         };
 
         await broadcast(payload);
+        if (table !== activeTable) return;
+        saveToLocalStorage();
 
         showExportIndicator('Broadcast sent to players!');
         console.log('✅ Broadcast successful');
@@ -2731,6 +3190,7 @@ function showExportIndicator(message) {
  * Import campaign progress from a JSON file
  */
 function importCampaignProgress() {
+    const table = activeTable;
     // Create hidden file input
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -2742,6 +3202,7 @@ function importCampaignProgress() {
         
         const reader = new FileReader();
         reader.onload = (event) => {
+            if (table !== activeTable) return;
             try {
                 const importData = JSON.parse(event.target.result);
                 
@@ -2801,11 +3262,13 @@ function renderDowntime() {
 }
 
 async function toggleDowntime() {
+    const table = activeTable;
     const btn = document.getElementById('downtimeBtn');
     const next = !isDowntimeActive;
     btn.disabled = true;
     try {
-        await broadcast({ downtimeUnlocked: next, tagsOnly: true });
+        if (table) await broadcast({ downtimeUnlocked: next, tagsOnly: true });
+        if (table !== activeTable) return;
         isDowntimeActive = next;
         renderDowntime();
         saveToLocalStorage();
@@ -3071,7 +3534,7 @@ function setupEventListeners() {
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (desk('moveDialog').open || e.target.matches('input, textarea, select, [contenteditable]')) return;
 
         if (e.key === 's' || e.key === 'S') {
             e.preventDefault();

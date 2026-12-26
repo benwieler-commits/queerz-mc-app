@@ -12,6 +12,7 @@ copy manifest.json www\
 copy service-worker.js www\
 xcopy /E /I /Y icons www\icons
 copy firebase-config.js www\
+copy table-session.js www\
 copy firebase-broadcast.js www\
 copy campaign-manager-mc.js www\
 

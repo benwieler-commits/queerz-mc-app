@@ -1,0 +1,274 @@
+// Run two real MC and two real player clients using Firebase's local Auth
+// and Realtime Database emulators. Each frame has an independent login.
+window.errors = [];
+const report = document.getElementById('result');
+const checks = [];
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function check(value, label) {
+    if (!value) throw Error(label);
+    checks.push(label);
+    report.textContent = checks.join('\n');
+}
+async function until(ready, label) {
+    for (let n = 0; n < 160; n++) {
+        if (errors.length) throw Error(errors.join(', '));
+        if (ready()) return;
+        await wait(50);
+    }
+    throw Error(label + ' timed out');
+}
+async function open(app) {
+    const frame = document.createElement('iframe');
+    frame.src = '/' + app + '/index.html';
+    frame.title = app + ' client';
+    frame.width = app === 'mc' ? 1280 : 390;
+    frame.height = 800;
+    document.body.appendChild(frame);
+    const w = frame.contentWindow;
+    const el = selector => w.document.querySelector(selector);
+    await until(() => w.currentUserId && el('#tableEntry') && !el('#tableEntry').disabled, app + ' sign-in');
+    return {
+        w, el, code: () => el('#tableCode').textContent,
+        click: selector => el(selector).click(),
+        edit(selector, value) {
+            el(selector).value = value;
+            el(selector).dispatchEvent(new w.Event('input', { bubbles:true }));
+        }
+    };
+}
+async function join(c, key) {
+    c.edit('#tableInput', key);
+    c.click('#joinTable');
+    await until(() => c.code() === key, 'Join or resume');
+}
+async function run() {
+    const manual = await (await fetch('/player/index.html?play=1')).text();
+    check(manual.includes('Local rehearsal') && !manual.includes('/tests/client.js') &&
+        !manual.includes('serviceWorker.register'), 'Hands-on tabs keep native controls and skip service workers');
+    const [a, b, x, y] = await Promise.all(['mc','mc','player','player'].map(open));
+    check(new Set([a,b,x,y].map(c => c.w.currentUserId)).size === 4, 'Four independent anonymous sign-ins');
+    a.click('#createTable');
+    b.click('#createTable');
+    await until(() => a.code() && b.code(), 'Host tables');
+    const key = a.code();
+    check(key !== b.code(), 'The two MCs receive different codes');
+    for (const c of [x,y]) {
+        c.edit('#characterName', 'Écho / A.B #1');
+        c.edit('#theme0 .theme-name-input', c === x ? 'Stations' : 'Moonlight');
+        c.edit('#theme0 .tag-input', 'Follow the light');
+    }
+    await Promise.all([join(x, key), join(y, b.code())]);
+    await until(() => a.w.players.length === 1 && b.w.players.length === 1, 'Share sheets');
+    check(a.w.players[0].sessionId === x.w.currentUserId && b.w.players[0].sessionId === y.w.currentUserId &&
+        a.w.players[0].themes[0].name === 'Stations' && b.w.players[0].themes[0].name === 'Moonlight',
+        'Two original characters with the same name appear only at their own tables');
+    await a.w.broadcast({location:{name:'Harbour'},downtimeUnlocked:true});
+    await b.w.broadcast({location:{name:'Desert'},downtimeUnlocked:false});
+    await until(() => x.el('#sceneInfo').textContent === 'Harbour' && y.el('#sceneInfo').textContent === 'Desert', 'Scenes');
+    check(x.w.characterData.downtimeUnlocked && !y.w.characterData.downtimeUnlocked,
+        'Scene and downtime updates reach the right table');
+    a.click('#spotlightPlayers .player-btn');
+    a.w.addTag('status','Shaken-2');
+    await until(() => x.w.characterData.currentStatuses.length === 1, 'Target status');
+    check(!y.w.characterData.currentStatuses.length && x.el('#playerSpotlight').textContent.includes('(you)'),
+        'Only the selected player gets the MC status and spotlight');
+    x.click('[data-move="resist"]');
+    x.click('#rollBtn');
+    x.click('#rollBtn');
+    await until(() => a.w.recentRolls.length === 2, 'Roll delivery');
+    check(b.w.recentRolls.length === 0 && a.w.players[0].rolls.length === 2,
+        'Two rapid rolls reach only the intended MC and each appears once');
+    x.click('#leaveTable');
+    await until(() => a.w.players.length === 0, 'Leave table');
+    await join(x, b.code());
+    await until(() => b.w.players.length === 2 && x.el('#sceneInfo').textContent === 'Desert', 'Switch table');
+    await a.w.broadcast({location:{name:'Old table'}});
+    await wait(200);
+    check(!x.w.characterData.currentStatuses.length && !x.w.characterData.downtimeUnlocked &&
+        !b.w.recentRolls.length && x.el('#sceneInfo').textContent === 'Desert',
+        'Switching groups clears MC tags and does not transfer rolls or old scenes');
+    const target = b.code();
+    b.click('#pauseTable');
+    await until(() => !b.code() && !y.code() && !x.code(), 'Pause table');
+    check(a.code() === key && y.el('#tableMessage').textContent.includes('paused') &&
+        x.el('#syncBadge').textContent === 'Local sheet',
+        'Pausing one group leaves the other open and returns its own players to local play');
+    await join(b, target);
+    await join(y, target);
+    await until(() => y.el('#sceneInfo').textContent === 'Desert', 'Restore session');
+    check(!errors.length && !b.w.recentRolls.length, 'Rejoining restores the correct scene and log');
+
+    // Use an actual player and MC with the emulator. Set deterministic dice
+    // only on this automatic test client, never in the hands-on rehearsal.
+    const hero = () => b.w.players.find(p => p.sessionId === y.w.currentUserId);
+    y.w.Math.random = () => 0.8;
+    y.click('[data-move="strike-a-pose"]');
+    y.click('#rollBtn');
+    await until(() => y.el('#juiceSpendingModal').open && hero()?.juice === 2 &&
+        b.el('#diceRollsContainer').textContent.includes('+2 Juice'), 'Strike a Pose');
+    y.edit('#newStoryTagName', 'Moonlit path');
+    y.click('#createStoryTagBtn');
+    y.click('#makeFlashier');
+    y.click('#resetJuiceUpgrades');
+    y.click('#prolongEffect');
+    await wait(1200);
+    check(hero().juice === 2 && !hero().playerTags.story.length && y.w.characterData.juice === 2,
+        'A preview and reset send no draft tags or charges to the MC');
+    y.click('#closeJuiceModalBtn');
+    await until(() => hero()?.juice === 0 && hero().playerTags.story.length === 1, 'Spend Juice');
+    check(hero().playerTags.story[0].isOngoing && !hero().playerTags.story[0].flashy &&
+        b.el('#playerOverviewContent').textContent.includes('Moonlit path · Ongoing') && b.w.recentRolls.length === 1,
+        'The MC sees the confirmed upgrade and cost exactly once');
+    y.click('#storyTagList button');
+    y.click('[data-move="resist"]');
+    y.click('#rollBtn');
+    await until(() => b.w.recentRolls.length === 2, 'Use tag');
+    check(b.w.recentRolls.some(r => r.move === 'resist' && r.total === 11 && r.power === 1 &&
+        r.tags.includes('Moonlit path') && !r.juiceGained) && y.w.characterData.storyTags.length === 1 &&
+        !y.w.characterData.juice && !a.w.recentRolls.some(r => r.sessionId === y.w.currentUserId),
+        'A relevant tag adds Power on the right table without awarding Juice on Resist');
+
+    await join(x, target);
+    await until(() => b.w.players.length === 2 && b.el('#moveTarget').options.length >= 4, 'Return second player');
+    const choose = (selector, value) => {
+        b.el(selector).value = value;
+        b.el(selector).dispatchEvent(new b.w.Event('change'));
+    };
+    const action = '#moveQueue [data-action="confirm"]';
+    const close = '#moveQueue [data-action="close"]';
+    b.w.scrollTo(0, 850);
+    await until(() => !b.el('#spotlightDock').hidden, 'MC quick controls');
+    const spotlightX = () => choose('#spotlightPicker', String(b.w.players.findIndex(p => p.sessionId === x.w.currentUserId)));
+    spotlightX();
+    await until(() => x.el('#playerSpotlight').textContent.includes('(you)') && y.el('#playerSpotlight').textContent, 'Spotlight broadcast');
+    check(!y.el('#playerSpotlight').textContent.includes('(you)') &&
+        b.el('#spotlightPicker').options[1].text !== b.el('#spotlightPicker').options[2].text,
+        'The floating spotlight distinguishes two linked characters with the same name');
+    const trigger = async (tier, random, power = 0) => {
+        y.w.Math.random = () => random;
+        choose('#requestMove', 'resist');
+        choose('#moveTarget', y.w.currentUserId);
+        b.edit('#incomingStatus', 'Cornered');
+        b.edit('#incomingTier', String(tier));
+        b.edit('#resistPower', String(power));
+        if (power) b.edit('#resistReason', 'Cover');
+        await until(() => !b.el('#sendMove').disabled, 'Ready for reaction');
+        b.click('#sendMove');
+        await until(() => b.el(action) && !b.el(action).disabled, 'Automatic roll at MC');
+    };
+    const resolve = async () => {
+        b.click(action);
+        await until(() => !b.el(action) && y.el('#reflexState').textContent.includes('Confirmed'), 'Confirm reaction');
+    };
+    const sheet = y.w.characterData;
+    y.click('[data-move="strike-a-pose"]');
+    y.click('#rollBtn');
+    await until(() => y.el('#juiceSpendingModal').open, 'Pose before retaliation');
+    y.edit('#newStoryTagName', 'Diversion');
+    y.click('#createStoryTagBtn');
+    const pose = sheet.lastRoll;
+    await trigger(2, .8);
+    check(sheet.lastRoll === pose && sheet.selectedMove === 'strike-a-pose' && sheet.juice === 2 &&
+        y.el('#juiceSpendingModal').open && !sheet.currentStatuses.length && !x.w.characterData.currentStatuses.length &&
+        x.el('#reflexResult').hidden && b.el('#moveQueue').textContent.includes('Avoided'),
+        'Retaliation does not interrupt a Pose, take a turn, spend Juice, or hit a namesake');
+    const reactionCount = () => b.w.recentRolls.filter(r => r.automatic).length;
+    await until(() => reactionCount() === 1, 'One reflex');
+    await b.w.broadcast({tagsOnly:true, downtimeUnlocked:true});
+    await wait(140);
+    check(reactionCount() === 1 && b.el('#sendMove').disabled, 'Repeated broadcasts cannot reroll a pending reflex');
+    await resolve();
+    y.click('#closeJuiceModalBtn');
+    check(!sheet.currentStatuses.length && sheet.storyTags.some(t => t.name === 'Diversion') && sheet.juice === 1,
+        'A 10+ negates the incoming status and the original Juice draft still commits once');
+
+    await trigger(1, .4, 1);
+    check(b.el('#moveQueue').textContent.includes('no status') && y.el('#reflexDice').textContent.includes('Cover'),
+        'Declared defense Power turns six into seven and the tier-one status clears');
+    await resolve();
+    await trigger(2, .6);
+    check(!sheet.currentStatuses.length && b.el('#moveQueue').textContent.includes('Cornered-1'),
+        'An incoming tier does not penalize its own roll and waits for MC review');
+    await resolve();
+    check(sheet.currentStatuses.length === 1 && sheet.currentStatuses[0].modifier === -1 &&
+        !x.w.characterData.currentStatuses.length, 'A partial response confirms one reduced tier only on the target');
+    const index = b.w.players.findIndex(p => p.sessionId === y.w.currentUserId);
+    b.w.document.querySelectorAll('#spotlightPlayers .player-btn')[index].click();
+    b.w.removeTagAt('status', 0);
+    await until(() => !sheet.currentStatuses.length, 'Clear first status');
+    await trigger(2, .35);
+    await until(() => reactionCount() === 4, 'Full effect logged');
+    check(!b.el('#diceRollsContainer .dice-roll-card').textContent.includes('HARD MOVE') &&
+        b.el('#moveQueue').textContent.includes('Full effect'), 'Resist misses do not offer a second Hard Move');
+    await resolve();
+    check(sheet.currentStatuses.length === 1 && sheet.currentStatuses[0].modifier === -2,
+        'A miss takes the original tier once');
+    y.click('#statusList button');
+    check(y.el('#totalPower').value === '0', 'Exclude an irrelevant condition from the next action');
+    b.w.removeTagAt('status', 0);
+    await until(() => !sheet.currentStatuses.length, 'Clear full status');
+
+    spotlightX();
+    await until(() => x.el('#playerSpotlight').textContent.includes('(you)'), 'Pass the spotlight to the first hero');
+    b.click('#dockMove');
+    choose('#requestMove', 'get-a-clue');
+    b.edit('#moveContext', 'How did the guards get inside?');
+    b.click('#sendMove');
+    await until(() => !y.el('#requestedMove').hidden, 'An ordinary prompt');
+    check(b.el('#moveDialog').open && x.el('#playerSpotlight').textContent.includes('(you)') &&
+        !y.el('#playerSpotlight').textContent.includes('(you)') && b.el('#dockMove').textContent === 'Requests (1)',
+        'The MC can ask a different hero to roll without moving the spotlight');
+    b.click('#backToTable');
+    await until(() => b.el('#moveSlot #moveDesk'), 'Close the request window');
+    check(x.el('#requestedMove').hidden && sheet.lastRoll === pose && sheet.selectedMove === 'strike-a-pose',
+        'A regular request lets the target choose tags and leaves their move alone');
+    y.click('#prepareMove');
+    y.w.Math.random = () => .8;
+    y.click('#storyTagList button');
+    y.click('#rollBtn');
+    await until(() => sheet.clues === 1 && b.el('#moveQueue').textContent.includes('11'), 'Requested move returned');
+    check(y.el('#requestedMove').hidden && !x.w.characterData.clues, 'A requested Get a Clue earns one question for the acting hero');
+    b.click('#dockMove');
+    check(b.el('#moveDialog #moveQueue [data-action="close"]').textContent === 'Done',
+        'The live result is ready to finish from the floating bar after returning to the table');
+    b.click(close);
+    await until(() => !b.el(close) && !b.el('#sendMove').disabled, 'Resolve action');
+    b.click('#backToTable');
+    await until(() => b.el('#moveSlot #moveDesk'), 'Return to the table after a roll');
+    b.edit('#sceneChange', 'The last guest gets out.');
+    b.edit('#heartChange', 'One guard lets their shield fall.');
+    b.click('#shareChange');
+    await until(() => !x.el('#sharedChange').hidden && !y.el('#sharedChange').hidden, 'Share outcome');
+    check(x.el('#sceneResult').textContent.includes('guest') && y.el('#shiftResult').textContent.includes('shield') &&
+        !sheet.currentStatuses.length && sheet.storyTags.length === 2, 'Narration can change the scene without granting a tag or status');
+    await b.w.broadcast({location:{name:'Backstage'}});
+    await until(() => y.el('#sharedChange').hidden && x.el('#sharedChange').hidden &&
+        y.el('#sceneInfo').textContent === 'Backstage' && x.el('#sceneInfo').textContent === 'Backstage', 'Clear old outcome');
+    check(!x.el('#sceneResult').textContent && !y.el('#shiftResult').textContent, 'Changing scene clears the earlier observation');
+    choose('#moveTarget', 'all');
+    choose('#requestMove', 'resist');
+    b.edit('#incomingStatus','Startled');
+    x.w.Math.random = () => .1;
+    b.click('#sendMove');
+    await until(() => b.w.document.querySelectorAll(action).length === 2 && !b.el(action).disabled, 'Group reactions');
+    check(b.el('#moveQueue').textContent.includes('Avoided') && b.el('#moveQueue').textContent.includes('Full effect'),
+        'A group consequence rolls independently for each character');
+    b.click(close);
+    await until(() => b.w.document.querySelectorAll(action).length === 1 && !b.el(action).disabled, 'First cancel');
+    b.click(close);
+    await until(() => x.el('#reflexResult').hidden && y.el('#reflexResult').hidden, 'Cancel both');
+    check(!sheet.currentStatuses.length && !x.w.characterData.currentStatuses.length && !errors.length,
+        'Cancellation does not apply a status to either hero');
+}
+
+(async () => {
+    let result;
+    try {
+        await run();
+        result = 'PASS ' + checks.length;
+    } catch (error) {
+        result = 'FAIL ' + error.message + '\n' + error.stack;
+    }
+    report.textContent = result + '\n' + checks.join('\n');
+    await fetch('/result', {method:'POST', body:report.textContent});
+})();
