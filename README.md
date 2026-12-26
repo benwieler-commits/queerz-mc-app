@@ -10,9 +10,19 @@
 
 Named saves, checkpoints and clocks are stored on the MC’s device by login and table. The live scene and roll events remain in Firebase. Closing a tab can leave its last summary in the roster. The roster records shared sheets. It does not track connection status. A player’s explicit **Leave table** removes their seat. Pause retains the table data.
 
+### Pass the spotlight
+
+Choose the hero who has the floor. When you scroll down or open **Campaign Script**, a small bar appears at the bottom. Use the name picker to pass the spotlight and **Clear** to give the floor back to the group. This also selects whose tags you manage. Choosing a name never rolls dice.
+
 ### Request a move
 
-In **Player Tags**, select a linked hero or the whole group. You can leave the spotlight on the acting character. Ordinary requests invite a player to choose their tags and roll. Each character can have one ordinary request and one reaction pending at the same time.
+Ask what the hero does first. If a guard is willing to answer, tell the player what they learn. If the guard is hiding something and the hero tries to read them, you can ask for **Get a Clue**. Players can roll directly from their sheets, so skip the request if they already rolled.
+
+1. Open **Request a move** from either spotlight bar or use the form in **Player Tags**. Check **Who rolls?**. The **Spotlight** option follows the current hero. A specific name or **All linked players** stays selected even when you pass the spotlight.
+2. Select the move, optionally add a prompt such as “Why is the guard stalling?” and choose **Request Get a Clue**.
+3. In **MC Broadcast**, the player chooses **Select this move**, picks the relevant tags and rolls. You can choose **Back to table** while you wait. Reopen **Requests (1)**, read the result, describe what changed and choose **Done**. Each character can have one ordinary request and one reaction pending at the same time.
+
+### Respond to an incoming status
 
 For an incoming consequence from a Pawn, another character, the environment or any other source, choose **Resist**, name the condition and set its tier. Harmful encounter shortcuts fill this in for the spotlighted hero. Enter any relevant net Power and explain it under **Resist Power**. The default is zero. Use individual requests when different modifiers apply. The defense uses this value alone. Account for any single-use defensive effects at the table.
 

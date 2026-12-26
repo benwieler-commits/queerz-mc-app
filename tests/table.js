@@ -126,6 +126,72 @@ async function run() {
     for (const field of ['environmentSelect','musicSelect','npcSelect']) mc.el('#' + field).selectedIndex = 1;
     await mc.w.broadcastToPlayers();
     check(a.el('#sceneInfo').textContent.includes('Café Greenwich') && a.w.plays === 1, 'Player-created status does not block a scene');
+    const dock = mc.el('#spotlightDock');
+    // Browser frames and resize notifications may be throttled in inactive tabs.
+    const waitForLayout = async ready => {
+        for (let i = 0; i < 100 && !ready(); i++) await wait(20);
+    };
+    mc.w.scrollTo(0, 900);
+    await waitForLayout(() => !dock.hidden);
+    check(!dock.hidden && dock.getBoundingClientRect().bottom <= mc.w.innerHeight &&
+        mc.el('.spotlight-bar').getBoundingClientRect().bottom < 0,
+        'Quick controls stay in view after the original spotlight has scrolled away');
+    mc.edit('#spotlightPicker', '1', 'change');
+    await wait(30);
+    check(b.el('#playerSpotlight').textContent.includes('(you)') && !a.el('#playerSpotlight').textContent.includes('(you)') &&
+        mc.el('#spotlightPlayers .player-btn.active').getAttribute('aria-pressed') === 'true' &&
+        !mc.el('#moveTarget').value && mc.el('#moveTarget').selectedOptions[0].text.includes('-two'),
+        'The floating picker, normal bar, player displays and default recipient agree');
+    const position = mc.w.scrollY;
+    mc.click('#dockMove');
+    mc.edit('#requestMove', 'get-a-clue', 'change');
+    mc.edit('#moveTarget', 'uid-one', 'change');
+    mc.edit('#moveContext', 'Why is the guard stalling?');
+    check(mc.el('#moveDialog').open && mc.el('#moveDialog #moveHint').textContent.includes('guard') &&
+        mc.el('#requestHelp').textContent.includes('-one') && !mc.el('#moveQueue article'),
+        'Choosing a different player shows an example and recipient without sending a request');
+    mc.click('#backToTable');
+    await waitForLayout(() => mc.el('#moveSlot #moveDesk'));
+    check(mc.el('#moveSlot #moveDesk') && mc.w.document.querySelectorAll('#moveDesk').length === 1 &&
+        mc.w.scrollY === position && mc.el('#moveContext').value.includes('stalling'),
+        'Back to table keeps the reading position and draft in one shared form');
+    mc.click('#spotlightDock [data-clear-spotlight]');
+    await wait(35);
+    check(!b.el('#playerSpotlight').textContent && !a.el('#playerSpotlight').textContent &&
+        !mc.el('#spotlightPicker').value && mc.el('#moveTarget').value === 'uid-one' && !mc.w.recentRolls.length,
+        'Clear ends the spotlight without rolling or changing a specific request target');
+    mc.edit('#moveTarget', '', 'change');
+    mc.edit('#requestMove', 'resist', 'change');
+    mc.edit('#moveContext', '');
+    mc.w.scrollTo(0, 0);
+    await waitForLayout(() => dock.hidden);
+    check(dock.hidden, 'The dock gets out of the way when the main controls are visible');
+    mc.w.frameElement.width = 390;
+    mc.click('#toggleScriptBtn');
+    await waitForLayout(() => !dock.hidden && mc.w.innerWidth === 390);
+    const content = mc.el('#scriptPanel .panel-content');
+    content.scrollTop = 155;
+    const line = content.scrollTop;
+    mc.edit('#spotlightPicker', '0', 'change');
+    await wait(55);
+    check(!dock.hidden && dock.getBoundingClientRect().right <= mc.w.innerWidth && line > 0 &&
+        content.scrollTop === line && !mc.el('#scriptPanel').classList.contains('hidden'),
+        'Spotlighting someone keeps the script open at the same line on a narrow screen');
+    [...mc.w.document.querySelectorAll('#scriptTabs .tab-btn')].find(tab => tab.textContent === 'Scene 3').click();
+    const hazard = mc.el('#scriptPanel .quick-status-btn.harmful');
+    content.scrollTop = 270;
+    const scenePosition = content.scrollTop;
+    hazard.click();
+    check(mc.el('#moveDialog').open && mc.el('#requestMove').value === 'resist' &&
+        mc.el('#moveTarget').value === 'uid-one' && mc.el('#incomingStatus').value &&
+        mc.el('#incomingTier').value === hazard.textContent.slice(-1) && !mc.el('#moveQueue article'),
+        'A harmful shortcut opens a prefilled Resist over the script without rolling');
+    mc.click('#backToTable');
+    await waitForLayout(() => mc.el('#moveSlot #moveDesk'));
+    check(content.scrollTop === scenePosition && !mc.w.recentRolls.length,
+        'Closing the shortcut preserves the place in the scene without applying the effect');
+    mc.click('#closeScriptBtn');
+    mc.w.frameElement.width = 1300;
     mc.click('#spotlightPlayers .player-btn');
     mc.w.addTag('status', 'Shaken (-2 Ongoing)');
     await mc.w.toggleDowntime();

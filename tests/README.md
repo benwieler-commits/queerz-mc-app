@@ -14,6 +14,10 @@ npm --prefix tests run rehearse
 
 For a hands-on session, use **Open MC** and **Open Player** at the top of that page. Create a table and paste the code into the player tab. Try a second pair with a different code. Each tab gets a fresh temporary login, so keep an MC tab open to resume its table. Stop the server and emulators with Ctrl+C.
 
+### Check the floating spotlight
+
+Connect two named characters. Open **Campaign Script**, scroll into a scene and use the bottom picker to pass the spotlight. Check the script stays at the same line and only that character sees “(you)”. Choose **Request a move**, pick the other character and send **Get a Clue**. Choose **Back to table**. Roll on that player's sheet and open **Requests (1)** to finish with **Done**. Verify **Clear** removes the spotlight on both sheets. Repeat on a narrow screen.
+
 ### Check a retaliation
 
 With a named player connected, roll Strike a Pose. Leave the Juice window open on a hit. In the MC's **Player Tags** panel, choose that character under **Request a move**. Enter Cornered at tier 2 and trigger automatic Resist. No player input is required. Confirm the outcome once, then finish the original Juice choices. Try the same procedure with a different player in the spotlight. Test an ordinary request and use **Share what changed** to describe what happened.

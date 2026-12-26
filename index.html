@@ -77,11 +77,30 @@
 
     <!-- SPOTLIGHT BAR -->
     <section class="spotlight-bar">
-        <div class="spotlight-label">SPOTLIGHT:</div>
+        <div class="spotlight-label">Spotlight</div>
         <div class="spotlight-players" id="spotlightPlayers">
             <button class="player-btn add-btn" id="addPlayerBtn">+ Add Player</button>
         </div>
+        <div class="spotlight-actions">
+            <button type="button" data-clear-spotlight aria-label="Clear spotlight" disabled>Clear</button>
+            <button type="button" data-open-moves aria-haspopup="dialog">Request a move</button>
+        </div>
     </section>
+
+    <section id="spotlightDock" aria-label="Quick spotlight controls" hidden>
+        <div class="dock-picker">
+            <label for="spotlightPicker"><span aria-hidden="true">★</span> Spotlight</label>
+            <select id="spotlightPicker"></select>
+        </div>
+        <button type="button" data-clear-spotlight aria-label="Clear spotlight" disabled>Clear</button>
+        <button type="button" data-open-moves id="dockMove" aria-haspopup="dialog">Request a move</button>
+    </section>
+    <dialog id="moveDialog" aria-labelledby="requestHeading">
+        <div class="move-return">
+            <button id="backToTable" type="button">← Back to table</button>
+            <span id="moveFeedback" role="status"></span>
+        </div>
+    </dialog>
 
     <!-- MAIN CONTENT AREA -->
     <main class="main-content">
@@ -181,33 +200,43 @@
                 <button id="downtimeBtn" class="downtime-btn" onclick="toggleDowntime()">🌙 Start Downtime</button>
                 <button class="header-btn" id="playerOverviewBtn">👥 All Players</button>
             </div>
-            <section class="move-desk" aria-labelledby="requestHeading">
-                <h4 id="requestHeading">Request a move</h4>
-                <div class="desk-row">
-                    <label>Who is affected?<select id="moveTarget"></select></label>
-                    <label>Move<select id="requestMove"></select></label>
-                </div>
-                <div id="resistInputs">
-                    <div class="desk-row">
-                        <label>Incoming status<input id="incomingStatus" maxlength="80" placeholder="e.g. Cornered"></label>
-                        <label>Tier<select id="incomingTier">
-                            <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
-                        </select></label>
-                    </div>
-                    <details id="powerDetails">
-                        <summary>Resist Power · <span id="resistPowerValue">0</span></summary>
-                        <p>Count only tags and existing statuses relevant to this reaction. Include the strongest help and hindrance from statuses. Leave out the incoming effect.</p>
-                        <div class="desk-row">
-                            <label>Net Power<input id="resistPower" type="number" step="1" value="0"></label>
-                            <label>What counts?<input id="resistReason" maxlength="140" placeholder="e.g. Cover +1"></label>
-                        </div>
+            <div id="moveSlot">
+                <section class="move-desk" id="moveDesk" aria-labelledby="requestHeading">
+                    <h4 id="requestHeading">Request a move</h4>
+                    <details id="moveGuide">
+                        <summary>When should I ask for a roll?</summary>
+                        <p>Spotlight a hero and ask what they do. If the outcome is clear, narrate it. If a move fits and the outcome is uncertain, ask for that roll once.</p>
+                        <p>Check <b>Who rolls?</b> The Spotlight option follows the current hero. Pick a name to ask someone else without passing the spotlight.</p>
+                        <p>For a regular move, the player chooses <b>Select this move</b> under <b>MC Broadcast</b>, picks tags and rolls. Skip the request if they already rolled from their sheet.</p>
+                        <p>For an incoming status, trigger <b>Resist</b> first. The player app rolls automatically, even out of the spotlight. Confirm the result once.</p>
                     </details>
-                </div>
-                <label id="requestContext" hidden>What’s happening?<input id="moveContext" maxlength="220" placeholder="What do you want to learn?"></label>
-                <p id="requestHelp"></p>
-                <button type="button" id="sendMove">Trigger automatic Resist</button>
-                <div id="moveQueue" aria-live="polite"></div>
-            </section>
+                    <div class="desk-row">
+                        <label>Who rolls?<select id="moveTarget"></select></label>
+                        <label>Move<select id="requestMove"></select></label>
+                    </div>
+                    <p id="moveHint"></p>
+                    <div id="resistInputs">
+                        <div class="desk-row">
+                            <label>Incoming status<input id="incomingStatus" maxlength="80" placeholder="e.g. Cornered"></label>
+                            <label>Tier<select id="incomingTier">
+                                <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+                            </select></label>
+                        </div>
+                        <details id="powerDetails">
+                            <summary>Resist Power · <span id="resistPowerValue">0</span></summary>
+                            <p>Count only tags and existing statuses relevant to this reaction. Include the strongest help and hindrance from statuses. Leave out the incoming effect.</p>
+                            <div class="desk-row">
+                                <label>Net Power<input id="resistPower" type="number" step="1" value="0"></label>
+                                <label>What counts?<input id="resistReason" maxlength="140" placeholder="e.g. Cover +1"></label>
+                            </div>
+                        </details>
+                    </div>
+                    <label id="requestContext" hidden>What’s happening?<input id="moveContext" maxlength="220" placeholder="Optional prompt for the player"></label>
+                    <p id="requestHelp" role="status"></p>
+                    <button type="button" id="sendMove">Trigger automatic Resist</button>
+                    <div id="moveQueue" tabindex="-1" role="region" aria-label="Pending requests" aria-live="polite"></div>
+                </section>
+            </div>
             <details class="move-desk" id="outcomeEditor">
                 <summary>Share what changed</summary>
                 <p>Everyone at the table will see these lines. Share only what the heroes can tell.</p>

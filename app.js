@@ -119,6 +119,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Setup event listeners
     setupEventListeners();
     setupRequests();
+    setupSpotlight();
 
     // Load campaigns
     await loadCampaigns();
@@ -309,6 +310,8 @@ function formatRoll(roll) {
 let workspace = '';
 
 function switchWorkspace(table, defaults) {
+    if (desk('moveDialog').open) desk('moveDialog').close();
+    desk('moveGuide').open = false;
     saveToLocalStorage();
     workspace = table ? 'queerz.' + table.uid + '.' + table.code + '.' : '';
     rollSubscriptions.clear(); // The table has already detached all listeners.
@@ -1391,6 +1394,7 @@ function createQuickStatusButton(status, type) {
                 return;
             }
             const formatted = formatStatusForBroadcast(status);
+            openMoveDialog();
             desk('resistPower').value = '0';
             desk('resistReason').value = '';
             desk('moveTarget').value = selectedPlayer.sessionId;
@@ -1398,8 +1402,6 @@ function createQuickStatusButton(status, type) {
             desk('incomingStatus').value = formatted.slice(0, -2).replaceAll('-', ' ');
             desk('incomingTier').value = formatted.slice(-1);
             renderRequests();
-            desk('requestHeading').scrollIntoView({ block: 'center' });
-            desk('incomingStatus').focus({ preventScroll: true });
             return;
         }
         if (type === 'helpful') {
@@ -1793,8 +1795,8 @@ function removeSceneTagFromPlayer(player, displayName) {
 }
 
 function highlightSpotlightBar() {
-    // Temporarily highlight the spotlight bar to draw attention
-    const spotlightBar = document.querySelector('.spotlight-bar');
+    const dock = desk('spotlightDock');
+    const spotlightBar = dock.hidden ? document.querySelector('.spotlight-bar') : dock;
     if (spotlightBar) {
         spotlightBar.classList.add('highlight-prompt');
         setTimeout(() => spotlightBar.classList.remove('highlight-prompt'), 1500);
@@ -1824,8 +1826,126 @@ window.handleAftermathSelection = function(outcome) {
 // PLAYER MANAGEMENT
 // ===================================
 
+// The compact bar is a second view of the same selection. Keep the select
+// intact during roll and sheet updates, especially while its menu is open.
+function syncSpotlight() {
+    const picker = desk('spotlightPicker');
+    const labels = players.map(playerLabel);
+    const rosterChanged = picker.options.length !== labels.length + 2 ||
+        labels.some((name, index) => picker.options[index + 1]?.text !== name);
+    if (rosterChanged) {
+        picker.replaceChildren(new Option('No spotlight', ''),
+            ...labels.map((name, i) => new Option(name, String(i))),
+            new Option('+ Add player…', 'add'));
+    }
+    picker.value = getSelectedPlayer() ? String(activePlayerIndex) : '';
+    picker.title = getSelectedPlayer() ? playerLabel(getSelectedPlayer()) : 'Choose who has the spotlight';
+    for (const clear of document.querySelectorAll('[data-clear-spotlight]')) {
+        clear.disabled = !getSelectedPlayer();
+    }
+}
+
+// Keep one live form, including its draft and incoming replies. Leave
+// its space on the page while the MC uses it over the campaign script.
+function openMoveDialog() {
+    const popup = desk('moveDialog');
+    if (popup.open) return;
+    const slot = desk('moveSlot');
+    if (slot.firstElementChild) slot.style.minHeight = slot.getBoundingClientRect().height + 'px';
+    popup.append(desk('moveDesk'));
+    popup.showModal();
+    popup.scrollTop = 0;
+    desk('moveTarget').focus({ preventScroll: true });
+}
+
+function setupSpotlight() {
+    const dock = desk('spotlightDock');
+    const bar = document.querySelector('.spotlight-bar');
+    const header = document.querySelector('.app-header');
+    const picker = desk('spotlightPicker');
+    const popup = desk('moveDialog');
+    const slot = desk('moveSlot');
+    let pinnedHeight = 0;
+    const updateDock = () => {
+        const rect = bar.getBoundingClientRect();
+        const panelOpen = document.querySelector('.side-panel:not(.hidden)');
+        // A large group may occupy more than one row. Expose the picker
+        // as soon as any names disappear under the header.
+        dock.hidden = !panelOpen && rect.top >= pinnedHeight - 1 && rect.bottom <= innerHeight;
+    };
+    function measure() {
+        pinnedHeight = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+        document.documentElement.style.setProperty('--mc-header', pinnedHeight + 'px');
+        updateDock();
+    }
+    const size = new ResizeObserver(measure);
+    size.observe(bar);
+    size.observe(header);
+    const panels = new MutationObserver(updateDock);
+    document.querySelectorAll('.side-panel').forEach(panel =>
+        panels.observe(panel, { attributes: true, attributeFilter: ['class'] }));
+    window.addEventListener('scroll', updateDock, { passive: true });
+    window.addEventListener('resize', measure);
+    measure();
+
+    picker.addEventListener('change', () => {
+        if (picker.value === 'add') {
+            syncSpotlight();
+            desk('addPlayerBtn').click();
+            desk('playerNameInput').focus({ preventScroll: true });
+            return;
+        }
+        const index = picker.value === '' ? -1 : Number(picker.value);
+        if (index === -1 || players[index]) setActivePlayer(index);
+    });
+    document.querySelectorAll('[data-clear-spotlight]').forEach(button => {
+        button.onclick = () => setActivePlayer(-1);
+    });
+
+    for (const button of document.querySelectorAll('[data-open-moves]')) {
+        button.onclick = () => {
+            openMoveDialog();
+            // On a short screen the result would otherwise be below the fold.
+            if (desk('moveQueue').childElementCount) {
+                desk('moveQueue').focus({ preventScroll: true });
+                popup.scrollTop = desk('moveQueue').offsetTop - popup.querySelector('.move-return').offsetHeight;
+            }
+        };
+    }
+    desk('backToTable').onclick = () => popup.close();
+    // Native dialog close events can be delayed in a background tab.
+    // Restore the inline controls as soon as the dialog leaves the top layer.
+    const restore = new MutationObserver(() => {
+        if (popup.open) return;
+        slot.append(desk('moveDesk'));
+        slot.style.minHeight = '';
+        desk('moveFeedback').textContent = '';
+    });
+    restore.observe(popup, { attributes: true, attributeFilter: ['open'] });
+    popup.addEventListener('click', event => {
+        if (event.target !== popup) return;
+        const rect = popup.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) popup.close();
+    });
+}
+
+// Match the roll to what the hero describes. These examples are MC hints,
+// never prefilled dialogue or additional effects sent to the player.
+const moveHints = {
+    'get-a-clue': 'They want to uncover something hidden. Why is the guard stalling? If the guard answers freely, just tell them.',
+    'strike-a-pose': 'They set up an advantage. A hero rallies a nervous friend before they face the crowd.',
+    'talk-it-out': 'They want to reach an agreement. A hero asks the guards to let the crowd leave peacefully.',
+    'slay': 'They want to impose a status or break through resistance. A speech can shake a crowd’s confidence.',
+    'care': 'They help someone recover. A hero calms a frightened friend so they can act again.',
+    'be-vulnerable': 'They take a risk. A hero crosses the collapsing stage to reach a trapped performer.',
+    'resist': 'A warning alone needs no roll. When a Pawn would actually give someone Shaken-2, enter Shaken and tier 2 before applying it.'
+};
+
+
 function renderPlayers() {
     window.players = players;
+    syncSpotlight();
     const spotlightPlayers = document.getElementById('spotlightPlayers');
     if (!spotlightPlayers) return;
 
@@ -1835,6 +1955,7 @@ function renderPlayers() {
     players.forEach((player, index) => {
         const playerBtn = document.createElement('button');
         playerBtn.className = 'player-btn';
+        playerBtn.setAttribute('aria-pressed', String(index === activePlayerIndex));
         if (index === activePlayerIndex) {
             playerBtn.classList.add('active');
         }
@@ -1891,7 +2012,6 @@ function removePlayer(index) {
 function setActivePlayer(index) {
     activePlayerIndex = index;
     renderPlayers();
-    updatePlayerTagsDisplay();
     // Broadcast spotlight change to Player App
     broadcastTagsOnly();
 }
@@ -2072,6 +2192,10 @@ window.awardStoryTag = function(tagName) {
 
 // Show notification toast
 function showNotification(message) {
+    if (desk('moveDialog').open) {
+        desk('moveFeedback').textContent = message;
+        return;
+    }
     const existing = document.querySelector('.notification-toast');
     if (existing) existing.remove();
 
@@ -2774,28 +2898,43 @@ function renderRequests() {
     const target = desk('moveTarget');
     const old = target.value;
     const selected = getSelectedPlayer();
-    target.replaceChildren(new Option(selected?.sessionId ? 'Spotlight · ' + playerLabel(selected) : 'Choose a player', ''));
-    for (const p of liveSeats()) target.add(new Option(playerLabel(p), p.sessionId));
-    if (liveSeats().length > 1) target.add(new Option('All linked players', 'all'));
-    if (old && !Array.from(target.options).some(o => o.value === old)) {
-        target.add(new Option('Target unavailable · choose again', old));
-        target.lastElementChild.disabled = true;
+    const linked = liveSeats();
+    const options = [[linked.includes(selected) ? 'Spotlight · ' + playerLabel(selected) : 'Choose a linked player', '']];
+    for (const p of linked) options.push([playerLabel(p), p.sessionId]);
+    if (linked.length > 1) options.push(['All linked players', 'all']);
+    if (old && !options.some(([, value]) => value === old)) {
+        options.push(['Target unavailable · choose again', old, true]);
     }
-    target.value = old;
+    // A roll or a sheet refresh should not close an open chooser.
+    if (target.options.length !== options.length || options.some(([label, value, disabled = false], i) => {
+        const o = target.options[i];
+        return o.text !== label || o.value !== value || o.disabled !== disabled;
+    })) {
+        target.replaceChildren(...options.map(([label, value, disabled = false]) =>
+            Object.assign(new Option(label, value), { disabled })));
+        target.value = old;
+    }
     const move = desk('requestMove').value;
     const reflex = move === 'resist';
     const targets = requestTargets();
     const busy = targets.some(p => prompts[reactionKey(move, p.sessionId)]?.state === 'pending');
+    desk('moveHint').textContent = moveHints[move] || '';
     desk('resistInputs').hidden = !reflex;
     desk('requestContext').hidden = reflex;
     desk('resistPowerValue').textContent = desk('resistPower').value || '0';
+    const who = targets.length > 1 ? 'All linked players' : targets[0] ? playerLabel(targets[0]) : '';
     desk('requestHelp').textContent = !activeTable ? 'Host a table to send requests.' :
-        !targets.length ? 'Choose a linked character. The spotlight can stay where it is.' :
-        busy ? 'Resolve or cancel the pending request below first.' :
-        reflex ? 'Each affected player rolls automatically, even outside the spotlight. Confirm the result below.' :
-        'Players choose their tags and roll when ready. This keeps the spotlight where it is.';
+        !linked.length ? 'Have a player join the table with a named character. Manual entries cannot receive requests.' :
+        !targets.length ? 'Choose a linked player. You can keep the spotlight where it is.' :
+        busy ? 'Check the request below. Finish or cancel it before sending another of this kind.' :
+        reflex ? who + ' · Automatic roll. Confirm the result below to apply any remaining status.' :
+        who + ' · The player selects the move and tags, then rolls. Review the result below and choose Done.';
     desk('sendMove').textContent = reflex ? 'Trigger automatic Resist' : 'Request ' + CORE_MOVES_REFERENCE[move]?.name;
     desk('sendMove').disabled = !promptsReady || pendingSend || busy || !targets.length;
+    const count = Object.values(prompts).filter(q => q?.state === 'pending').length;
+    for (const open of document.querySelectorAll('[data-open-moves]')) {
+        open.textContent = count ? 'Requests (' + count + ')' : 'Request a move';
+    }
     const list = desk('moveQueue');
     list.replaceChildren();
     for (const [key, q] of Object.entries(prompts)) {
@@ -2808,7 +2947,8 @@ function renderRequests() {
         title.textContent = (player ? playerLabel(player) : q.name + ' (away)') + ' · ' +
             (resist ? q.status + '-' + q.tier : CORE_MOVES_REFERENCE[q.move]?.name);
         const status = document.createElement('p');
-        status.textContent = !roll ? 'Waiting for player app…' : formatRoll(roll) + ' = ' + roll.total + ' · ' +
+        status.textContent = !roll ? (resist ? 'Waiting for the automatic roll…' : 'Waiting for the player to select tags and roll…') :
+            formatRoll(roll) + ' = ' + roll.total + ' · ' +
             (resist ? resistResult(q, roll.total).outcome : roll.resultText);
         item.append(title, status);
         const action = (label, confirm) => {
@@ -2831,6 +2971,7 @@ async function sendRequest() {
     const targets = requestTargets();
     const move = desk('requestMove').value;
     if (!table || !targets.length || desk('sendMove').disabled) return;
+    desk('moveFeedback').textContent = '';
     const fields = {};
     if (move === 'resist') {
         const status = desk('incomingStatus').value.trim().replace(/-[1-6]$/, '').trim();
@@ -2858,6 +2999,10 @@ async function sendRequest() {
     try {
         await broadcast(patch);
         if (activeTable !== table) return;
+        if (desk('moveDialog').open && !desk('moveFeedback').textContent) {
+            desk('moveFeedback').textContent = move === 'resist' ? 'Resist triggered. Check the result below.' :
+                'Sent. You can return to the table while you wait.';
+        }
         desk('moveContext').value = desk('incomingStatus').value = desk('resistReason').value = '';
         desk('resistPower').value = '0';
     } catch {
@@ -2870,6 +3015,7 @@ async function sendRequest() {
 async function finishRequest(key, q, confirm) {
     const table = activeTable;
     if (!table || pendingSend || prompts[key]?.id !== q.id || prompts[key].state !== 'pending') return;
+    desk('moveFeedback').textContent = '';
     const patch = { tagsOnly: true, ['prompts/' + key]: null };
     const player = seatFor(q);
     let added;
@@ -2895,6 +3041,9 @@ async function finishRequest(key, q, confirm) {
     try {
         // The resulting status and receipt travel in one database update.
         await broadcast(patch);
+        if (activeTable === table && desk('moveDialog').open && !desk('moveFeedback').textContent) {
+            desk('moveFeedback').textContent = confirm ? 'Result confirmed.' : 'Request closed.';
+        }
         if (activeTable === table && added) {
             updatePlayerTagsDisplay();
             renderPlayerOverview();
@@ -2914,7 +3063,10 @@ function setupRequests() {
         desk('requestMove').add(new Option(key === 'resist' ? 'Resist · automatic' : spec.name, key));
     }
     desk('requestMove').value = 'resist';
-    desk('requestMove').onchange = desk('moveTarget').onchange = renderRequests;
+    desk('requestMove').onchange = desk('moveTarget').onchange = () => {
+        desk('moveFeedback').textContent = '';
+        renderRequests();
+    };
     desk('resistPower').oninput = () => { desk('resistPowerValue').textContent = desk('resistPower').value || '0'; };
     desk('sendMove').onclick = sendRequest;
     async function share(clear) {
@@ -3382,7 +3534,7 @@ function setupEventListeners() {
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (desk('moveDialog').open || e.target.matches('input, textarea, select, [contenteditable]')) return;
 
         if (e.key === 's' || e.key === 'S') {
             e.preventDefault();

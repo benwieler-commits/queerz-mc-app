@@ -136,6 +136,14 @@ async function run() {
     };
     const action = '#moveQueue [data-action="confirm"]';
     const close = '#moveQueue [data-action="close"]';
+    b.w.scrollTo(0, 850);
+    await until(() => !b.el('#spotlightDock').hidden, 'MC quick controls');
+    const spotlightX = () => choose('#spotlightPicker', String(b.w.players.findIndex(p => p.sessionId === x.w.currentUserId)));
+    spotlightX();
+    await until(() => x.el('#playerSpotlight').textContent.includes('(you)') && y.el('#playerSpotlight').textContent, 'Spotlight broadcast');
+    check(!y.el('#playerSpotlight').textContent.includes('(you)') &&
+        b.el('#spotlightPicker').options[1].text !== b.el('#spotlightPicker').options[2].text,
+        'The floating spotlight distinguishes two linked characters with the same name');
     const trigger = async (tier, random, power = 0) => {
         y.w.Math.random = () => random;
         choose('#requestMove', 'resist');
@@ -200,10 +208,18 @@ async function run() {
     b.w.removeTagAt('status', 0);
     await until(() => !sheet.currentStatuses.length, 'Clear full status');
 
+    spotlightX();
+    await until(() => x.el('#playerSpotlight').textContent.includes('(you)'), 'Pass the spotlight to the first hero');
+    b.click('#dockMove');
     choose('#requestMove', 'get-a-clue');
     b.edit('#moveContext', 'How did the guards get inside?');
     b.click('#sendMove');
     await until(() => !y.el('#requestedMove').hidden, 'An ordinary prompt');
+    check(b.el('#moveDialog').open && x.el('#playerSpotlight').textContent.includes('(you)') &&
+        !y.el('#playerSpotlight').textContent.includes('(you)') && b.el('#dockMove').textContent === 'Requests (1)',
+        'The MC can ask a different hero to roll without moving the spotlight');
+    b.click('#backToTable');
+    await until(() => b.el('#moveSlot #moveDesk'), 'Close the request window');
     check(x.el('#requestedMove').hidden && sheet.lastRoll === pose && sheet.selectedMove === 'strike-a-pose',
         'A regular request lets the target choose tags and leaves their move alone');
     y.click('#prepareMove');
@@ -212,8 +228,13 @@ async function run() {
     y.click('#rollBtn');
     await until(() => sheet.clues === 1 && b.el('#moveQueue').textContent.includes('11'), 'Requested move returned');
     check(y.el('#requestedMove').hidden && !x.w.characterData.clues, 'A requested Get a Clue earns one question for the acting hero');
+    b.click('#dockMove');
+    check(b.el('#moveDialog #moveQueue [data-action="close"]').textContent === 'Done',
+        'The live result is ready to finish from the floating bar after returning to the table');
     b.click(close);
-    await until(() => !b.el(close), 'Resolve action');
+    await until(() => !b.el(close) && !b.el('#sendMove').disabled, 'Resolve action');
+    b.click('#backToTable');
+    await until(() => b.el('#moveSlot #moveDesk'), 'Return to the table after a roll');
     b.edit('#sceneChange', 'The last guest gets out.');
     b.edit('#heartChange', 'One guard lets their shield fall.');
     b.click('#shareChange');
