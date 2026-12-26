@@ -10,6 +10,18 @@
 
 Named saves, checkpoints and clocks are stored on the MC’s device by login and table. The live scene and roll events remain in Firebase. Closing a tab can leave its last summary in the roster. The roster records shared sheets. It does not track connection status. A player’s explicit **Leave table** removes their seat. Pause retains the table data.
 
+### Request a move
+
+In **Player Tags**, select a linked hero or the whole group. You can leave the spotlight on the acting character. Ordinary requests invite a player to choose their tags and roll. Each character can have one ordinary request and one reaction pending at the same time.
+
+For an incoming consequence from a Pawn, another character, the environment or any other source, choose **Resist**, name the condition and set its tier. Harmful encounter shortcuts fill this in for the spotlighted hero. Enter any relevant net Power and explain it under **Resist Power**. The default is zero. Use individual requests when different modifiers apply. The defense uses this value alone. Account for any single-use defensive effects at the table.
+
+Select **Trigger automatic Resist**. Each connected target rolls immediately, without changing their action. Review the result in the queue. On 10+ they avoid it, on 7–9 lower it one tier (tier one clears), and on a miss apply only the original effect. **Confirm result** sends the status and receipt together. Resolve special abilities, Overdrive choices and stacking with an existing condition at the table. If a player is away or the wrong target was chosen, use **Cancel**. Use **Apply directly · No Resist** only for an unavoidable effect, correction or consequence already resolved.
+
+**Share what changed** sends two player-facing observations to the whole table. A hero may get the crowd to safety while the opposition still refuses to listen. The second line is optional. Keep secrets in your notes. A new location broadcast clears the last shared outcome. Sharing text does not move any trackers.
+
+A **Clue** pays for an honest answer. If something from that answer can be used in another move, add an ongoing **story tag** to the appropriate character. A state such as shaken-2 is a **status**. The notebook remains on the character sheet. Players ask their questions aloud or through your table chat.
+
 ### Test before deployment
 
 Use the matching Player Companion branch for the [local multiplayer rehearsal](tests/README.md). The test server uses either Firebase emulators or an in-memory substitute and blocks external media. Opening the application directly still connects to its configured project.

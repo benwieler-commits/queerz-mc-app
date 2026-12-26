@@ -235,6 +235,29 @@ async function run() {
     await a.upload(withClue);
     check(a.w.characterData.clues === 1 && a.el('#theme0 .tag-input').value === 'Find the hidden door',
         'Earned Clues and custom tag edits survive a second round trip');
+    a.click('#openNotebook');
+    a.edit('#clueQuestionInput', 'What did the guard hide?');
+    a.w.askClueQuestion();
+    a.edit('#clueQuestionsList textarea', 'A pass under the mat');
+    a.w.closeGetAClueModal();
+    a.click('#openNotebook');
+    check(a.w.characterData.clues === 0 && !a.w.characterData.storyTags.length &&
+        a.el('#clueQuestionsList textarea').value === 'A pass under the mat',
+        'Closing and reopening the notebook retains the answer, charges one Clue and grants no free tag');
+    a.edit('#clueQuestionInput', 'Again?');
+    a.w.askClueQuestion();
+    check(a.w.characterData.clueJournal.length === 1 && a.w.characterData.clues === 0, 'Clues cannot be overspent');
+    a.w.closeGetAClueModal();
+    a.click('#exportBtn');
+    const journalSheet = await a.w.exported.text();
+    a.click('#newCharacterBtn');
+    check(!a.w.characterData.clueJournal.length, 'A new character starts with no private notes');
+    await a.upload(journalSheet);
+    a.click('#sendToMcBtn');
+    await wait(35);
+    check(a.w.characterData.clueJournal[0].answer === 'A pass under the mat' &&
+        !JSON.stringify(bus.data.tables[room].playerCharacters).includes('pass under the mat'),
+        'Notebook entries survive JSON import and stay out of shared player summaries');
     const extended = JSON.parse(withClue);
     extended.themes[0].powerTags.push('第七の扉');
     extended.themes[0].unlockedTags = 7;
@@ -299,6 +322,7 @@ async function run() {
     }
     await wait(600);
     check(count === 21, 'All seven core moves resolve at 6, 8 and 10');
+    check(a.w.characterData.clues === 2, 'Two Get a Clue hits at Power zero each award one question, a miss awards none');
     check(reopened.w.recentRolls.length === 10 && reopened.w.players[0].rolls.length === 10,
         'Both MC histories stay bounded after a burst of rolls');
     await separateTables(reopened, room, a, b);
@@ -308,6 +332,14 @@ async function run() {
 async function testJuice() {
     const p = await client('player', 'pose');
     const sheet = p.w.characterData;
+    p.w.Math.random = () => .8;
+    p.edit('#theme0 .weakness-input', 'Lost');
+    p.click('#theme0 .weakness-input');
+    p.click('[data-move="get-a-clue"]');
+    p.click('#rollBtn');
+    check(sheet.lastRoll.power === -1 && sheet.lastRoll.total === 9 && sheet.clues === 1,
+        'A hit at negative Power still earns one question');
+    p.click('#newCharacterBtn');
     const hit = async (die, options = []) => {
         p.click('[data-move="strike-a-pose"]');
         for (const option of options) p.click('#' + option);
@@ -453,6 +485,33 @@ async function separateTables(first, original, a, b) {
     check(a.el('#sceneInfo').textContent === 'First group' && b.w.characterData.downtimeUnlocked &&
         !guest.w.characterData.downtimeUnlocked && guest.el('#sceneInfo').textContent === 'Planet Two',
         'The other group never receives a scene or downtime command');
+    other.w.addTag('story', 'Backstage pass');
+    guest.click('#storyTagList button');
+    guest.click('#statusList button');
+    await other.w.broadcast({tagsOnly:true, downtimeUnlocked:false});
+    check(guest.el('#totalPower').value === '1' && guest.el('#storyTagList button').getAttribute('aria-pressed') === 'true',
+        'An MC update preserves both a selected story tag and an excluded condition');
+    guest.w.Math.random = () => .4;
+    guest.w.deny = true;
+    other.edit('#incomingStatus', 'Startled');
+    other.click('#sendMove');
+    await wait(50);
+    check(!guest.el('#retryReflex').hidden && !other.el('#moveQueue [data-action=confirm]') &&
+        guest.w.characterData.currentStatuses.length === 1, 'Failed roll delivery leaves the status pending');
+    guest.w.deny = false;
+    guest.w.Math.random = () => .99;
+    guest.click('#retryReflex');
+    await wait(80);
+    check(other.w.recentRolls[0].total === 6 && other.w.recentRolls[0].automatic &&
+        guest.el('#totalPower').value === '1', 'Retry resends the same dice and preserves the ordinary move');
+    other.w.deny = true;
+    other.click('#moveQueue [data-action=confirm]');
+    await wait(30);
+    check(other.w.players[0].tags.status.length === 1 && guest.w.characterData.currentStatuses.length === 1,
+        'A rejected confirmation rolls back the proposed status');
+    other.w.deny = false;
+    other.click('#moveQueue [data-action=close]');
+    await wait(40);
     guest.w.Math.random = () => 0.99;
     guest.click('[data-move="slay"]');
     guest.click('#rollBtn');
@@ -495,7 +554,8 @@ async function separateTables(first, original, a, b) {
     await join(other, second);
     await join(alone, second);
     check(code(other) === second && code(alone) === second && alone.el('#sceneInfo').textContent === 'Wrong table' &&
-        other.w.recentRolls.length === 2, 'The original MC resumes the paused group and its history');
+        other.w.recentRolls.length === 3 && other.w.recentRolls.filter(r => r.automatic).length === 1,
+        'The original MC resumes with both actions and exactly one automatic reaction');
     alone.click('#leaveTable');
     const hold = c => {
         let release;

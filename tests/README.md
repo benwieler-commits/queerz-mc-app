@@ -14,6 +14,12 @@ npm --prefix tests run rehearse
 
 For a hands-on session, use **Open MC** and **Open Player** at the top of that page. Create a table and paste the code into the player tab. Try a second pair with a different code. Each tab gets a fresh temporary login, so keep an MC tab open to resume its table. Stop the server and emulators with Ctrl+C.
 
+### Check a retaliation
+
+With a named player connected, roll Strike a Pose. Leave the Juice window open on a hit. In the MC's **Player Tags** panel, choose that character under **Request a move**. Enter Cornered at tier 2 and trigger automatic Resist. No player input is required. Confirm the outcome once, then finish the original Juice choices. Try the same procedure with a different player in the spotlight. Test an ordinary request and use **Share what changed** to describe what happened.
+
+The emulator run exercises automatic and invited moves, separate and group targets, pending and cancelled effects, tier-one reduction, a miss without escalation, and keeping a Juice draft open. The in-memory run also checks notebook export, privacy of shared summaries and the minimum Clue award.
+
 ## What stays local
 
 The server substitutes a demo configuration in memory, uses the same Firebase web SDK version as the apps and restricts connections to loopback. The emulators listen on 127.0.0.1, ports 9099 and 9000. It disables service workers and remote media for these tests. Use the printed URL. Serving either app directly uses its normal Firebase configuration.

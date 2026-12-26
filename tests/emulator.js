@@ -127,6 +127,117 @@ async function run() {
         r.tags.includes('Moonlit path') && !r.juiceGained) && y.w.characterData.storyTags.length === 1 &&
         !y.w.characterData.juice && !a.w.recentRolls.some(r => r.sessionId === y.w.currentUserId),
         'A relevant tag adds Power on the right table without awarding Juice on Resist');
+
+    await join(x, target);
+    await until(() => b.w.players.length === 2 && b.el('#moveTarget').options.length >= 4, 'Return second player');
+    const choose = (selector, value) => {
+        b.el(selector).value = value;
+        b.el(selector).dispatchEvent(new b.w.Event('change'));
+    };
+    const action = '#moveQueue [data-action="confirm"]';
+    const close = '#moveQueue [data-action="close"]';
+    const trigger = async (tier, random, power = 0) => {
+        y.w.Math.random = () => random;
+        choose('#requestMove', 'resist');
+        choose('#moveTarget', y.w.currentUserId);
+        b.edit('#incomingStatus', 'Cornered');
+        b.edit('#incomingTier', String(tier));
+        b.edit('#resistPower', String(power));
+        if (power) b.edit('#resistReason', 'Cover');
+        await until(() => !b.el('#sendMove').disabled, 'Ready for reaction');
+        b.click('#sendMove');
+        await until(() => b.el(action) && !b.el(action).disabled, 'Automatic roll at MC');
+    };
+    const resolve = async () => {
+        b.click(action);
+        await until(() => !b.el(action) && y.el('#reflexState').textContent.includes('Confirmed'), 'Confirm reaction');
+    };
+    const sheet = y.w.characterData;
+    y.click('[data-move="strike-a-pose"]');
+    y.click('#rollBtn');
+    await until(() => y.el('#juiceSpendingModal').open, 'Pose before retaliation');
+    y.edit('#newStoryTagName', 'Diversion');
+    y.click('#createStoryTagBtn');
+    const pose = sheet.lastRoll;
+    await trigger(2, .8);
+    check(sheet.lastRoll === pose && sheet.selectedMove === 'strike-a-pose' && sheet.juice === 2 &&
+        y.el('#juiceSpendingModal').open && !sheet.currentStatuses.length && !x.w.characterData.currentStatuses.length &&
+        x.el('#reflexResult').hidden && b.el('#moveQueue').textContent.includes('Avoided'),
+        'Retaliation does not interrupt a Pose, take a turn, spend Juice, or hit a namesake');
+    const reactionCount = () => b.w.recentRolls.filter(r => r.automatic).length;
+    await until(() => reactionCount() === 1, 'One reflex');
+    await b.w.broadcast({tagsOnly:true, downtimeUnlocked:true});
+    await wait(140);
+    check(reactionCount() === 1 && b.el('#sendMove').disabled, 'Repeated broadcasts cannot reroll a pending reflex');
+    await resolve();
+    y.click('#closeJuiceModalBtn');
+    check(!sheet.currentStatuses.length && sheet.storyTags.some(t => t.name === 'Diversion') && sheet.juice === 1,
+        'A 10+ negates the incoming status and the original Juice draft still commits once');
+
+    await trigger(1, .4, 1);
+    check(b.el('#moveQueue').textContent.includes('no status') && y.el('#reflexDice').textContent.includes('Cover'),
+        'Declared defense Power turns six into seven and the tier-one status clears');
+    await resolve();
+    await trigger(2, .6);
+    check(!sheet.currentStatuses.length && b.el('#moveQueue').textContent.includes('Cornered-1'),
+        'An incoming tier does not penalize its own roll and waits for MC review');
+    await resolve();
+    check(sheet.currentStatuses.length === 1 && sheet.currentStatuses[0].modifier === -1 &&
+        !x.w.characterData.currentStatuses.length, 'A partial response confirms one reduced tier only on the target');
+    const index = b.w.players.findIndex(p => p.sessionId === y.w.currentUserId);
+    b.w.document.querySelectorAll('#spotlightPlayers .player-btn')[index].click();
+    b.w.removeTagAt('status', 0);
+    await until(() => !sheet.currentStatuses.length, 'Clear first status');
+    await trigger(2, .35);
+    await until(() => reactionCount() === 4, 'Full effect logged');
+    check(!b.el('#diceRollsContainer .dice-roll-card').textContent.includes('HARD MOVE') &&
+        b.el('#moveQueue').textContent.includes('Full effect'), 'Resist misses do not offer a second Hard Move');
+    await resolve();
+    check(sheet.currentStatuses.length === 1 && sheet.currentStatuses[0].modifier === -2,
+        'A miss takes the original tier once');
+    y.click('#statusList button');
+    check(y.el('#totalPower').value === '0', 'Exclude an irrelevant condition from the next action');
+    b.w.removeTagAt('status', 0);
+    await until(() => !sheet.currentStatuses.length, 'Clear full status');
+
+    choose('#requestMove', 'get-a-clue');
+    b.edit('#moveContext', 'How did the guards get inside?');
+    b.click('#sendMove');
+    await until(() => !y.el('#requestedMove').hidden, 'An ordinary prompt');
+    check(x.el('#requestedMove').hidden && sheet.lastRoll === pose && sheet.selectedMove === 'strike-a-pose',
+        'A regular request lets the target choose tags and leaves their move alone');
+    y.click('#prepareMove');
+    y.w.Math.random = () => .8;
+    y.click('#storyTagList button');
+    y.click('#rollBtn');
+    await until(() => sheet.clues === 1 && b.el('#moveQueue').textContent.includes('11'), 'Requested move returned');
+    check(y.el('#requestedMove').hidden && !x.w.characterData.clues, 'A requested Get a Clue earns one question for the acting hero');
+    b.click(close);
+    await until(() => !b.el(close), 'Resolve action');
+    b.edit('#sceneChange', 'The last guest gets out.');
+    b.edit('#heartChange', 'One guard lets their shield fall.');
+    b.click('#shareChange');
+    await until(() => !x.el('#sharedChange').hidden && !y.el('#sharedChange').hidden, 'Share outcome');
+    check(x.el('#sceneResult').textContent.includes('guest') && y.el('#shiftResult').textContent.includes('shield') &&
+        !sheet.currentStatuses.length && sheet.storyTags.length === 2, 'Narration can change the scene without granting a tag or status');
+    await b.w.broadcast({location:{name:'Backstage'}});
+    await until(() => y.el('#sharedChange').hidden && x.el('#sharedChange').hidden &&
+        y.el('#sceneInfo').textContent === 'Backstage' && x.el('#sceneInfo').textContent === 'Backstage', 'Clear old outcome');
+    check(!x.el('#sceneResult').textContent && !y.el('#shiftResult').textContent, 'Changing scene clears the earlier observation');
+    choose('#moveTarget', 'all');
+    choose('#requestMove', 'resist');
+    b.edit('#incomingStatus','Startled');
+    x.w.Math.random = () => .1;
+    b.click('#sendMove');
+    await until(() => b.w.document.querySelectorAll(action).length === 2 && !b.el(action).disabled, 'Group reactions');
+    check(b.el('#moveQueue').textContent.includes('Avoided') && b.el('#moveQueue').textContent.includes('Full effect'),
+        'A group consequence rolls independently for each character');
+    b.click(close);
+    await until(() => b.w.document.querySelectorAll(action).length === 1 && !b.el(action).disabled, 'First cancel');
+    b.click(close);
+    await until(() => x.el('#reflexResult').hidden && y.el('#reflexResult').hidden, 'Cancel both');
+    check(!sheet.currentStatuses.length && !x.w.characterData.currentStatuses.length && !errors.length,
+        'Cancellation does not apply a status to either hero');
 }
 
 (async () => {

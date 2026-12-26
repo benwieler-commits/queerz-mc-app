@@ -238,6 +238,7 @@ export async function broadcast(payload) {
     if (!('spotlightedSessionId' in patch)) patch.spotlightedSessionId = null;
   }
   if (patch.location && !('music' in patch)) patch.music = null;
+  if (patch.location && !('sceneOutcome' in patch)) patch.sceneOutcome = null;
   patch.tagsOnly = !!payload.tagsOnly;
   patch.timestamp = Date.now();
   try {
@@ -303,7 +304,7 @@ export function broadcastMusic(musicData) {
  * Uses the `players[]` array structure that Player App expects
  * 
  * STATUS TAGS: format "example-tag-1" through "example-tag-6" (negative modifier, ongoing)
- * STORY TAGS: format "example-tag" (no modifier, ongoing, used as clue reminders)
+ * STORY TAGS: format "example-tag" (ongoing, helps or hinders when relevant)
  * 
  * @param {Object} tagData - { status: [], story: [] }
  * @param {string|null} targetPlayerName - Specific player or null for all

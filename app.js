@@ -4,7 +4,7 @@
 // ===================================
 
 import { activeTable, mountTables } from './table-session.js';
-import { db, resetSyncStatus } from './firebase-config.js';
+import { db, push, resetSyncStatus } from './firebase-config.js';
 import { broadcast, listenToPlayers, listenToPlayerRolls, formatStatusTag } from './firebase-broadcast.js';
 import { getMyCampaigns } from './campaign-manager-mc.js';
 
@@ -46,9 +46,9 @@ const CORE_MOVES_REFERENCE = {
     },
     'resist': {
         name: 'Resist',
-        trigger: 'Avoid status being imposed on you',
-        hardMove: 'HARD MOVE (6-):\n• Take full status as intended\n• Status is worse than expected - increase tier by 1\n• You resist but something else breaks - lose protective tag\n• Create collateral damage\n• Ongoing effect - status continues',
-        softMove: 'SOFT MOVE (7-9):\n• Take status with one less tier (already handled by move)\n• Choose: Take reduced status OR minor complication\n• Resistance has a cost'
+        trigger: 'React to an incoming status without taking a turn',
+        hardMove: 'Take the original status at its stated tier. No further consequence.',
+        softMove: 'Reduce the status by one tier. Tier 1 clears completely.'
     },
     'be-vulnerable': {
         name: 'Be Vulnerable',
@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Setup event listeners
     setupEventListeners();
+    setupRequests();
 
     // Load campaigns
     await loadCampaigns();
@@ -281,7 +282,9 @@ function rollDetails(roll) {
     const juice = award > 0 ? '+' + award + ' Juice' +
         (roll.overdrive ? ' · Overdrive' : '') + (roll.versatile ? ' · Love Is Versatile' : '') +
         (roll.move === 'strike-a-pose' ? (roll.canUpgrade ? ' · Upgrades available' : '') : ' · House rule') : '';
-    return [tags, roll.breakdown, juice].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+    const questions = roll.move === 'get-a-clue' && roll.total >= 7
+        ? 'Questions earned · ' + Math.max(1, roll.power) + ' · Answer honestly. Grant a story tag only if the answer puts something useful in play.' : '';
+    return [tags, roll.breakdown, juice, questions].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
 }
 
 function rollLabel(roll) {
@@ -340,6 +343,7 @@ function switchWorkspace(table, defaults) {
     loadFromLocalStorage();
     restoreSession(currentSession);
     renderSessionList();
+    startRequests(table);
     if (!table) return;
     setupPlayerListener();
     getMyCampaigns().then(list => {
@@ -1200,7 +1204,7 @@ function renderEncounterDetails(encounter) {
     if (encounter.quickStatusEffects) {
         const quickSection = document.createElement('div');
         quickSection.className = 'quick-status-section';
-        quickSection.innerHTML = '<h4>Quick Status Effects (click to apply):</h4>';
+        quickSection.innerHTML = '<h4>Quick effects · Harmful effects open automatic Resist</h4>';
 
         if (encounter.quickStatusEffects.helpful) {
             const helpfulDiv = document.createElement('div');
@@ -1381,13 +1385,31 @@ function createQuickStatusButton(status, type) {
             return;
         }
 
-        applyStatusToPlayer(selectedPlayer, status);
-
-        // Visual feedback
-        btn.classList.add('applied');
-        setTimeout(() => btn.classList.remove('applied'), 500);
-
-        showFeedback(`Applied ${status} to ${selectedPlayer.name}`, 'success');
+        if (type === 'harmful') {
+            if (!selectedPlayer.sessionId || !activeTable) {
+                showFeedback('Automatic Resist needs a connected character. No status applied.', 'warning');
+                return;
+            }
+            const formatted = formatStatusForBroadcast(status);
+            desk('resistPower').value = '0';
+            desk('resistReason').value = '';
+            desk('moveTarget').value = selectedPlayer.sessionId;
+            desk('requestMove').value = 'resist';
+            desk('incomingStatus').value = formatted.slice(0, -2).replaceAll('-', ' ');
+            desk('incomingTier').value = formatted.slice(-1);
+            renderRequests();
+            desk('requestHeading').scrollIntoView({ block: 'center' });
+            desk('incomingStatus').focus({ preventScroll: true });
+            return;
+        }
+        if (type === 'helpful') {
+            const tier = Number(formatStatusForBroadcast(status).slice(-1));
+            const name = String(status).replace(/\s*\(.+?\)|-[1-6]$/g, '').trim();
+            if (!selectedPlayer.tags.status.some(item => item.name === name && item.modifier === tier)) {
+                addTag('status', { name, tier, positive: true, modifier: tier, isOngoing: true });
+            }
+            return;
+        }
     });
 
     return btn;
@@ -1402,30 +1424,6 @@ function getSelectedPlayer() {
 
 // Use one tier parser in quick actions and in the two broadcast paths.
 const formatStatusForBroadcast = formatStatusTag;
-
-function applyStatusToPlayer(player, status) {
-    // Add ongoing status to player (MC-controlled, applies as penalty until removed)
-    // Statuses applied from MC App are harmful/negative effects that persist
-
-    // Format the status for broadcast (e.g., "Shaken (-1 Ongoing)" → "shaken-1")
-    const formattedStatus = formatStatusForBroadcast(status);
-
-    // Check if already applied (check formatted version)
-    const alreadyApplied = player.tags.status.some(s => {
-        const formatted = formatStatusForBroadcast(s);
-        return formatted === formattedStatus;
-    });
-
-    if (!alreadyApplied) {
-        // Store the original display format for MC App UI
-        player.tags.status.push(status);
-        updatePlayerTagsDisplay();
-        saveToLocalStorage();
-        // Broadcast the formatted version to Player App
-        // These will apply as ongoing penalties to rolls
-        broadcastTagsOnly();
-    }
-}
 
 function removeStatusFromPlayer(player, status) {
     // Remove ongoing status from player
@@ -1456,6 +1454,13 @@ function showFeedback(message, type) {
 // ===================================
 
 // Show roll notification with MC move prompt
+function resistGuidance(roll) {
+    const outcome = roll.total >= 10 ? 'Avoided · No status.' :
+        roll.total >= 7 ? CORE_MOVES_REFERENCE.resist.softMove : CORE_MOVES_REFERENCE.resist.hardMove;
+    return '<strong>Resist</strong> · ' + outcome + (roll.total >= 12 ?
+        ' If Resist has Overdrive, ask the player about reflecting the effect or taking ongoing tier-1 defense.' : '');
+}
+
 function showRollNotification(playerName, rollData) {
     console.log('🎲 showRollNotification called for:', playerName, rollData);
     
@@ -1492,7 +1497,7 @@ function showRollNotification(playerName, rollData) {
         } else {
             mcMovePrompt = '⚠️ HARD MOVE: Make a harsh, direct consequence (deal harm, separate them, turn move back, make construct move, take their stuff, make them buy, give status)';
         }
-        console.log('💥 MISS detected - Hard Move required');
+
     }
     // Check for partial success (7-9)
     else if (rollResult.includes('partial') || (rollData.total >= 7 && rollData.total <= 9)) {
@@ -1505,7 +1510,7 @@ function showRollNotification(playerName, rollData) {
         } else {
             mcMovePrompt = '⚡ SOFT MOVE: Offer a cost, complication, or hard choice';
         }
-        console.log('⚡ PARTIAL SUCCESS detected - Soft Move required');
+
     }
     // Success (10+)
     else {
@@ -1521,6 +1526,7 @@ function showRollNotification(playerName, rollData) {
     }
 
 
+    if (moveKey === 'resist') mcMovePrompt = resistGuidance(rollData);
     notification.innerHTML = `
         <div class="roll-notif-header ${notificationClass}">
             <h3>🎲 ${escapeHtml(playerName)} rolled ${escapeHtml(rollData.moveName || rollData.move)}</h3>
@@ -1614,6 +1620,7 @@ function renderDiceRolls() {
             }
         }
 
+        if (moveKey === 'resist') mcMovePrompt = resistGuidance(roll);
         const timestamp = new Date(roll.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
         return `
@@ -1894,6 +1901,7 @@ function setActivePlayer(index) {
 // ===================================
 
 function updatePlayerTagsDisplay() {
+    renderRequests();
     const container = document.getElementById('playerTagsContainer');
     if (!container) return;
 
@@ -1907,7 +1915,8 @@ function updatePlayerTagsDisplay() {
         <h4 style="color: #F4D35E; margin-bottom: 15px;">Tags for ${escapeHtml(playerLabel(player))}</h4>
 
         <div class="tag-section">
-            <h4>Story Tags</h4>
+            <h4>Story tags · What can they use?</h4>
+            <p>Give an ongoing tag for something in play, like a backstage pass. The player chooses +1 or −1 when it matters. Remove it when it leaves the story.</p>
             <div class="tags-display" id="storyTagsDisplay">
                 ${renderTags(player, 'story')}
                 <button class="add-tag-btn" onclick="showAddTagDialog('story')">+ Add Story Tag</button>
@@ -1917,14 +1926,14 @@ function updatePlayerTagsDisplay() {
         </div>
 
         <div class="tag-section">
-            <h4>Status Tags <span style="font-size: 0.8em; color: #E89B9B; font-weight: normal;">(Ongoing Penalties - Click × to Remove)</span></h4>
+            <h4>Statuses · How are they doing?</h4>
             <div class="tags-display" id="statusTagsDisplay">
                 ${renderTags(player, 'status')}
-                <button class="add-tag-btn" onclick="showAddTagDialog('status')">+ Add Status Tag</button>
-                <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" style="background: rgba(232, 155, 155, 0.3); margin-left: 5px;" title="Apply tag to all players">📢 Broadcast Tag</button>
+                <button class="add-tag-btn" onclick="showAddTagDialog('status')">Apply directly · No Resist</button>
+                <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" title="Apply without rolling">All players · No Resist</button>
             </div>
             <p style="font-size: 0.85em; color: #888; font-style: italic; margin-top: 8px;">
-                ℹ️ Status tags are ongoing effects that apply penalties to player rolls until you remove them.
+                Use automatic Resist above for incoming harm. Apply directly only for unavoidable effects, corrections or a roll already resolved.
             </p>
         </div>
     `;
@@ -1963,7 +1972,7 @@ function renderTags(player, type, editable = true) {
         const name = typeof tag === 'string' ? tag : tag.name || tag.rawString || 'Unnamed tag';
         const modifier = Number(tag.modifier) || (tag.positive ? 1 : -1) * Number(tag.tier);
         const tier = type === 'status' && modifier ? ' (' + (modifier > 0 ? '+' : '') + modifier + ')' : '';
-        const effect = owned ? '' : [
+        const effect = owned ? (type === 'story' ? ' · Ongoing' : '') : [
             tag.isPermanent ? 'Permanent' : tag.isTemporary ? 'Temporary' : tag.isOngoing ? 'Ongoing' : '',
             tag.scale === 'any' ? 'Any size' : Number(tag.scale) > 0 ? 'Scale +' + Number(tag.scale) : '',
             tag.flashy === 'city' ? 'City spotlight' : tag.flashy ? 'Flashy' : ''
@@ -1994,7 +2003,7 @@ window.showAddTagDialog = function(tagType) {
 
     const dialogHTML = `
         <div style="max-height: 400px; overflow-y: auto;">
-            <p style="margin-bottom: 15px; color: #E89B9B;">Enter a script-specific tag for the current scene:</p>
+            <p style="margin-bottom: 15px; color: #E89B9B;">${tagType === 'status' ? 'Apply immediately without Resist. Include the tier, e.g. Tired-1.' : 'Name something this character can use in the story.'}</p>
             <input type="text" id="customTagInput" class="text-input" placeholder="Custom tag name" autofocus>
             <button class="header-btn" style="margin-top: 10px; width: 100%;" onclick="addCustomTag('${tagType}')">Add Tag</button>
         </div>
@@ -2048,7 +2057,7 @@ window.addTag = function(type, tag) {
         saveToLocalStorage();
         // Automatically broadcast just tags without resetting layout/audio
         broadcastTagsOnly();
-        showNotification(`${type === 'story' ? 'Story' : 'Status'} tag awarded: ${cleanTag}`);
+        showNotification(`${type === 'story' ? 'Story' : 'Status'} tag awarded: ${cleanTag.name || cleanTag}`);
     }
 };
 
@@ -2097,7 +2106,7 @@ window.showBroadcastTagDialog = function(tagType) {
             <p style="margin-bottom: 15px; color: #E89B9B;">
                 This tag will be added to <strong>ALL ${players.length} player(s)</strong> in the session.
                 <br><br>
-                Use this for group-wide effects like Justice Knight debuffs or environmental tags.
+                ${tagType === 'status' ? 'No Resist will be rolled. Use Request a move for incoming harm.' : 'Use this for scene features the whole group can invoke.'}
             </p>
             <input type="text" id="broadcastTagInput" class="text-input" placeholder="Tag name (e.g., 'Keeper's Judgment')" autofocus>
             <button class="header-btn" style="margin-top: 10px; width: 100%;" onclick="addBroadcastTag('${tagType}')">📢 Add to All Players</button>
@@ -2699,6 +2708,232 @@ function playNextInPlaylist() {
 // BROADCAST FUNCTIONALITY
 // ===================================
 
+// Each player can have a regular move and a reflex in flight independently.
+// The MC owns the prompt. Only the target's app can create its matching roll.
+const desk = id => document.getElementById(id);
+let prompts = {};
+let pendingSend = false;
+let promptsReady = false;
+const replies = new Map();
+const liveSeats = () => players.filter(p => p.sessionId && p.characterId);
+const seatFor = q => liveSeats().find(p => p.sessionId === q.uid && p.characterId === q.characterId);
+const reactionKey = (move, uid) => (move === 'resist' ? 'reaction_' : 'action_') + uid;
+
+function startRequests(table) {
+    prompts = {};
+    promptsReady = pendingSend = false;
+    replies.clear(); // Admission teardown detaches its listeners.
+    for (const id of ['incomingStatus', 'moveContext', 'sceneChange', 'heartChange', 'resistReason']) desk(id).value = '';
+    desk('moveTarget').replaceChildren();
+    desk('requestMove').value = 'resist';
+    desk('resistPower').value = '0';
+    desk('incomingTier').value = '2';
+    desk('outcomeEditor').open = desk('powerDetails').open = false;
+    renderRequests();
+    if (!table) return;
+    table.listen(table.ref('mcBroadcast/prompts'), snapshot => {
+        prompts = snapshot.val() || {};
+        promptsReady = true;
+        const active = Object.values(prompts).filter(q => q?.state === 'pending');
+        for (const [id, reply] of replies) {
+            if (!active.some(q => q.id === id)) {
+                reply.stop();
+                replies.delete(id);
+            }
+        }
+        // Watch by key so clearing the ten most recent rolls never loses a decision.
+        for (const q of active) {
+            if (replies.has(q.id)) continue;
+            const reply = {};
+            replies.set(q.id, reply);
+            reply.stop = table.listen(table.ref('playerRolls/' + q.uid + '/' + q.id), snap => {
+                const r = snap.val();
+                reply.roll = r && r.requestId === q.id && r.id === q.id && r.sessionId === q.uid &&
+                    r.characterId === q.characterId && r.move === q.move && Number.isInteger(r.total) ? r : null;
+                renderRequests();
+            }, () => showNotification('Could not read the requested roll. Check the table connection.'));
+        }
+        renderRequests();
+    }, () => showNotification('Could not read move requests. Rejoin the table.'));
+}
+
+function requestTargets() {
+    const value = desk('moveTarget').value;
+    if (value === 'all') return liveSeats().length > 1 ? liveSeats() : [];
+    if (!value) return liveSeats().filter(p => p === getSelectedPlayer());
+    return liveSeats().filter(p => p.sessionId === value);
+}
+
+function resistResult(q, total) {
+    const tier = total >= 10 ? 0 : total >= 7 ? q.tier - 1 : q.tier;
+    const outcome = total >= 10 ? 'Avoided' : total >= 7 ? 'Reduced by one tier' : 'Full effect';
+    return { tier, outcome: outcome + ' · ' + (tier ? q.status + '-' + tier : 'no status') };
+}
+
+function renderRequests() {
+    const target = desk('moveTarget');
+    const old = target.value;
+    const selected = getSelectedPlayer();
+    target.replaceChildren(new Option(selected?.sessionId ? 'Spotlight · ' + playerLabel(selected) : 'Choose a player', ''));
+    for (const p of liveSeats()) target.add(new Option(playerLabel(p), p.sessionId));
+    if (liveSeats().length > 1) target.add(new Option('All linked players', 'all'));
+    if (old && !Array.from(target.options).some(o => o.value === old)) {
+        target.add(new Option('Target unavailable · choose again', old));
+        target.lastElementChild.disabled = true;
+    }
+    target.value = old;
+    const move = desk('requestMove').value;
+    const reflex = move === 'resist';
+    const targets = requestTargets();
+    const busy = targets.some(p => prompts[reactionKey(move, p.sessionId)]?.state === 'pending');
+    desk('resistInputs').hidden = !reflex;
+    desk('requestContext').hidden = reflex;
+    desk('resistPowerValue').textContent = desk('resistPower').value || '0';
+    desk('requestHelp').textContent = !activeTable ? 'Host a table to send requests.' :
+        !targets.length ? 'Choose a linked character. The spotlight can stay where it is.' :
+        busy ? 'Resolve or cancel the pending request below first.' :
+        reflex ? 'Each affected player rolls automatically, even outside the spotlight. Confirm the result below.' :
+        'Players choose their tags and roll when ready. This keeps the spotlight where it is.';
+    desk('sendMove').textContent = reflex ? 'Trigger automatic Resist' : 'Request ' + CORE_MOVES_REFERENCE[move]?.name;
+    desk('sendMove').disabled = !promptsReady || pendingSend || busy || !targets.length;
+    const list = desk('moveQueue');
+    list.replaceChildren();
+    for (const [key, q] of Object.entries(prompts)) {
+        if (q?.state !== 'pending') continue;
+        const player = seatFor(q);
+        const roll = replies.get(q.id)?.roll;
+        const resist = q.move === 'resist';
+        const item = document.createElement('article');
+        const title = document.createElement('strong');
+        title.textContent = (player ? playerLabel(player) : q.name + ' (away)') + ' · ' +
+            (resist ? q.status + '-' + q.tier : CORE_MOVES_REFERENCE[q.move]?.name);
+        const status = document.createElement('p');
+        status.textContent = !roll ? 'Waiting for player app…' : formatRoll(roll) + ' = ' + roll.total + ' · ' +
+            (resist ? resistResult(q, roll.total).outcome : roll.resultText);
+        item.append(title, status);
+        const action = (label, confirm) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.dataset.action = confirm ? 'confirm' : 'close';
+            button.disabled = pendingSend;
+            button.onclick = () => finishRequest(key, q, confirm);
+            item.append(button);
+        };
+        if (resist && roll && player) action('Confirm result', true);
+        action(!resist && roll ? 'Done' : 'Cancel', false);
+        list.append(item);
+    }
+}
+
+async function sendRequest() {
+    const table = activeTable;
+    const targets = requestTargets();
+    const move = desk('requestMove').value;
+    if (!table || !targets.length || desk('sendMove').disabled) return;
+    const fields = {};
+    if (move === 'resist') {
+        const status = desk('incomingStatus').value.trim().replace(/-[1-6]$/, '').trim();
+        if (!status) return showNotification('Name the incoming status first.');
+        const tier = Number(desk('incomingTier').value);
+        if (!Number.isInteger(tier) || tier < 1 || tier > 6) return showNotification('Choose a tier from 1 to 6.');
+        const power = Number(desk('resistPower').value);
+        if (!Number.isSafeInteger(power)) return showNotification('Enter whole points of Power.');
+        const reason = desk('resistReason').value.trim();
+        if (power && !reason) return showNotification('Tell the player which tags or statuses count.');
+        Object.assign(fields, { status, tier, power, reason });
+    } else fields.context = desk('moveContext').value.trim();
+    const patch = { tagsOnly: true };
+    for (const player of targets) {
+        const uid = player.sessionId;
+        const key = reactionKey(move, uid);
+        if (prompts[key]?.state === 'pending') return;
+        patch['prompts/' + key] = {
+            id: push(table.ref('playerRolls/' + uid)).key, uid, characterId: player.characterId,
+            name: player.name, move, state: 'pending', ...fields
+        };
+    }
+    pendingSend = true;
+    renderRequests();
+    try {
+        await broadcast(patch);
+        if (activeTable !== table) return;
+        desk('moveContext').value = desk('incomingStatus').value = desk('resistReason').value = '';
+        desk('resistPower').value = '0';
+    } catch {
+        showNotification('Move request failed. Check the table and try again.');
+    } finally {
+        if (activeTable === table) { pendingSend = false; renderRequests(); }
+    }
+}
+
+async function finishRequest(key, q, confirm) {
+    const table = activeTable;
+    if (!table || pendingSend || prompts[key]?.id !== q.id || prompts[key].state !== 'pending') return;
+    const patch = { tagsOnly: true, ['prompts/' + key]: null };
+    const player = seatFor(q);
+    let added;
+    if (confirm) {
+        const roll = replies.get(q.id)?.roll;
+        if (!roll || !player || q.move !== 'resist') return;
+        const result = resistResult(q, roll.total);
+        patch['prompts/' + key] = { ...q, state: 'confirmed', outcome: result.outcome,
+            finalTier: result.tier, total: roll.total };
+        if (result.tier) {
+            const tag = { name: q.status, tier: result.tier, modifier: -result.tier, isOngoing: true };
+            if (player.tags.status.some(t => !(t.modifier > 0) && formatStatusForBroadcast(t) === formatStatusForBroadcast(tag))) {
+                showNotification('That condition is already on the sheet. Resolve stacking at the table.');
+            } else {
+                player.tags.status.push(tag);
+                added = tag;
+            }
+            Object.assign(patch, rosterPayload());
+        }
+    }
+    pendingSend = true;
+    renderRequests();
+    try {
+        // The resulting status and receipt travel in one database update.
+        await broadcast(patch);
+        if (activeTable === table && added) {
+            updatePlayerTagsDisplay();
+            renderPlayerOverview();
+            saveToLocalStorage();
+        }
+    } catch {
+        if (added) player.tags.status = player.tags.status.filter(t => t !== added);
+        updatePlayerTagsDisplay();
+        showNotification('Could not resolve this request. Try again.');
+    } finally {
+        if (activeTable === table) { pendingSend = false; renderRequests(); }
+    }
+}
+
+function setupRequests() {
+    for (const [key, spec] of Object.entries(CORE_MOVES_REFERENCE)) {
+        desk('requestMove').add(new Option(key === 'resist' ? 'Resist · automatic' : spec.name, key));
+    }
+    desk('requestMove').value = 'resist';
+    desk('requestMove').onchange = desk('moveTarget').onchange = renderRequests;
+    desk('resistPower').oninput = () => { desk('resistPowerValue').textContent = desk('resistPower').value || '0'; };
+    desk('sendMove').onclick = sendRequest;
+    async function share(clear) {
+        const table = activeTable;
+        if (!table) return showNotification('Host a table first.');
+        const scene = desk('sceneChange').value.trim();
+        const shift = desk('heartChange').value.trim();
+        if (!clear && !scene) return showNotification('Describe what happened in the scene.');
+        try {
+            await broadcast({ tagsOnly: true, sceneOutcome: clear ? null : { scene, shift } });
+            if (table !== activeTable) return;
+            desk('sceneChange').value = desk('heartChange').value = '';
+            showNotification(clear ? 'Outcome cleared.' : 'Outcome shared with the table.');
+        } catch { showNotification('Could not change the shared outcome.'); }
+    }
+    desk('shareChange').onclick = () => share(false);
+    desk('clearChange').onclick = () => share(true);
+}
+
 function rosterPayload() {
     return {
         players: players.map(player => ({
@@ -2707,7 +2942,7 @@ function rosterPayload() {
             characterId: player.characterId || null,
             storyTags: (player.tags.story || []).filter(tag => !tag?.playerCreated),
             currentStatuses: (player.tags.status || []).filter(tag => !tag?.playerCreated)
-                .map(formatStatusForBroadcast).filter(Boolean)
+                .map(tag => typeof tag === 'object' && Number.isInteger(tag.modifier) ? tag : formatStatusForBroadcast(tag)).filter(Boolean)
         })),
         spotlightedPlayer: getSelectedPlayer()?.name || null,
         spotlightedSessionId: getSelectedPlayer()?.sessionId || null,

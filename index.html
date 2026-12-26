@@ -181,6 +181,44 @@
                 <button id="downtimeBtn" class="downtime-btn" onclick="toggleDowntime()">🌙 Start Downtime</button>
                 <button class="header-btn" id="playerOverviewBtn">👥 All Players</button>
             </div>
+            <section class="move-desk" aria-labelledby="requestHeading">
+                <h4 id="requestHeading">Request a move</h4>
+                <div class="desk-row">
+                    <label>Who is affected?<select id="moveTarget"></select></label>
+                    <label>Move<select id="requestMove"></select></label>
+                </div>
+                <div id="resistInputs">
+                    <div class="desk-row">
+                        <label>Incoming status<input id="incomingStatus" maxlength="80" placeholder="e.g. Cornered"></label>
+                        <label>Tier<select id="incomingTier">
+                            <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+                        </select></label>
+                    </div>
+                    <details id="powerDetails">
+                        <summary>Resist Power · <span id="resistPowerValue">0</span></summary>
+                        <p>Count only tags and existing statuses relevant to this reaction. Include the strongest help and hindrance from statuses. Leave out the incoming effect.</p>
+                        <div class="desk-row">
+                            <label>Net Power<input id="resistPower" type="number" step="1" value="0"></label>
+                            <label>What counts?<input id="resistReason" maxlength="140" placeholder="e.g. Cover +1"></label>
+                        </div>
+                    </details>
+                </div>
+                <label id="requestContext" hidden>What’s happening?<input id="moveContext" maxlength="220" placeholder="What do you want to learn?"></label>
+                <p id="requestHelp"></p>
+                <button type="button" id="sendMove">Trigger automatic Resist</button>
+                <div id="moveQueue" aria-live="polite"></div>
+            </section>
+            <details class="move-desk" id="outcomeEditor">
+                <summary>Share what changed</summary>
+                <p>Everyone at the table will see these lines. Share only what the heroes can tell.</p>
+                <label>In the scene<input id="sceneChange" maxlength="260" placeholder="The crowd gets out safely."></label>
+                <label>What they notice about the other side <small>(optional)</small><input id="heartChange" maxlength="260" placeholder="One Pawn lowers their shield."></label>
+                <div class="desk-row">
+                    <button type="button" id="shareChange">Share with table</button>
+                    <button type="button" id="clearChange">Clear for everyone</button>
+                </div>
+                <p>Did this open up a new possibility? Give a story tag below. A condition like shaken takes a tier instead.</p>
+            </details>
             <div id="playerTagsContainer">
                 <p class="placeholder-text">Select a player from the spotlight to manage tags</p>
             </div>
