@@ -55,7 +55,7 @@ async function run() {
     const mc = await client('mc', 'director');
     const a = await client('player', 'uid-one');
     const b = await client('player', 'uid-two');
-    check(!code(mc) && !code(a) && !bus.paths.length && bus.reads.every(p => p === '.info/connected'),
+    check(!code(mc) && !code(a) && !bus.paths.length && bus.reads.every(p => p === '.info/connected' || p === '.info/serverTimeOffset'),
         'Opening either app stays local and never reads a shared table');
     const room = await host(mc);
     await join(a, room.toLowerCase());
@@ -125,7 +125,35 @@ async function run() {
     mc.edit('#campaignSelect', mc.el('#campaignSelect').options[2].value, 'change');
     for (const field of ['environmentSelect','musicSelect','npcSelect']) mc.el('#' + field).selectedIndex = 1;
     await mc.w.broadcastToPlayers();
+    await wait(35);
     check(a.el('#sceneInfo').textContent.includes('Café Greenwich') && a.w.plays === 1, 'Player-created status does not block a scene');
+    check(!a.el('#showScene').hidden && !a.el('#sceneAlert').hidden, 'Player receives broadcast toast and View scene trigger');
+    a.click('#showScene');
+    check(a.el('#stageView').open && a.el('#stageTitle').textContent.includes('Café Greenwich'), 'View scene opens full stage modal');
+    a.click('#closeStage');
+    const cueBeforeSceneOnly = bus.data.tables[room].mcBroadcast.music.id;
+    mc.el('#environmentSelect').selectedIndex = 2;
+    mc.click('#sendScene');
+    await wait(35);
+    check(bus.data.tables[room].mcBroadcast.music.id === cueBeforeSceneOnly && a.w.plays === 1 &&
+        a.el('#sceneInfo').textContent.includes('Theater District'),
+        'Send scene only updates location without restarting or stopping table music');
+    mc.click('#pauseMusicBtn');
+    await wait(35);
+    check(bus.data.tables[room].mcBroadcast.music.isPlaying === false && a.el('#musicInfo').textContent.includes('Paused by MC'),
+        'MC Pause updates table music state for players');
+    mc.click('#playMusicBtn');
+    await wait(35);
+    check(bus.data.tables[room].mcBroadcast.music.isPlaying === true && a.w.plays === 2,
+        'MC Resume restarts playback from the paused cue');
+    mc.el('#environmentSelect').selectedIndex = 1;
+    mc.click('#sendScene');
+    await wait(35);
+    mc.click('#spotlightPlayers .player-btn');
+    check(mc.el('#playerTagsContainer').textContent.includes("Jester") &&
+        !mc.el('#playerTagsContainer').textContent.includes('Jade Exchange Flyer'),
+        'Quick-award story tags stay scoped to the selected campaign');
+    mc.click('#spotlightPlayers .player-btn');
     const dock = mc.el('#spotlightDock');
     // Browser frames and resize notifications may be throttled in inactive tabs.
     const waitForLayout = async ready => {
@@ -200,10 +228,11 @@ async function run() {
         'Targeting uses the right player and preserves local tags');
     const late = await client('player', 'newcomer');
     await join(late, room);
+    await wait(35);
     check(late.el('#sceneInfo').textContent === a.el('#sceneInfo').textContent &&
         late.el('#spotlightInfo').textContent.includes('Mama Jay') && late.w.characterData.downtimeUnlocked &&
-        late.el('#playerSpotlight').textContent.includes(name) && a.w.plays === 1,
-        'Late join restores scene, NPC, spotlight and downtime without restarting audio');
+        late.el('#playerSpotlight').textContent.includes(name) && a.w.plays === 2 && late.w.plays === 1,
+        'Late join restores scene, NPC, spotlight, music and downtime without restarting audio');
     late.close();
     a.click('#sendToMcBtn');
     await wait(20);
@@ -605,6 +634,18 @@ async function separateTables(first, original, a, b) {
     await join(alone, second);
     await other.w.toggleDowntime();
     check(alone.w.characterData.downtimeUnlocked, 'Second MC can control its own downtime');
+    other.el('#musicSelect').selectedIndex = 1;
+    other.click('#playMusicBtn');
+    await wait(35);
+    check(!!bus.data.tables[second].mcBroadcast.music && !alone.el('#soundPanel').hidden,
+        'Play for table starts music on the second table without affecting the first');
+    other.click('#stopMusicBtn');
+    await wait(35);
+    check(!bus.data.tables[second].mcBroadcast.music && alone.el('#soundPanel').hidden,
+        'Stop silences table music and hides the player sound panel');
+    other.el('#musicSelect').selectedIndex = 1;
+    other.click('#playMusicBtn');
+    await wait(35);
     other.w.deny = true;
     other.click('#pauseTable');
     await wait(35);
@@ -614,14 +655,16 @@ async function separateTables(first, original, a, b) {
     other.click('#pauseTable');
     await wait(35);
     check(!code(other) && !code(alone) && !alone.w.characterData.downtimeUnlocked &&
-        code(a) === original && a.w.characterData.downtimeUnlocked, 'Pause disconnects only the intended group');
+        !bus.data.tables[second].mcBroadcast.music &&
+        code(a) === original && a.w.characterData.downtimeUnlocked, 'Pause disconnects only the intended group and silences its music');
     await join(alone, second);
     check(!code(alone), 'Paused tables reject new joins');
     await join(other, second);
     await join(alone, second);
     check(code(other) === second && code(alone) === second && alone.el('#sceneInfo').textContent === 'Wrong table' &&
+        !bus.data.tables[second].mcBroadcast.music &&
         other.w.recentRolls.length === 3 && other.w.recentRolls.filter(r => r.automatic).length === 1,
-        'The original MC resumes with both actions and exactly one automatic reaction');
+        'The original MC resumes with both actions, silent music and exactly one automatic reaction');
     alone.click('#leaveTable');
     const hold = c => {
         let release;
@@ -666,7 +709,7 @@ async function separateTables(first, original, a, b) {
     await join(first, original);
     check(first.el('#sessionList h4') && first.el('#campaignSelect').value && first.w.players.length === 3 &&
         first.w.recentRolls.length === 10, 'Returning restores only that table’s saves and roster');
-    check([...bus.reads, ...bus.paths].every(path => path === '.info/connected' ||
+    check([...bus.reads, ...bus.paths].every(path => path === '.info/connected' || path === '.info/serverTimeOffset' ||
         path.startsWith('users/') || /^tables\/[A-HJ-NP-Z2-9]{16}\//.test(path)),
         'No app uses global campaign, roster, broadcast or roll paths');
 }

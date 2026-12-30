@@ -814,7 +814,7 @@
     {
       "id": "inner-space-kitchen",
       "name": "Kaylin's Inner Space - The Childhood Kitchen",
-      "imageUrl": "https://drive.google.com/uc?export=view&id=[INNER-KITCHEN-IMAGE-ID]",
+      "imageUrl": "",
       "description": "Kitchen that flickers between obsessively perfect and neglected/broken. Fridge covered in achievement certificates and report cards. Table with two chairs - one for Kaylin, one empty (her mother's). Green dress hanging on a chair. Lists everywhere.",
       "atmosphere": "Trapped in time. The weight of conditional love made physical. Desperate and suffocating.",
       "musicSuggestions": [
@@ -905,9 +905,17 @@
       "description": "Pawn/minion battle music. The Indebted confrontation."
     },
     {
-      "id": "keeper-kaylin-battle",
-      "name": "The Keeper Battle (Kaylin)",
-      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/boss-battles/the-keeper-1.mp3, https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/boss-battles/the-keeper-2.mp3",
+      "id": "keeper-kaylin-battle-1",
+      "name": "The Keeper Battle (Kaylin) 1",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/boss-battles/the-keeper-1.mp3",
+      "category": "combat",
+      "mood": "intense",
+      "description": "Justice Knight boss battle music for The Keeper (Kaylin Vale)."
+    },
+    {
+      "id": "keeper-kaylin-battle-2",
+      "name": "The Keeper Battle (Kaylin) 2",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/boss-battles/the-keeper-2.mp3",
       "category": "combat",
       "mood": "intense",
       "description": "Justice Knight boss battle music for The Keeper (Kaylin Vale)."

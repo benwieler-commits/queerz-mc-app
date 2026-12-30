@@ -1658,7 +1658,7 @@ input[type="radio"] {
 }
 
 .story-tag-buttons h5 {
-    color: #4CAF50;
+    color: #b9f5d0;
     margin-bottom: 10px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -1673,14 +1673,40 @@ input[type="radio"] {
 
 .award-tag-btn {
     background: linear-gradient(135deg, #4CAF50, #45a049);
-    color: white;
+    color: #061e14;
     border: none;
     padding: 8px 12px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.85em;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
     transition: all 0.3s ease;
-    font-weight: 500;
+    font-weight: 650;
+}
+
+.award-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.award-categories button {
+    cursor: pointer;
+    border: 1px solid #b9f5d0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    background: #142836;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.award-categories button[aria-pressed="true"] {
+    background: #b9f5d0;
+    color: #142836;
+    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .award-tag-btn:hover {
@@ -3086,3 +3112,72 @@ body { padding-bottom: var(--mc-dock-space); }
     #moveDialog .desk-row label:has(#incomingTier) { flex-basis: 70px; }
     #moveDesk select, #moveDesk input { font-size: 1rem; }
 }
+
+/* === V6 STAGE PREVIEW & TABLE MUSIC CONSOLE === */
+.table-btn[hidden], .playlist-tools [hidden], #artNote[hidden] { display: none !important; }
+.table-btn, .playlist-tools button {
+    border: 1px solid #9189c4;
+    border-radius: 9px;
+    background: #332b59;
+    color: #fff;
+    cursor: pointer;
+    padding: .58rem .85rem;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.table-btn.primary, .table-btn[aria-pressed="true"], .table-btn:hover:not([disabled]), .playlist-tools button:hover {
+    background: #ffda4b;
+    color: #201743;
+    border-color: #ffda4b;
+}
+.table-btn:disabled { opacity: .5; cursor: default; }
+.table-btn:focus-visible, .playlist-tools button:focus-visible { outline: 3px solid #72efed; outline-offset: 3px; }
+.table-controls, .stage-bar, .volume-row, #playlistTracks > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+.stage-bar { justify-content: space-between; margin-bottom: 12px; }
+.stage-bar h4 { margin: 0; border: 0; padding: 0; }
+.broadcast-panel .panel-header { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.broadcast-panel .broadcast-grid { grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr); margin-bottom: 0; }
+.scene-section { grid-column: auto; }
+.broadcast-grid .control-group, .broadcast-grid .broadcast-section { min-width: 0; }
+.scene-display { height: clamp(240px, 34vh, 465px); min-height: 0; }
+.scene-background { background: radial-gradient(ellipse at 50% 95%, #493283, #15112d); }
+.scene-overlay img { max-width: 100%; }
+.scene-overlay:has(.art-name) { height: auto; bottom: 1rem; max-width: 90%; }
+.art-name {
+    background: #211744f0;
+    border: 2px solid #ffda4b;
+    padding: 10px 18px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: white;
+    border-radius: 10px;
+    text-align: center;
+}
+.scene-background.solo-title { align-items: flex-start; padding-top: 12px; }
+#musicSelect { margin-bottom: 14px; }
+.send-note, #artNote, .sound-hint, .on-air, .volume-row, .playlist-tools {
+    font-size: 1rem;
+    line-height: 1.45;
+    color: #f2efff;
+}
+.send-note { margin: 0 0 14px; overflow-wrap: anywhere; }
+#artNote { color: #ffe575; margin: .25rem 0 .7rem; }
+.sound-hint { margin-top: 12px; font-size: .95rem; }
+.on-air { background: #20183f; border-left: 4px solid #8ceddf; padding: .8rem; margin: .9rem 0; }
+.on-air span { display: block; color: #a1f3e4; }
+.volume-row { margin-top: .5rem; gap: 10px; }
+.volume-row input { accent-color: #ffe363; max-width: 100%; }
+.playlist-tools { margin-top: 1rem; border-top: 1px solid #686080; padding-top: .75rem; }
+.playlist-tools summary { cursor: pointer; font-weight: 700; }
+.playlist-tools button { font-size: .9rem; margin-top: .6rem; }
+.playlist-tools #playlistContainer { max-height: 11rem; overflow: auto; }
+@media (max-width: 960px) {
+    .broadcast-panel .broadcast-grid { grid-template-columns: minmax(0, 1fr); }
+}
+

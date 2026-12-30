@@ -111,24 +111,28 @@
                 <span id="connBadge" role="status">Connecting…</span>
                 <button class="header-btn broadcast-btn" id="broadcastAllBtn">📡 Broadcast All</button>
             </div>
+            <div class="send-note" id="sendNote" role="status">Choose an environment or a character to preview. Broadcast All sends the scene and selected music to joined players.</div>
             <div class="broadcast-grid">
                 <!-- Scene (Environment + NPC Overlay) -->
                 <div class="broadcast-section scene-section">
-                    <h4>🎬 Scene</h4>
+                    <div class="stage-bar">
+                        <h4>Scene preview</h4>
+                        <button type="button" id="sendScene" class="table-btn">Send scene only</button>
+                    </div>
                     <div class="scene-controls">
                         <div class="control-group">
-                            <label>🌆 Environment</label>
+                            <label for="environmentSelect">🌆 Environment</label>
                             <select class="styled-select" id="environmentSelect">
-                                <option value="">Select Environment...</option>
+                                <option value="">No environment</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/cafe-greenwich.jpg" value="cafe-greenwich">Cafe Greenwich</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/theater-district.jpg" value="theater-district">Theater District</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/morettis-comedy-cellar.webp" value="morettis">Moretti's Comedy Cellar</option>
                             </select>
                         </div>
                         <div class="control-group">
-                            <label>👤 NPC</label>
+                            <label for="npcSelect">👤 NPC</label>
                             <select class="styled-select" id="npcSelect">
-                                <option value="">Select NPC...</option>
+                                <option value="">No NPC</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/mama-jay-portrait.png" value="mama-jay">Mama Jay Rainbow</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/danny-civilian.png" value="danny-civilian">Danny Carbone</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/danny-justice-knight.png" value="danny-justice">Danny "The Jester"</option>
@@ -136,6 +140,7 @@
                             </select>
                         </div>
                     </div>
+                    <div id="artNote" role="status" hidden></div>
                     <div class="scene-display" id="sceneDisplay">
                         <div class="scene-background" id="environmentDisplay">
                             <div class="placeholder-text">Select an environment</div>
@@ -145,11 +150,11 @@
                     </div>
                 </div>
 
-                <!-- Music Player -->
-                <div class="broadcast-section">
-                    <h4>🎵 Music</h4>
+                <!-- Table Music Console -->
+                <div class="broadcast-section console-music">
+                    <h4><label for="musicSelect">Table music</label></h4>
                     <select class="styled-select" id="musicSelect">
-                        <option value="">Select Music...</option>
+                        <option value="">Choose a track</option>
                         <optgroup label="Locations">
                             <option value="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/cafe-greenwich-1.mp3">Cafe Greenwich 1</option>
                             <option value="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/cafe-greenwich-2.mp3">Cafe Greenwich 2</option>
@@ -165,19 +170,26 @@
                             <option value="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-2.mp3">Inner Space 2</option>
                         </optgroup>
                     </select>
-                    <div class="player-controls">
-                        <button class="control-btn" id="playMusicBtn">▶️</button>
-                        <button class="control-btn" id="pauseMusicBtn">⏸️</button>
-                        <button class="control-btn" id="stopMusicBtn">⏹️</button>
-                        <button class="control-btn" id="loopMusicBtn" title="Loop">🔁</button>
-                        <button class="control-btn" id="addPlaylistBtn" title="Add to Playlist">➕</button>
+                    <div class="table-controls">
+                        <button type="button" class="table-btn primary" id="playMusicBtn">Play for table</button>
+                        <button type="button" class="table-btn" id="pauseMusicBtn" disabled>Pause</button>
+                        <button type="button" class="table-btn" id="stopMusicBtn" disabled>Stop</button>
+                        <button type="button" class="table-btn" id="loopMusicBtn" aria-pressed="false">Loop off</button>
                     </div>
-                    <div class="now-playing" id="nowPlaying">No track playing</div>
-                    <div class="playlist hidden" id="playlistContainer">
-                        <h4>Playlist</h4>
-                        <div id="playlistTracks"></div>
+                    <p class="sound-hint">Play, pause and stop affect everyone. Scene only keeps the music as it is.</p>
+                    <div class="on-air" aria-live="polite">
+                        <strong id="nowPlaying">No track playing</strong>
+                        <span id="hostAudioStatus"></span>
                     </div>
-                    <audio id="audioPlayer"></audio>
+                    <button type="button" class="table-btn primary" id="hostHear" hidden>Play on this device</button>
+                    <button type="button" class="table-btn" id="hostMute" aria-pressed="false">Mute this device</button>
+                    <label class="volume-row">My volume <input type="range" id="hostVolume" min="0" max="100" value="50"></label>
+                    <audio id="audioPlayer" preload="none"></audio>
+                    <details class="playlist-tools">
+                        <summary>Playlist</summary>
+                        <button type="button" class="table-btn" id="addPlaylistBtn">Add selected track</button>
+                        <div id="playlistContainer" hidden><div id="playlistTracks"></div></div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -488,49 +500,8 @@
         </div>
     </div>
 
-    <!-- Firebase Config & Broadcast -->
-    <script type="module" src="firebase-config.js"></script>
-    <script type="module" src="firebase-broadcast.js"></script>
-    <script type="module" src="campaign-manager-mc.js"></script>
-
     <!-- Main App Script -->
     <script type="module" src="app.js"></script>
-
-    <!-- Image Display Handlers -->
-    <script>
-        // Handle image display for scene overlay (environment + NPC)
-        document.addEventListener('DOMContentLoaded', function() {
-            const environmentSelect = document.getElementById('environmentSelect');
-            const npcSelect = document.getElementById('npcSelect');
-            const environmentDisplay = document.getElementById('environmentDisplay');
-            const npcDisplay = document.getElementById('npcDisplay');
-
-            function displayEnvironment() {
-                const selected = environmentSelect.options[environmentSelect.selectedIndex];
-                const imgUrl = selected.dataset.img;
-
-                if (imgUrl) {
-                    environmentDisplay.innerHTML = `<img src="${imgUrl}" alt="${selected.textContent}">`;
-                } else {
-                    environmentDisplay.innerHTML = `<div class="placeholder-text">Select an environment</div>`;
-                }
-            }
-
-            function displayNPC() {
-                const selected = npcSelect.options[npcSelect.selectedIndex];
-                const imgUrl = selected.dataset.img;
-
-                if (imgUrl) {
-                    npcDisplay.innerHTML = `<img src="${imgUrl}" alt="${selected.textContent}">`;
-                } else {
-                    npcDisplay.innerHTML = ''; // Empty for no NPC selected (transparent overlay)
-                }
-            }
-
-            environmentSelect?.addEventListener('change', displayEnvironment);
-            npcSelect?.addEventListener('change', displayNPC);
-        });
-    </script>
 
     <!-- PWA Service Worker Registration -->
     <script>

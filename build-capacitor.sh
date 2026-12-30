@@ -14,6 +14,10 @@ cp firebase-config.js www/
 cp table-session.js www/
 cp firebase-broadcast.js www/
 cp campaign-manager-mc.js www/
+cp quick-awards.js www/
+cp music-cue.js www/
+cp sound.js www/
+cp stage.js www/
 
 # Copy campaigns folder if it exists
 if [ -d "campaigns" ]; then

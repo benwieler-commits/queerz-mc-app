@@ -20,8 +20,9 @@ export function push(path) {
 }
 
 function snapshot(path, limit) {
-    let value = path === '.info/connected' ? bus.online :
-        path.split('/').reduce((obj, key) => obj?.[key], bus.data);
+    let value = path === '.info/connected' ? bus.online
+        : path === '.info/serverTimeOffset' ? (bus.serverTimeOffset ?? 0)
+        : path.split('/').reduce((obj, key) => obj?.[key], bus.data);
     if (value && limit) value = Object.fromEntries(Object.entries(value).slice(-limit));
     return { exists: () => value != null, val: () => JSON.parse(JSON.stringify(value ?? null)) };
 }

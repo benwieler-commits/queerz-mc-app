@@ -15,6 +15,10 @@ copy firebase-config.js www\
 copy table-session.js www\
 copy firebase-broadcast.js www\
 copy campaign-manager-mc.js www\
+copy quick-awards.js www\
+copy music-cue.js www\
+copy sound.js www\
+copy stage.js www\
 
 REM Copy optional directories
 if exist campaigns xcopy /E /I /Y campaigns www\campaigns

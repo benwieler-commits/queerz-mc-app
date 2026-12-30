@@ -5,7 +5,7 @@
 // Status Tags: example-tag-1 through example-tag-6 (negative modifier, always ongoing)
 // ================================
 
-import { syncError } from './firebase-config.js';
+import { syncError, serverNow } from './firebase-config.js';
 import { activeTable } from './table-session.js';
 import { update, query, limitToLast, orderByKey } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
@@ -232,13 +232,29 @@ export async function broadcast(payload) {
   // Patch only changed children. A spotlight, NPC or downtime update must
   // not erase the location and audio that a late joiner needs.
   const { environment, ...patch } = payload;
-  if (environment) patch.location = environment;
+  if ('environment' in payload) patch.location = environment;
   if ('spotlightedPlayer' in patch) {
     if (!('spotlight' in patch)) patch.spotlight = null;
     if (!('spotlightedSessionId' in patch)) patch.spotlightedSessionId = null;
   }
-  if (patch.location && !('music' in patch)) patch.music = null;
+  // Only an explicit music command stops or changes the track on a table.
   if (patch.location && !('sceneOutcome' in patch)) patch.sceneOutcome = null;
+  if ('music' in patch && patch.music && typeof patch.music === 'object') {
+    const track = patch.music;
+    if (!track.url) {
+      delete patch.music;
+    } else if (!track.id || !Number.isFinite(track.since)) {
+      patch.music = {
+        id: track.id || (typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now())),
+        name: track.name || 'Track',
+        url: track.url,
+        isPlaying: track.isPlaying !== false,
+        loop: !!(track.loop || track.isLooping),
+        position: Number.isFinite(track.position) ? Math.max(0, track.position) : 0,
+        since: serverNow()
+      };
+    }
+  }
   patch.tagsOnly = !!payload.tagsOnly;
   patch.timestamp = Date.now();
   try {
@@ -254,7 +270,7 @@ export async function broadcast(payload) {
 
 /**
  * Broadcast location/scene information
- * NOTE: Changing location STOPS music unless new music is provided
+ * Sending just a location keeps table music running.
  */
 export function broadcastLocation(locationData) {
   return broadcast({
@@ -264,7 +280,7 @@ export function broadcastLocation(locationData) {
       imageUrl: locationData.imageUrl || '',
       tags: locationData.tags || []
     }
-    // No music = music stops on location change
+    // No music command = keep the current track.
   });
 }
 

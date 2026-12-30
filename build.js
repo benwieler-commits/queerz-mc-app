@@ -55,6 +55,10 @@ copyFile('firebase-config.js', path.join(wwwDir, 'firebase-config.js'));
 copyFile('table-session.js', path.join(wwwDir, 'table-session.js'));
 copyFile('firebase-broadcast.js', path.join(wwwDir, 'firebase-broadcast.js'));
 copyFile('campaign-manager-mc.js', path.join(wwwDir, 'campaign-manager-mc.js'));
+copyFile('quick-awards.js', path.join(wwwDir, 'quick-awards.js'));
+copyFile('music-cue.js', path.join(wwwDir, 'music-cue.js'));
+copyFile('sound.js', path.join(wwwDir, 'sound.js'));
+copyFile('stage.js', path.join(wwwDir, 'stage.js'));
 
 console.log('\nCopying directories...');
 // Copy directories

@@ -1,3 +1,5 @@
+import { awardGroups } from './quick-awards.js';
+import { setupStage, watchMusic, preview, scenePayload, announceScene, clearQueue } from './stage.js';
 // ===================================
 // QUEERZ! MC COMPANION - ENHANCED
 // Main Application Logic
@@ -66,6 +68,7 @@ const CORE_MOVES_REFERENCE = {
 let players = [];
 let activePlayerIndex = -1;
 let currentCampaignId = null;
+let awardGroup = 0;
 let currentArc = 'arc-1';
 let currentChapter = 1;
 let campaigns = {};
@@ -85,10 +88,6 @@ let encounterState = {
     selectedEnemyIndex: 0,      // Currently selected enemy (0-based)
     enemyTrackers: {}           // Per-enemy ignorance tracking { "enemyName": { ignorance: 0 } }
 };
-
-let playlist = [];
-let isLooping = false;
-let currentPlaylistIndex = 0;
 
 // Recent dice rolls tracking (keep last 10 rolls across all players)
 let recentRolls = [];
@@ -321,16 +320,7 @@ function switchWorkspace(table, defaults) {
     document.querySelectorAll('.roll-notification, .notification-toast, #encounter-container, #scene-tags-container, #tagDialog, #broadcastTagDialog')
         .forEach(node => node.remove());
     document.querySelectorAll('.modal').forEach(node => node.classList.add('hidden'));
-    const audio = document.getElementById('audioPlayer');
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.loop = isLooping = false;
-    currentPlaylistIndex = 0;
-    playlist = [];
-    document.getElementById('playlistTracks').textContent = '';
-    document.getElementById('loopMusicBtn').classList.remove('active');
-    document.getElementById('nowPlaying').textContent = 'No track playing';
-    renderPlaylist();
+    watchMusic(table);
     for (const [id, html] of Object.entries(defaults)) {
         document.getElementById(id).innerHTML = html;
     }
@@ -354,6 +344,7 @@ function switchWorkspace(table, defaults) {
         for (const campaign of list) campaigns['firebase-' + campaign.id] = campaign;
         populateCampaignSelect();
         document.getElementById('campaignSelect').value = currentCampaignId || '';
+        updatePlayerTagsDisplay();
     });
 }
 
@@ -417,6 +408,7 @@ function restoreSession(saved) {
     const state = copy(saved);
     currentSession = state;
     currentCampaignId = state.campaign?.id || null;
+    awardGroup = 0;
     currentArc = state.campaign?.arc || 'arc-1';
     currentChapter = state.campaign?.chapter || 1;
     players = state.players || [];
@@ -449,8 +441,7 @@ function restoreSession(saved) {
         if (state.media?.[i]) field.value = state.media[i];
         if (field.selectedIndex < 0) field.selectedIndex = 0;
     });
-    const music = document.getElementById('musicSelect');
-    if (music.value) document.getElementById('audioPlayer').src = music.value;
+    preview();
     renderDowntime();
     renderPlayers();
     renderPlayerOverview();
@@ -491,7 +482,7 @@ async function loadCampaigns() {
         // Load each campaign file
         for (const filename of campaignFiles) {
             try {
-                const response = await fetch(`./campaigns/${filename}`);
+                const response = await fetch(`./campaigns/${filename}`, { cache: 'no-cache' });
                 if (response.ok) {
                     const campaign = await response.json();
                     campaigns[campaign.id] = campaign;
@@ -639,7 +630,7 @@ function populateEnvironmentSelect(campaignId) {
     if (!campaign || !environmentSelect) return;
 
     // Clear existing options except the first placeholder
-    environmentSelect.innerHTML = '<option value="">Select Environment...</option>';
+    environmentSelect.innerHTML = '<option value="">No environment</option>';
 
     // Add locations from campaign data
     if (campaign.locations && Array.isArray(campaign.locations)) {
@@ -647,7 +638,7 @@ function populateEnvironmentSelect(campaignId) {
             const option = document.createElement('option');
             option.value = location.id;
             option.textContent = location.name;
-            option.dataset.img = location.imageUrl;
+            option.dataset.img = location.imageUrl || '';
             environmentSelect.appendChild(option);
         });
     }
@@ -661,18 +652,15 @@ function populateNpcSelect(campaignId) {
     if (!campaign || !npcSelect) return;
 
     // Clear existing options except the first placeholder
-    npcSelect.innerHTML = '<option value="">Select NPC...</option>';
+    npcSelect.innerHTML = '<option value="">No NPC</option>';
 
-    // Add NPCs from campaign data
+    // Add NPCs from campaign data (including voice-only and text-only roles)
     if (campaign.npcs && Array.isArray(campaign.npcs)) {
         campaign.npcs.forEach(npc => {
-            // Skip NPCs without images
-            if (!npc.imageUrl) return;
-
             const option = document.createElement('option');
             option.value = npc.id;
             option.textContent = npc.name;
-            option.dataset.img = npc.imageUrl;
+            option.dataset.img = npc.imageUrl || '';
             npcSelect.appendChild(option);
         });
     }
@@ -685,48 +673,21 @@ function populateMusicSelect(campaignId) {
 
     if (!campaign || !musicSelect) return;
 
-    // Clear existing options except the first placeholder
-    musicSelect.innerHTML = '<option value="">Select Music...</option>';
-
-    // Add music from campaign data, organized by category
-    if (campaign.music && Array.isArray(campaign.music)) {
-        const categories = {};
-
-        // Group music by category
-        campaign.music.forEach(track => {
-            if (!categories[track.category]) {
-                categories[track.category] = [];
+    musicSelect.replaceChildren(new Option('Choose a track', ''));
+    const groups = new Map();
+    for (const track of campaign.music || []) {
+        const urls = String(track.url || '').split(',').map(u => u.trim()).filter(Boolean);
+        const category = track.category || 'Music';
+        urls.forEach((url, index) => {
+            if (url.includes('[YOUR-MUSIC-URL]') || url.includes('[')) return;
+            if (!groups.has(category)) {
+                const group = document.createElement('optgroup');
+                group.label = category[0].toUpperCase() + category.slice(1);
+                groups.set(category, group);
+                musicSelect.append(group);
             }
-            categories[track.category].push(track);
-        });
-
-        // Create optgroups for each category
-        Object.keys(categories).forEach(category => {
-            const optgroup = document.createElement('optgroup');
-            optgroup.label = category.charAt(0).toUpperCase() + category.slice(1);
-
-            categories[category].forEach(track => {
-                // Handle multiple URLs (comma-separated)
-                const urls = track.url.split(',').map(u => u.trim());
-
-                // Create an option for each URL variant
-                urls.forEach((url, index) => {
-                    // Skip placeholder URLs
-                    if (url.includes('[YOUR-MUSIC-URL]') || url.includes('[') || !url.startsWith('http')) {
-                        return;
-                    }
-
-                    const option = document.createElement('option');
-                    option.value = url;
-                    const suffix = urls.length > 1 ? ` ${index + 1}` : '';
-                    option.textContent = track.name + suffix;
-                    optgroup.appendChild(option);
-                });
-            });
-
-            if (optgroup.children.length > 0) {
-                musicSelect.appendChild(optgroup);
-            }
+            const suffix = urls.length > 1 ? ` ${index + 1}` : '';
+            groups.get(category).append(new Option(track.name + suffix, url));
         });
     }
 }
@@ -2063,26 +2024,31 @@ function updatePlayerTagsDisplay() {
 
 // Render quick story tag award buttons
 function renderQuickStoryTagButtons() {
-    const commonTags = [
-        "Mama Jay's Blessing",
-        "Community Concern",
-        "Former Best Friend's Testimony",
-        "Childhood Trauma Insight",
-        "The Lighthouse Saved Her Once",
-        "Mutual Aid Philosophy Corrupted",
-        "She's Acting From Pain, Not Malice",
-        "The Real Kaylin Is Still In There"
-    ];
-
+    const campaign = campaigns[currentCampaignId];
+    const groups = awardGroups(campaign);
+    if (!groups.length) return '';
+    const selected = groups[awardGroup] ? awardGroup : 0;
+    const title = campaign.name || campaign.metadata?.name || 'Campaign';
     return `
         <div class="story-tag-buttons">
-            <h5>Quick Award Story Tags</h5>
+            <h5>Quick Award Story Tags · ${escapeHtml(title)}</h5>
+            <div class="award-categories" role="group" aria-label="Story tag categories">
+                ${groups.map(({ title, tags }, i) => `<button type="button" aria-pressed="${i === selected}" onclick="chooseAwardGroup(${i}, this)">${escapeHtml(title)} (${tags.length})</button>`).join('')}
+            </div>
             <div class="quick-tags-grid">
-                ${commonTags.map(tag => `<button class="award-tag-btn" onclick="awardStoryTag('${tag.replace(/'/g, "\\'")}')">${tag}</button>`).join('')}
+                ${groups[selected].tags.map(tag => `<button type="button" class="award-tag-btn" onclick="awardStoryTag(this.textContent)">${escapeHtml(tag)}</button>`).join('')}
             </div>
         </div>
     `;
 }
+
+window.chooseAwardGroup = function(index, button) {
+    awardGroup = index;
+    const section = button.closest('.story-tag-buttons');
+    const parent = section.parentElement;
+    section.outerHTML = renderQuickStoryTagButtons();
+    parent.querySelector('.award-categories [aria-pressed="true"]')?.focus({ preventScroll: true });
+};
 
 function renderTags(player, type, editable = true) {
     const fromMC = player.tags[type] || [];
@@ -2729,106 +2695,6 @@ function rollDice() {
 }
 
 // ===================================
-// MUSIC PLAYER
-// ===================================
-
-function setupMusicPlayer() {
-    const audioPlayer = document.getElementById('audioPlayer');
-    const playBtn = document.getElementById('playMusicBtn');
-    const pauseBtn = document.getElementById('pauseMusicBtn');
-    const stopBtn = document.getElementById('stopMusicBtn');
-    const loopBtn = document.getElementById('loopMusicBtn');
-    const addPlaylistBtn = document.getElementById('addPlaylistBtn');
-    const musicSelect = document.getElementById('musicSelect');
-    const nowPlaying = document.getElementById('nowPlaying');
-
-    playBtn?.addEventListener('click', () => {
-        if (audioPlayer.src) {
-            audioPlayer.play();
-            const selectedOption = musicSelect.options[musicSelect.selectedIndex];
-            nowPlaying.textContent = `Now Playing: ${selectedOption.textContent}`;
-        }
-    });
-
-    pauseBtn?.addEventListener('click', () => audioPlayer.pause());
-
-    stopBtn?.addEventListener('click', () => {
-        audioPlayer.pause();
-        audioPlayer.currentTime = 0;
-        nowPlaying.textContent = 'No track playing';
-    });
-
-    loopBtn?.addEventListener('click', () => {
-        isLooping = !isLooping;
-        audioPlayer.loop = isLooping;
-        loopBtn.classList.toggle('active');
-    });
-
-    addPlaylistBtn?.addEventListener('click', () => {
-        const selected = musicSelect.options[musicSelect.selectedIndex];
-        if (selected && selected.value) {
-            playlist.push({
-                name: selected.textContent,
-                url: selected.value
-            });
-            renderPlaylist();
-        }
-    });
-
-    musicSelect?.addEventListener('change', (e) => {
-        const selected = e.target.options[e.target.selectedIndex];
-        if (selected && selected.value) {
-            audioPlayer.src = selected.value;
-        }
-    });
-
-    audioPlayer?.addEventListener('ended', () => {
-        if (!isLooping && playlist.length > 0) {
-            playNextInPlaylist();
-        }
-    });
-}
-
-function renderPlaylist() {
-    const container = document.getElementById('playlistContainer');
-    const tracksDiv = document.getElementById('playlistTracks');
-
-    if (playlist.length > 0) {
-        container.classList.remove('hidden');
-        tracksDiv.innerHTML = playlist.map((track, index) => `
-            <div class="playlist-item" onclick="playFromPlaylist(${index})">
-                <span>${track.name}</span>
-                <span style="cursor: pointer;" onclick="event.stopPropagation(); removeFromPlaylist(${index})">🗑️</span>
-            </div>
-        `).join('');
-    } else {
-        container.classList.add('hidden');
-    }
-}
-
-window.playFromPlaylist = function(index) {
-    const track = playlist[index];
-    const audioPlayer = document.getElementById('audioPlayer');
-    const nowPlaying = document.getElementById('nowPlaying');
-
-    audioPlayer.src = track.url;
-    audioPlayer.play();
-    nowPlaying.textContent = `Now Playing: ${track.name}`;
-    currentPlaylistIndex = index;
-};
-
-window.removeFromPlaylist = function(index) {
-    playlist.splice(index, 1);
-    renderPlaylist();
-};
-
-function playNextInPlaylist() {
-    if (playlist.length === 0) return;
-    currentPlaylistIndex = (currentPlaylistIndex + 1) % playlist.length;
-    playFromPlaylist(currentPlaylistIndex);
-}
-
-// ===================================
 // BROADCAST FUNCTIONALITY
 // ===================================
 
@@ -3115,25 +2981,8 @@ async function broadcastTagsOnly() {
 async function broadcastToPlayers() {
     const table = activeTable;
     try {
-        const environmentSelect = document.getElementById('environmentSelect');
-        const npcSelect = document.getElementById('npcSelect');
-        const musicSelect = document.getElementById('musicSelect');
-
         const payload = {
-            environment: {
-                name: environmentSelect?.options[environmentSelect.selectedIndex]?.textContent || '',
-                imageUrl: environmentSelect?.options[environmentSelect.selectedIndex]?.dataset?.img || ''
-            },
-            npc: {
-                name: npcSelect?.options[npcSelect.selectedIndex]?.textContent || '',
-                imageUrl: npcSelect?.options[npcSelect.selectedIndex]?.dataset?.img || ''
-            },
-            music: {
-                name: musicSelect?.options[musicSelect.selectedIndex]?.textContent || '',
-                url: musicSelect?.value || '',
-                isLooping: isLooping,
-                playlist: playlist
-            },
+            ...scenePayload(true),
             ...rosterPayload(),
             downtimeUnlocked: isDowntimeActive
         };
@@ -3142,6 +2991,7 @@ async function broadcastToPlayers() {
         if (table !== activeTable) return;
         saveToLocalStorage();
 
+        announceScene(payload);
         showExportIndicator('Broadcast sent to players!');
         console.log('✅ Broadcast successful');
     } catch (error) {
@@ -3408,6 +3258,8 @@ function setupEventListeners() {
     campaignSelect?.addEventListener('change', (e) => {
         if (currentCampaignId === e.target.value) return;
         currentCampaignId = e.target.value;
+        awardGroup = 0;
+        updatePlayerTagsDisplay();
         currentChapter = 1;
         currentScriptState = { branchChoices: {}, counterStates: {} };
         usedTags = {};
@@ -3421,6 +3273,8 @@ function setupEventListeners() {
             populateEnvironmentSelect(currentCampaignId);
             populateNpcSelect(currentCampaignId);
             populateMusicSelect(currentCampaignId);
+            clearQueue();
+            preview();
         }
         saveToLocalStorage();
     });
@@ -3529,8 +3383,8 @@ function setupEventListeners() {
 
     closePlayerOverviewBtn?.addEventListener('click', () => playerOverviewModal?.classList.add('hidden'));
 
-    // Music player
-    setupMusicPlayer();
+    // Stage preview and table music console
+    setupStage();
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {

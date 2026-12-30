@@ -678,7 +678,7 @@
       "id": "dannys-inner-space",
       "name": "Danny's Inner Space - The Apartment",
       "description": "A cramped studio apartment frozen in the late 1990s. Wood-paneled walls, box TV on milk crate, futon, posters of comedy legends. Rejection letters and failed joke notes pile up everywhere. An answering machine blinks infinitely, playing messages from Danny's father on loop. This is where Danny's pain crystallized into Ignorance.",
-      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/inner-space-apartment.jpg",
+      "imageUrl": "",
       "tags": [
         "inner-space",
         "ignorance-core",
@@ -728,7 +728,7 @@
       "name": "Rosa Martinez",
       "description": "Theater owner of Rainbow Rose Cabaret. Proudly queer, in her 50s, running one of the district's longest-standing LGBTQ+ venues. Scared but resilient. Maternal and protective of her community.",
       "role": "Victim / Information Source",
-      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/rosa-portrait.png",
+      "imageUrl": "",
       "motivation": "Keep her venue open and her community safe.",
       "keyQuote": "It's killing us. We've had to cancel shows. People are too scared to come."
     },
@@ -746,7 +746,7 @@
       "name": "Detective Sarah Chen",
       "description": "NYPD detective investigating the Theater District harassment. Sympathetic but frustrated by legal limitations. Pragmatic, tired, wants justice but understands the system's failures.",
       "role": "Reluctant Ally / Authority Figure",
-      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/detective-chen-portrait.png",
+      "imageUrl": "",
       "motivation": "Stop the harassment while working within legal constraints.",
       "keyQuote": "If you can get through to him - really get through to him - maybe we can end this without more violence."
     },
@@ -765,7 +765,7 @@
       "name": "Danny's Father (Voice Only)",
       "description": "Never appears physically, only as a voice from the answering machine in Danny's Inner Space. Stern, disappointed, cruel. Represents the Ignorance Core - the source of Danny's trauma and his need to prove himself through cruelty.",
       "role": "Ignorance Core / Psychological Antagonist",
-      "imageUrl": null,
+      "imageUrl": "",
       "motivation": "N/A (memory/trauma construct)",
       "keyQuote": "You could have been something. But you chose to be a clown. Don't come crying to me when it doesn't work out."
     }
