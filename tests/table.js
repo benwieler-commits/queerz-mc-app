@@ -62,6 +62,31 @@ async function run() {
     await join(b, mc.el('#tableCode').textContent);
     check(room.length === 16 && code(a) === room && code(b) === room,
         'Players can join using lowercase or a formatted invite');
+    const loseRead = (uid, path) => {
+        for (const listener of [...bus.listeners]) listener.cancelRead(uid, 'tables/' + room + '/' + path);
+    };
+    const liveListenerCount = bus.listeners.size;
+    loseRead('uid-one', 'desk/to/uid-one');
+    loseRead('director', 'requests');
+    await wait(260);
+    await mc.w.broadcast({location:{name:'Test stage'}});
+    check(a.el('#sceneInfo').textContent === 'Test stage' && a.el('#syncBadge').textContent === 'MC sync failed' &&
+        !a.el('#retrySync').hidden && b.el('#retrySync').hidden && b.el('#syncBadge').textContent === 'Live sync',
+        'A working scene cannot mask a failed private feed or affect another player');
+    check(!mc.el('#retrySync').hidden && mc.el('#connBadge').textContent === 'Sync error',
+        'The MC sees a cancelled downtime request feed');
+    const beforeRetry = bus.reads.length;
+    a.w.queueSnapshots = [];
+    a.click('#retrySync');
+    mc.click('#retrySync');
+    check(a.el('#syncBadge').textContent === 'Syncing…' && a.el('#retrySync').hidden,
+        'Retry waits for the missing snapshot before showing Live sync');
+    const deliver = a.w.queueSnapshots;
+    a.w.queueSnapshots = null;
+    deliver.forEach(send => send());
+    check(a.el('#syncBadge').textContent === 'Live sync' && mc.el('#connBadge').textContent === 'Live sync' &&
+        bus.listeners.size === liveListenerCount && bus.reads.length === beforeRetry + 2 && code(a) === room,
+        'Only the two failed feeds restart and the same table stays open');
     check(!!mc.el('#campaignSelect').options[2], 'Both bundled campaigns load');
     const name = "Écho / A.B #1";
     a.edit('#characterName', name);

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'queerz-mc-v';
-const CACHE_NAME = CACHE_PREFIX + '2.2.0-r14.1';
+const CACHE_NAME = CACHE_PREFIX + '2.2.0-r15';
 const urlsToCache = [
   './',
   './index.html',
@@ -30,8 +30,7 @@ const urlsToCache = [
   './styles.css',
   './campaign-manager-mc.js',
   './table-session.js',
-  // Bypass the HTTP cache when installing a new Firebase configuration.
-  new Request(new URL('./firebase-config.js', self.registration.scope), { cache: 'reload' }),
+  './firebase-config.js',
   './firebase-broadcast.js',
   './quick-awards.js',
   './music-cue.js',
@@ -46,7 +45,9 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('Opened cache');
-        return cache.addAll(urlsToCache);
+        // Install matching HTML and modules even with a warm HTTP cache.
+        return cache.addAll(urlsToCache.map(path =>
+          new Request(new URL(path, self.registration.scope), { cache: 'reload' })));
       })
   );
   // Force the waiting service worker to become the active service worker

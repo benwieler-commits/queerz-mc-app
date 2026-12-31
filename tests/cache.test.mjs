@@ -10,7 +10,7 @@ const player = resolve(process.env.PLAYER_APP || resolve(mc, '../queerz-player-a
 for (const [name, root] of Object.entries({ mc, player })) {
     test(name + ' activates without clearing other apps on this origin', async () => {
         const handlers = {};
-        const current = new Set(['unrelated', 'queerz-player-v1', 'queerz-mc-v1', 'queerz-' + name + '-v2.2.0-r14']);
+        const current = new Set(['unrelated', 'queerz-player-v1', 'queerz-mc-v1', 'queerz-' + name + '-v2.2.0-r14.1']);
         const other = name === 'mc' ? 'player' : 'mc';
         const scope = 'https://example.org/queerz-' + name + '-app/';
         const caches = {
@@ -19,10 +19,10 @@ for (const [name, root] of Object.entries({ mc, player })) {
             open: async key => {
                 current.add(key);
                 return { addAll: async paths => {
-                    const config = paths.find(item => item instanceof Request);
+                    const config = paths.find(item => item.url === scope + 'firebase-config.js');
                     assert.equal(config?.url, scope + 'firebase-config.js');
-                    assert.equal(config.cache, 'reload');
-                    for (const path of paths.map(item => item === config ? './firebase-config.js' : item)) await readFile(resolve(root, path === './' ? 'index.html' : path));
+                    assert.ok(paths.every(item => item.cache === 'reload' && item.url.startsWith(scope)));
+                    for (const path of paths.map(item => './' + item.url.slice(scope.length))) await readFile(resolve(root, path === './' ? 'index.html' : path));
                 } };
             }
         };
@@ -40,7 +40,7 @@ for (const [name, root] of Object.entries({ mc, player })) {
             await wait;
         }
         assert.ok(claimed);
-        const revision = '2.2.0-r14.1';
+        const revision = '2.2.0-r15';
         assert.deepEqual(current, new Set(['unrelated', 'queerz-' + other + '-v1', 'queerz-' + name + '-v' + revision]));
         for (const request of [
             { method: 'GET', url: 'https://example.org/other/app.js' },

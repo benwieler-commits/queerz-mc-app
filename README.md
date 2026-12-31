@@ -1,8 +1,16 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## V15 · Recover a live table
+
+- **Syncing…** means the app is waiting for the first updates. **Live sync** means the table is connected and the active subscriptions have returned data. It cannot verify database security or tell you whether a particular write arrived.
+- **Offline** means you should keep the tab open and wait. Firebase reconnects automatically. Check the last roll together before rolling again.
+- **Retry sync** restarts only the interrupted subscriptions. It leaves the table, character and open choices in place. If errors continue, save or export progress and ask the MC to check table access and Firebase rules. Reloading can lose unfinished choices.
+
+Before inviting players, check the published Realtime Database rules against [database.rules.json](database.rules.json). A root grant overrides child restrictions. Save a private backup of existing rules and data, stop play, and check for older clients that use the legacy shared paths. Replace the complete rules in Firebase only after reviewing other uses of this database. After publishing, start a fresh table and share its code privately. Never reuse a code from a public database.
+
 ## V14 · Firebase integration for both companions
 
-Use [the matching Player branch](https://github.com/benwieler-commits/queerz-player-app/tree/feat/v14-firebase-companions) and the [Firebase emulator rehearsal](tests/README.md). This branch includes the earlier table-session and V6 changes. It does not depend on the hosted preview. A merge alone does not publish the database rules.
+Use [the matching Player branch](https://github.com/benwieler-commits/queerz-player-app/tree/main) and the [Firebase emulator rehearsal](tests/README.md). This branch includes the earlier table-session and V6 changes. It does not depend on the hosted preview. A merge alone does not publish the database rules.
 
 - **Campaign Script** opens The Fallen Icons through The Jester’s Last Laugh. Confirm the outcome in Aftermath, then continue. The first two outcomes select opening 1A through 1I in Chapter 3. Changing an earlier ending clears the affected later chapter progress. Export first if you want to keep both paths.
 - **Request a move** invites a regular roll. Use **Resist** to trigger a separate automatic reaction. Review weaknesses and soft-move tag burns with the affected player.
@@ -59,7 +67,7 @@ Use the matching Player Companion branch for the [local multiplayer rehearsal](t
 
 ### Release checklist
 
-- Coordinate this build with [Player 2.2](https://github.com/benwieler-commits/queerz-player-app/tree/feat/v14-firebase-companions). An app merge does not update Firebase rules.
+- Coordinate this build with [Player 2.2](https://github.com/benwieler-commits/queerz-player-app/tree/main). An app merge does not update Firebase rules.
 - Before switching, export sheets and campaign progress and back up current rules and data. Review [database.rules.json](database.rules.json) against any other apps using that project. It is a complete, default-deny ruleset for these apps. A permissive parent rule would grant access regardless of child restrictions.
 - The rules use anonymous Firebase Authentication. Under `tables/{code}`, the MC owns the broadcast and cloud campaigns. Members write their own summary and append their own rolls. Full backups stay at `users/{uid}`. A code is an invitation. Create a fresh table if a code is shared beyond your group.
 - Test both builds together on a separate Firebase project or the local emulators first. Verify joins, roll delivery, pause and rejoin from two player devices. For the live cutover, stop play and coordinate the rules and both app releases. Refresh both installed apps before creating a new table.

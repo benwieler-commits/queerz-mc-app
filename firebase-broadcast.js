@@ -472,9 +472,8 @@ export function listenToPlayers(callback) {
   const table = activeTable;
   if (!table) return () => {};
   return table.listen(table.ref('playerCharacters'), snapshot => {
-    syncError('Player list unavailable', null);
     callback(safeSnapshot(snapshot.val() || {}));
-  }, error => syncError('Player list unavailable', error));
+  }, error => console.warn('Player list unavailable', error.code || error.name));
 }
 
 export function listenToPlayerRolls(uid, callback) {
@@ -486,7 +485,6 @@ export function listenToPlayerRolls(uid, callback) {
   const label = 'Rolls unavailable for ' + uid.slice(-4);
   let first = true;
   return table.listen(source, snapshot => {
-    syncError(label, null);
     const data = safeSnapshot(snapshot.val() || {});
     const rolls = Object.values(data).filter(row => row && typeof row === 'object' && row.timestamp);
     if (data.timestamp && (data.total != null || data.roll != null)) {
@@ -495,7 +493,7 @@ export function listenToPlayerRolls(uid, callback) {
     }
     callback(rolls, first);
     first = false;
-  }, error => syncError(label, error));
+  }, error => console.warn(label, error.code || error.name));
 }
 
 /**

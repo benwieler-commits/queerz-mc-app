@@ -31,7 +31,7 @@ export const get = async path => {
     if (window.holdRead) await window.holdRead;
     return snapshot(path);
 };
-export function onValue(source, cb) {
+export function onValue(source, cb, cancelled) {
     const path = source.path || source;
     bus.reads.push(path);
     function notify(key) {
@@ -42,6 +42,10 @@ export function onValue(source, cb) {
         }
     }
     notify.matches = key => key === path || key.startsWith(path + '/') || path.startsWith(key + '/');
+    notify.cancelRead = (client, target) => {
+        if (client !== uid || path !== target || !bus.listeners.delete(notify)) return;
+        cancelled?.({code:'PERMISSION_DENIED'});
+    };
     bus.listeners.add(notify);
     notify(path);
     const unsubscribe = () => bus.listeners.delete(notify);

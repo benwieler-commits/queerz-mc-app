@@ -55,11 +55,14 @@ export function serverNow() {
 function refreshBadge() {
     const badge = document.getElementById('connBadge');
     if (!badge) return;
-    const live = connected && activeTable && !failures.size;
+    const state = activeTable?.syncState;
     badge.textContent = failures.size ? 'Sync error' : !connected ? 'Offline'
-        : live ? 'Live sync' : window.currentUserId ? 'Local session' : 'Signing in…';
+        : state === 'failed' ? 'Sync error' : state === 'waiting' ? 'Syncing…'
+        : state === 'ready' ? 'Live sync' : window.currentUserId ? 'Local session' : 'Signing in…';
     badge.title = [...failures].join(', ');
 }
+
+window.addEventListener('tableSyncChanged', refreshBadge);
 
 export function syncError(source, error) {
     if (error) {
