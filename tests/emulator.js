@@ -113,6 +113,25 @@ async function run() {
     y.click('#makeFlashier');
     y.click('#resetJuiceUpgrades');
     y.click('#prolongEffect');
+    const rollId = y.w.characterData.lastRoll.id;
+    await y.w.setTestOnline(false);
+    await until(() => y.el('#syncBadge').textContent === 'Offline', 'Player goes offline');
+    check(!y.el('#syncHint').hidden && y.el('#retrySync').hidden && y.code() === target &&
+        b.el('#connBadge').textContent === 'Live sync', 'Disconnecting a player keeps the MC online and preserves the seat');
+    await b.w.broadcast({location:{name:'Green room'}});
+    await y.w.setTestOnline(true);
+    await until(() => y.el('#sceneInfo').textContent === 'Green room' &&
+        y.el('#syncBadge').textContent === 'Live sync', 'Catch up to the scene after a dropped connection');
+    check(y.el('#juiceSpendingModal').open && y.w.characterData.lastRoll.id === rollId &&
+        y.el('#syncHint').hidden && y.code() === target, 'The pending Juice choice survives a connection loss');
+    await b.w.setTestOnline(false);
+    await until(() => b.el('#connBadge').textContent === 'Offline', 'MC goes offline');
+    check(b.el('#pauseTable').disabled && !b.el('#syncHint').hidden,
+        'The MC cannot accidentally queue a pause while offline');
+    await b.w.setTestOnline(true);
+    await until(() => b.el('#connBadge').textContent === 'Live sync', 'MC returns');
+    check(b.code() === target && !b.el('#pauseTable').disabled && b.w.recentRolls.length === 1,
+        'The MC reconnects without a second roll or a new table');
     await wait(1200);
     check(hero().juice === 2 && !hero().playerTags.story.length && y.w.characterData.juice === 2,
         'A preview and reset send no draft tags or charges to the MC');

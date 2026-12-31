@@ -1,6 +1,6 @@
 # Playtest with Firebase on your computer
 
-Check out the matching `feat/v14-firebase-companions` branches in sibling folders named `queerz-mc-app` and `queerz-player-app`. Run these commands from the MC folder with Node 22 or 24 and JDK 25. This setup uses Firebase’s demo project mode. You do not need a production login or a project key. The first installation downloads the test tools and database emulator.
+Check out the matching MC and Player releases in sibling folders named `queerz-mc-app` and `queerz-player-app`. Run these commands from the MC folder with Node 22 or 24 and JDK 25. This setup uses Firebase’s demo project mode. You do not need a production login or a project key. The first installation downloads the test tools and database emulator.
 
 ```sh
 npm --prefix tests install --ignore-scripts
@@ -13,6 +13,12 @@ npm --prefix tests run rehearse
 **Rehearse** starts local Authentication and Realtime Database emulators and prints a loopback URL. Open that URL in your browser. The automatic rehearsal uses two MC windows and two players. It exercises separate anonymous identities, same-name original characters, targeting, rapid rolls, leaving, switching groups, pausing and resuming.
 
 For a hands-on session, use **Open MC** and **Open Player** at the top of that page. Create a table and paste the code into the player tab. Try a second pair with a different code. Each tab gets a fresh temporary login, so keep an MC tab open to resume its table. Stop the server and emulators with Ctrl+C.
+
+### Check recovery
+
+The emulator disconnects one player with a Strike a Pose choice open, changes the scene, then reconnects that player. It also reconnects the MC and checks that one roll remains. The in-memory run cancels the private Player and MC request subscriptions while the scene continues to update. Retry must restore just those feeds.
+
+For a manual rehearsal, keep the sheet open during a brief connection loss. Wait for Live sync, confirm the latest scene and check the MC log before repeating an action. A lasting access error needs a rules review. Do not temporarily allow public reads or writes.
 
 ### Check the floating spotlight
 

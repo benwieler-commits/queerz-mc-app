@@ -2809,7 +2809,7 @@ function startRequests(table) {
             }, () => showNotification('Could not read the requested roll. Check the table connection.'));
         }
         renderRequests();
-    }, () => showNotification('Could not read move requests. Rejoin the table.'));
+    }, () => showNotification('Could not read move requests. Choose Retry sync.'));
 }
 
 function requestTargets() {

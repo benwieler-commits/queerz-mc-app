@@ -13,6 +13,21 @@ const roll = { id: 'roll1', sessionId: 'hero', characterId: 'custom', timestamp:
 // Each case depends on successful writes in earlier rows. A missing fourth
 // argument is a read, and an explicit null means a deletion.
 const cases = [
+    // Guard against broad grants in the old root and shared paths.
+    [false, null, '/'],
+    [false, 'hero', '/'],
+    [false, null, 'users/hero/characters/custom'],
+    [false, null, 'users/hero/characters/custom', sheet],
+    [false, 'hero', 'users'],
+    [false, 'hero', 'users/other/characters/custom', sheet],
+    [false, null, 'mcBroadcast'],
+    [false, null, 'mcBroadcast', { text:'legacy' }],
+    [false, null, 'playerCharacters'],
+    [false, null, 'playerCharacters/hero', sheet],
+    [false, null, 'playerRolls'],
+    [false, null, 'playerRolls/hero/roll1', roll],
+    [false, 'hero', 'playerRolls/hero/roll1', roll],
+    [false, null, one + '/info', first],
     [false, null, one + '/info/open'],
     [false, 'mc1', 'tables'],
     [false, 'mc1', 'tables/SHORT/info', first],
