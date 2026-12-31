@@ -14,13 +14,17 @@
           ".read": "auth != null && data.child('owner').val() === auth.uid",
           ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{16}$/) && !data.exists() && newData.child('owner').val() === auth.uid && newData.child('open').val() === true",
           ".validate": "newData.hasChildren(['owner', 'open'])",
-          "owner": { ".validate": "newData.isString()" },
+          "owner": {
+            ".validate": "newData.isString()"
+          },
           "open": {
             ".read": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{16}$/)",
             ".write": "auth != null && data.parent().child('owner').val() === auth.uid && newData.isBoolean()",
             ".validate": "newData.isBoolean()"
           },
-          "$other": { ".validate": false }
+          "$other": {
+            ".validate": false
+          }
         },
         "members": {
           "$uid": {
@@ -29,7 +33,10 @@
         },
         "mcBroadcast": {
           ".read": "auth != null && data.parent().child('info/open').val() === true && (data.parent().child('info/owner').val() === auth.uid || data.parent().child('members').child(auth.uid).val() === true)",
-          ".write": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true"
+          ".write": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
+          "prompts": {
+            ".validate": false
+          }
         },
         "campaigns": {
           ".read": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
@@ -39,7 +46,7 @@
           ".read": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true))",
-            ".validate": "newData.child('sessionId').val() === $uid && newData.child('name').isString() && newData.child('characterId').isString()"
+            ".validate": "newData.child('sessionId').val() === $uid && newData.child('name').isString() && newData.child('characterId').isString() && newData.child('name').val().length <= 128 && newData.child('characterId').val().length <= 150"
           }
         },
         "playerRolls": {
@@ -47,8 +54,29 @@
             ".read": "auth != null && root.child('tables').child($code).child('info/owner').val() === auth.uid && root.child('tables').child($code).child('info/open').val() === true",
             "$roll": {
               ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true",
-              ".validate": "newData.child('sessionId').val() === $uid && newData.child('id').val() === $roll && newData.child('characterId').isString() && newData.child('total').isNumber() && newData.child('timestamp').isNumber()"
+              ".validate": "newData.child('sessionId').val() === $uid && newData.child('id').val() === $roll && newData.child('characterId').isString() && newData.child('total').isNumber() && newData.child('timestamp').isNumber()",
+              "resolution": {
+                ".write": "auth != null && auth.uid === $uid && root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true && !data.exists() && newData.isString() && data.parent().child('total').val() >= 7 && data.parent().child('characterId').val() === root.child('tables').child($code).child('playerCharacters').child($uid).child('characterId').val()",
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 600 && newData.parent().child('total').val() >= 7"
+              }
             }
+          }
+        },
+        "desk": {
+          ".read": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
+          ".write": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
+          "to": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid && root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true"
+            }
+          }
+        },
+        "requests": {
+          ".read": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
+          ".write": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true",
+            ".validate": "newData.child('token').isString() && newData.child('token').val().length === 36 && newData.child('id').val() === root.child('tables').child($code).child('desk/round/id').val() && newData.child('characterId').isString() && newData.child('characterId').val() === root.child('tables').child($code).child('playerCharacters').child($uid).child('characterId').val() && newData.child('action').val().matches(/^(choose|withdraw|ack)$/)"
           }
         }
       }

@@ -112,8 +112,10 @@ async function run() {
     b.edit('#characterName', name);
     b.click('#sendToMcBtn');
     await wait(30);
+    mc.click('#playerOverviewBtn');
     check(mc.w.players.length === 2 && mc.el('#playerOverviewContent').textContent.includes('Between stations') &&
         !('notes' in bus.data.tables[room].playerCharacters['uid-one']), 'Same-name players retain separate identities and private notes');
+    mc.click('#closePlayerOverviewBtn');
     a.click('#juiceUp');
     a.click('#spendJuiceBtn');
     a.edit('#newStatusName', 'Ready');
@@ -222,23 +224,25 @@ async function run() {
     mc.w.frameElement.width = 1300;
     mc.click('#spotlightPlayers .player-btn');
     mc.w.addTag('status', 'Shaken (-2 Ongoing)');
-    await mc.w.toggleDowntime();
+    mc.click('#downtimeBtn');await wait(60);
+    mc.el('dialog[open]')?.close();
     check(a.w.characterData.currentStatuses.length === 2 && !b.w.characterData.currentStatuses.length &&
         a.el('#playerSpotlight').textContent.includes('(you)') && !b.el('#playerSpotlight').textContent.includes('(you)'),
         'Targeting uses the right player and preserves local tags');
     const late = await client('player', 'newcomer');
+    late.edit('#characterName','New arrival');
     await join(late, room);
     await wait(35);
     check(late.el('#sceneInfo').textContent === a.el('#sceneInfo').textContent &&
         late.el('#spotlightInfo').textContent.includes('Mama Jay') && late.w.characterData.downtimeUnlocked &&
         late.el('#playerSpotlight').textContent.includes(name) && a.w.plays === 2 && late.w.plays === 1,
         'Late join restores scene, NPC, spotlight, music and downtime without restarting audio');
-    late.close();
+    late.click('#leaveTable');await wait(40);late.close();
     a.click('#sendToMcBtn');
     await wait(20);
     check(mc.w.players[0].playerTags.status.length === 1 && mc.w.players[0].tags.status.length === 1,
         'Repeated snapshots do not duplicate or echo statuses');
-    mc.w.removeTagAt('status', 0);
+    mc.w.removeTagAt('status', 0);await wait(35);
     check(a.w.characterData.currentStatuses.length === 1, 'Clearing empty MC tags leaves a player tag intact');
     a.w.Math.random = () => 0.4;
     a.click('[data-move="resist"]');
@@ -258,7 +262,7 @@ async function run() {
     const reopened = await client('mc','director');
     await wait(35);
     check(code(reopened) === room, 'An MC reload resumes the same open table in this tab');
-    check(reopened.el('#downtimeBtn').textContent.includes('End Downtime'), 'MC reload retains downtime');
+    check(reopened.el('#downtimeBtn').classList.contains('active'), 'MC reload retains downtime');
     check(reopened.w.recentRolls.length === 3 && !reopened.el('.roll-notification'), 'An MC reload does not replay old prompts');
     const tab = (c, name) => [...c.w.document.querySelectorAll('#scriptTabs .tab-btn')]
         .find(button => button.textContent === name).click();
@@ -270,7 +274,7 @@ async function run() {
         'The MC panel and script agree at 3 of 6');
     const ticks = reopened.w.document.querySelectorAll('.counter-bubble[data-counter="proveYourWorth"]');
     ticks[4].click();
-    check(ticks.length === 5 && reopened.el('.outcome-title').textContent.includes('PARTIAL SUCCESS'),
+    check(ticks.length === 5 && reopened.el('.outcome strong').textContent.includes('Partial · Danny'),
         'The opposing clock at 5 offers partial success');
     tab(reopened, 'Aftermath');
     reopened.click('[name="aftermath-outcome"][value="partial"]');
@@ -295,7 +299,7 @@ async function run() {
     check(b.w.document.body.lastElementChild.textContent.includes('Could not send'),
         'A rejected sheet write never reports success');
     b.w.deny = false;
-    a.click('#cancelSlayUpgradesBtn');
+    a.el('#slayUpgradesModal').close();
     a.click('#cloudSyncToggle');
     a.edit('#houseName', 'The Night Line');
     await wait(1120);
@@ -378,6 +382,12 @@ async function run() {
     a.click('#theme0 .weakness-input');
     a.click('[data-move="resist"]');
     a.w.Math.random = () => 0.99;
+    a.click('#rollBtn');
+    await wait(45);
+    check(a.el('#rollBtn').disabled && reopened.el('#weak-inbox button'), 'A weakness waits for the MC');
+    reopened.click('#weak-inbox button');
+    reopened.click('dialog[aria-label="Weakness ruling"] .gold');
+    await wait(60);
     a.click('#rollBtn');
     check(a.w.characterData.themes[0].growth === 1 && a.w.characterData.lastRoll.total === 11,
         'A weakness earns Growth on a successful roll');
@@ -503,15 +513,21 @@ async function testJuice() {
     check(sheet.lastRoll.juiceGained === 2 && !p.el('#specialUpgrades').hidden && p.el('#statusPurchase').hidden,
         'Love Is Versatile is conditional and only affects story tags');
     finish();
-    p.click('#downtimePrepareBtn');
+    p.edit('#characterName','Solo hero');
+    const activity = async (kind) => {
+        p.click('#restOpen');
+        p.click('dialog[open] [data-kind="'+kind+'"]');
+        if (kind==='deepen') p.edit('dialog[open] select','2','change');
+        [...p.w.document.querySelectorAll('dialog[open] button')].find(n=>n.textContent==='Apply activity').click();
+        await wait(55);
+    };
+    await activity('prepare');
     check(p.el('#modalJuiceCount').textContent === '3' && p.el('#specialUpgrades').hidden, 'Preparation has its own three-point budget');
     p.edit('#newStatusName', 'Determined');
     p.edit('#statusTier', '3');
     p.click('#createStatusBtn');
     finish();
-    p.click('#downtimeDeepenBtn');
-    p.edit('#deepenCluesSlider','2');
-    p.click('#confirmDeepenBtn');
+    await activity('deepen');
     check(sheet.clues === 2 && p.el('#modalJuiceCount').textContent === '1' && p.el('#storyPurchase').hidden,
         'Deepen Relationship splits three points and opens relationship status spending');
     finish();
@@ -627,12 +643,12 @@ async function separateTables(first, original, a, b) {
         !first.w.players.find(p => p.sessionId === 'guest').rolls.length,
         'Late callbacks and old roll details stay out after a player switches tables');
     await wait(510);
-    check(guest.el('#slayUpgradesModal').classList.contains('hidden') &&
+    check(!guest.el('#slayUpgradesModal')?.open &&
         !bus.data.tables[original].playerCharacters.guest.lastRoll, 'Old move dialogs and summaries cannot follow a switch');
     const alone = await client('player','solo');
     alone.edit('#characterName','Independent');
     await join(alone, second);
-    await other.w.toggleDowntime();
+    other.click('#downtimeBtn');await wait(60);other.el('dialog[open]')?.close();
     check(alone.w.characterData.downtimeUnlocked, 'Second MC can control its own downtime');
     other.el('#musicSelect').selectedIndex = 1;
     other.click('#playMusicBtn');

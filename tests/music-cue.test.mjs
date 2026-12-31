@@ -81,7 +81,7 @@ test('Both MC and Player bind one app.js entry, one table-session module, and co
             assert.ok(!file.includes('?'), `${target.name}: unexpected query string in ${file}`);
             const code = readFileSync(resolve(target.root, file), 'utf8');
             for (const m of code.matchAll(/from ['"](\.\/[^'"]+\.js)['"]/g)) {
-                inspect(m[1].slice(2));
+                inspect(resolve(target.root, dirname(file), m[1]).slice(target.root.length + 1));
             }
         }
         inspect('app.js');
@@ -92,7 +92,7 @@ test('Both MC and Player bind one app.js entry, one table-session module, and co
         for (const buildFile of target.buildFiles) {
             const content = readFileSync(resolve(target.root, buildFile), 'utf8');
             for (const mod of found) {
-                assert.ok(content.includes(mod), `${target.name}/${buildFile} missing copy step for ${mod}`);
+                assert.ok(content.includes(mod) || (mod.startsWith('shared/') && /(?:copyDir\('shared'|xcopy shared|cp -R shared)/.test(content)), `${target.name}/${buildFile} missing copy step for ${mod}`);
             }
         }
     }

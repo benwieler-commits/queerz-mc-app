@@ -19,6 +19,15 @@ copy quick-awards.js www\
 copy music-cue.js www\
 copy sound.js www\
 copy stage.js www\
+copy arc.js www\
+copy dashboard.js www\
+copy desk.js www\
+copy downtime.js www\
+copy encounters.js www\
+copy round.js www\
+copy rulings.js www\
+copy weakness.js www\
+xcopy shared www\shared\ /E /I /Y
 
 REM Copy optional directories
 if exist campaigns xcopy /E /I /Y campaigns www\campaigns

@@ -161,8 +161,7 @@ async function pause() {
     pausing = table;
     controls('Pausing…');
     try {
-        await set(table.ref('mcBroadcast/music'), null);
-        await set(table.ref('info/open'), false);
+        await update(table.ref(''), {'mcBroadcast/music':null,'mcBroadcast/players':null, 'mcBroadcast/spotlightedPlayer':null, 'mcBroadcast/spotlightedSessionId':null, desk:null, requests:null, 'info/open':false});
         if (table === activeTable) exitTable('Paused for everyone. Use this code to resume.');
     } catch {
         if (table === activeTable) {

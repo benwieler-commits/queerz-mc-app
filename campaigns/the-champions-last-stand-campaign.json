@@ -1,0 +1,1067 @@
+{
+  "id": "the-champions-last-stand-ch3",
+  "name": "The Champion's Last Stand",
+  "description": "Investigate Rex Morrison’s Hero Training Academy. The previous two outcomes determine who can help and what that help could cost.",
+  "theme": "Performance and authenticity",
+  "arc": "The Fallen Icons",
+  "currentChapter": 3,
+  "chapters": [
+    {
+      "number": 3,
+      "name": "The Champion's Last Stand",
+      "overview": "Investigate Rex Morrison’s Hero Training Academy. The previous two outcomes determine who can help and what that help could cost.",
+      "scenes": [
+        {
+          "number": 1,
+          "name": "The Best Case - “Speedrun Opportunity”",
+          "location": "cafe-greenwich",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "danny-carbone",
+            "dr-jeremiah-pierce",
+            "mama-jay"
+          ],
+          "content": "Trigger: Both Danny and Pierce were successfully redeemed\nLocation: Café Greenwich - Emergency Meeting\n\nThe back room of Café Greenwich has become something more than a war room—it’s become a think tank. Danny sits at one table working on new material with a nervous energy that suggests he’s still processing his transformation. Dr. Pierce occupies another corner, surrounded by papers as he methodically documents his former methodology’s flaws. Mama Jay moves between them like a conductor, ensuring her reformed villains don’t spiral.\nRead to Players: “The morning news plays on the mounted TV, but this time it’s Mama Jay who grabs the remote with urgency. The reporter’s voice cuts through the café’s warmth:\n\n‘...former wrestling superstar Rex “Thunder” Morrison has announced the opening of his Hero Training Academy, a youth program he claims will teach children “real values” and “proper heroism.” The academy has already enrolled over 300 children from across the region, with waiting lists in the thousands. Morrison, whose career ended in scandal five years ago, says this is his chance to give back and raise a generation of “true champions.”’\n\nThe screen shows Rex in his classic red, white, and blue costume—slightly tighter than it used to be—surrounded by adoring children all striking heroic poses.\n\n‘Critics have raised concerns about Morrison’s past controversies and some of the academy’s teaching materials, but parents seem unconcerned. As one mother told us: “He’s a real hero. My kids need someone like him to look up to.”’”\n\nDanny’s Immediate Reaction: He stands abruptly, knocking his coffee cup “Oh no. Oh hell no. I know that play. That’s... that’s what I was doing but worse. He’s got KIDS. Kids don’t have the critical thinking to—” He stops himself, the old Danny wanting to say “toughen up,” the new Danny catching it. “They’re vulnerable. They trust heroes.”\n\nPierce’s Clinical Assessment: Removes glasses to clean them, a nervous habit “The psychological impact of authority figure manipulation on developing minds is... significant. If Morrison is employing the techniques I suspect, based on his public statements, he’s essentially creating an army of children who’ll police each other and their communities according to his worldview. It’s frighteningly efficient.”\n\nHe looks at the PCs directly “I used similar methods. The difference is Morrison has something I never did—genuine love from his audience. They WANT to believe in him.”\n\nThe High-Risk Speedrun Proposal\nMama Jay’s Challenge: “Sugar, I can see what you’re thinking. You helped Danny, you helped the good doctor here, you figure you can do it again. And maybe you can. But this time you’ve got an option—you can bring them with you.”\n\nShe gestures to Danny and Pierce\n\n“They know the Ignorant Seven’s playbook. They know how Rex thinks, how he recruits, how he justifies what he’s doing. With their help, you might be able to cut through his defenses faster, reach his Inner Space before he can really dig in. But...”\n\nShe pauses significantly\n“They’re not ready. They’re still healing, still processing their own Ignorance. If you bring them into a fight without proper preparation, Rex could turn them back. Pierce especially— he’s got that academic vulnerability, that need to be ‘right.’ And if Rex convinces him that his old methods were correct after all...”\n\nShe leaves the implication hanging\n\n“You’ve got a choice. Take time to prepare them properly, gathering evidence and emotional support—what I’m calling ‘anchor tags’—that’ll keep them grounded when Rex starts working on them. Or go in fast, hit Rex before he’s fully established, but risk losing your allies in the process.”\n\nThe Speedrun Mechanics\nIf Players Choose the Speedrun Path: The PCs must gather minimum 6 Anchor Tags (out of possible 10) to safely bring Danny and Pierce into the final confrontation. Each tag represents evidence, emotional support, or preparation that will help the reformed Icons resist Rex’s influence.\n\nAnchor Tag Opportunities (Players choose which to pursue):\n\n1. “Danny’s New Material”-2 - Help Danny workshop comedy that shows strength through vulnerability\n2. “Pierce’s Retraction Papers” - Assist Pierce in formally retracting his harmful research\n3. “Theater District Testimonials”-2 - Gather stories from people Danny helped (post-redemption)\n4. “Student Recovery Stories”-2 - Document students recovering from Pierce’s program\n5. “Mama Jay’s Blessing” - Earn House Rainbow’s formal support and protection\n6. “Understanding Rex’s Victims” - Interview families affected by Rex’s Hero Training\n7. “Academic Allies Letter”-2 - Get Dr. Vasquez and other faculty to support Pierce’s reformation\n8. “Comedy Community Acceptance” - Secure public forgiveness and support for Danny\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches\n10. “Shared Trauma Bond”-2 - Facilitate healing conversation between Danny and Pierce\n\nTime Pressure: Each Anchor Tag investigation takes approximately 30-45 minutes of gameplay. Players can pursue as many as they want, but:\n\n• Every 2 tags gathered = Rex enrolls 100 more children\n• After 6 tags gathered (minimum safe threshold), Rex holds his first “graduation ceremony”\n• After 10 tags gathered (maximum), Rex’s influence is significantly entrenched\nThe Gamble:\n\n• 6+ Anchor Tags: Danny and Pierce are stable. They act as helpful NPCs during the Rex fight, providing tactical advantages and cannot be turned.\n• 4-5 Anchor Tags: Danny and Pierce are shaky. Rex can attempt to turn them during combat (opposed Talk it Out checks).\n• 0-3 Anchor Tags: High risk. Rex WILL turn Pierce back to Ignorance during the fight, creating a two-phase boss battle (Rex + Pierce together, then Rex alone after Pierce is re-defeated).\n\nDanny and Pierce as Speedrun Assists (if properly anchored)\nDanny’s Support Abilities:\n\n• “Read the Room” - Uses performer instinct to identify Rex’s tells and vulnerabilities (gives PCs +1 to Get a Clue about Rex)\n• “Heckler’s Advantage” - Can distract Rex with cutting observations about his hypocrisy (-1 to Rex’s Power on his next attack)\n• “Comedy Timing” - Once per fight, can create perfect opening for PC’s Rainbow Flash attack (+2 tiers to one Slay attempt)\n\nPierce’s Support Abilities:\n\n• “Clinical Analysis” - Identifies Rex’s psychological defense mechanisms (reveals one Ignorance vulnerability)\n• “Counter-Evidence” - Can refute Rex’s claims about “proper” development with actual research (-2 to Rex’s ideological attacks)\n• “Therapeutic Intervention” - Once per fight, can assist a PC in resisting Rex’s influence (+2 to one Resist attempt)\n\nIf Rex Turns Pierce (4-5 Anchor Tags scenario): Rex uses a Hard Move called “The Expert Agrees With Me” where he appeals to Pierce’s need for professional validation. Pierce must make an opposed Talk it Out check against Rex’s rhetoric. If Pierce fails:\n\n• He doesn’t become fully evil, but becomes confused-3 and begins “helping” Rex with “better methods”\n• PCs must spend actions either protecting Pierce from his own actions or re-convincing him\n• Adds significant chaos to the encounter without making Pierce a full enemy If Pierce Fully Reverts (0-3 Anchor Tags scenario): Rex’s move “Academic Validation” completely flips Pierce back to Ignorance. Pierce regains his Star of Ignorance visor and begins actively assisting Rex:\n\n• Phase 1: Fight Rex + Pierce simultaneously (both at reduced power)\n• Phase 2: After re-defeating Pierce, face Rex alone (now at full power and angry)\n• Danny, if present, is devastated and his support abilities are reduced by half",
+          "tags": [
+            "Danny's New Material",
+            "Pierce's Retraction Papers",
+            "Theater District Testimonials",
+            "Student Recovery Stories",
+            "Mama Jay's Blessing",
+            "Understanding Rex's Victims",
+            "Academic Allies Letter",
+            "Comedy Community Acceptance",
+            "Mental Health Evidence",
+            "Shared Trauma Bond"
+          ],
+          "mcGuide": {
+            "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask what the allies would need in order to face Rex safely."
+              }
+            ],
+            "importantNPCNotes": "Let Danny and Pierce name different fears. Make the cost of the shortcut clear before anyone commits."
+          },
+          "anchorIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "number": 2,
+          "name": "The Hero Training Academy",
+          "location": "hero-training-academy",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "coach-sarah-patterson",
+            "marcus-chen",
+            "little-heroes"
+          ],
+          "content": "Regardless of which path the campaign took, all roads lead to Rex’s Hero Training Academy in the suburbs.\n\nEnvironment: Morrison’s Hero Training Academy\nThe facility looks like someone crossed a gym with a theme park and a propaganda poster.\nThe main building is painted in primary colors—bold reds, blues, and yellows—with giant murals of Rex in various heroic poses covering the walls. Children’s artwork depicting “real heroes” vs. “confused people” lines the entrance hallway.\n\nThe air smells of floor wax, protein shakes, and something else—the particular scent of places where children are being taught to perform for adults. Motivational posters cover every surface: “REAL HEROES DON’T CONFUSE CHILDREN,” “STRENGTH IN TRADITION,” “BE THE CHAMPION YOUR PARENTS CAN BE PROUD OF.”\n\nThrough the windows, you can see training areas where children as young as six practice heroic poses and repeat mantras. Their instructor—a muscular woman in a costume similar to Rex’s—leads them in chants: “SIMPLE IS STRONG! CLEAR IS COURAGE! TRADITION IS TRUTH!”\nEnvironmental Tags:\n\n• “Child-Friendly Facade”-2 (ongoing) - Designed to appeal to and manipulate children\n• “Parental Pride” (ongoing) - Parents are invested in their children’s “success”\n• “Athletic Authority” (ongoing) - Physical fitness = moral righteousness atmosphere\n• “Media Presence”-3 (ongoing) - News crews document the “inspiring” program\n\nInvestigation Opportunities\nGET A CLUE Options:\n\n1. Observing Training Sessions\n\n• Clue 1: “The kids are being taught there are ‘right’ and ‘wrong’ ways to be a boy or girl.\nGender non-conforming behavior gets ‘corrected’ through peer pressure disguised as team building.”\n• Clue 2: “They’re learning to identify ‘confused’ people—anyone who doesn’t fit traditional norms—and ‘help’ them by reporting to authority figures.”\n• Clue 3: “Rex doesn’t directly teach the harsh stuff. He’s the ‘inspiring’ figure. His lieutenants do the actual indoctrination, so he maintains plausible deniability.”\n\n2. Concerned Parents\n\n• Clue 1: “My daughter came home asking why her friend has ‘two mommies’ and if that was ‘allowed.’ She never questioned that before.”\n• Clue 2: “The program is free. That should have been our first warning. Rex is funding this himself—or someone’s funding him.”\n• Clue 3: “They have a ‘graduation ceremony’ planned for this weekend. Something about the kids demonstrating their ‘heroic values’ in public.”\n\n3. Staff Members (Approached Carefully)\n\n• Clue 1: “Rex isn’t the same guy who wrestled. There’s something... off. Like he’s performing being himself. And he gets these headaches, touches his forehead where there’s this weird...”\n• Clue 2: “We’re not allowed to question the curriculum. When I raised concerns about some of the gender stuff, I was told I was ‘part of the problem’ and fired.”\n• Clue 3: “There’s a private area where Rex takes children one-on-one for ‘hero counseling.’ Parents aren’t allowed back there. Makes my skin crawl.”\n\n4. The Children (If Approached Gently)\n• Clue 1: “Mr. Morrison says we’re going to save people from being confused! We’re going to be REAL heroes!”\n• Clue 2: “I like being here but... my friend got in trouble for playing with the ‘wrong’ toys.\nThey made them sit out until they promised to ‘be better.’”\n• Clue 3: “Mr. Morrison is the best! He says we’re special because we understand what real heroes are like. Not like those ‘Queerz’ people who are just confused.”\n\nKey NPCs\nCOACH SARAH “SURGE” PATTERSON (Head Trainer, Former Rex Fan)\n\n• Motivation: Genuinely wants to help kids be strong, but growing uncomfortable with methods\n• Information: Has access to Rex’s private schedule, knows about the “hero counseling” sessions\n• Personality: Gruff but caring, athletic and direct, starting to question her idol\n• Key Quote: “I wanted to work with my hero. But lately I’m wondering... who the hell did I used to worship?”\n\nMARCUS CHEN (Parent, Former Supporter Now Concerned)\n\n• Motivation: Wants to pull his son from the program but fears social backlash\n• Information: Has documentation of curriculum materials, recordings of concerning statements\n• Personality: Quiet, methodical, deeply conflicted\n• Key Quote: “My son asked me last night if I was disappointed he wasn’t ‘strong like Mr.\nMorrison.’ He’s eight years old.”\n\nLITTLE HEROES (Collective NPC - The Enrolled Children)\n\n• Motivation: Want to be heroes like Rex, want to make parents proud\n• Information: Innocent observations that reveal darker truths\n• Personality: Eager, performative, increasingly rigid in thinking\n• Key Quote: “We’re learning to help confused people! Mr. Morrison says that’s what real heroes do!”",
+          "tags": [
+            "Child-Friendly Facade",
+            "Parental Pride",
+            "Athletic Authority",
+            "Media Presence"
+          ],
+          "mcGuide": {
+            "pacingTips": "Give families space to explain why they trusted the academy.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask a parent and a child what happens after a mistake."
+              }
+            ],
+            "importantNPCNotes": "Let each describe the same drill from a different perspective."
+          }
+        },
+        {
+          "number": 3,
+          "name": "The Private Session",
+          "location": "training-room",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "rex-morrison",
+            "little-heroes"
+          ],
+          "content": "Infiltrating Hero Counseling\nHow PCs Gain Access:\n\n• Talk it Out with Coach Surge to get her keycard\n• Be Vulnerable to sneak in during a session change\n• Get a Clue to discover the schedule and timing\n• If Danny/Pierce are present, they can create a distraction\n\nEnvironment: The Champion’s Chamber\nThis private room is a shrine to Rex’s glory days. Championship belts line the walls, each in its own spotlight. Vintage wrestling posters show him in his prime—younger, more vibrant, genuinely joyful. A massive mirror dominates one wall, but something’s wrong with it—the reflection seems slightly delayed, and dark crystalline cracks spider across its surface.\n\nA single chair sits in the center of the room, positioned so whoever sits faces both the mirror and a life-sized photo of Rex at his most heroic. The setup is eerily therapeutic, like a counselor’s office designed by someone obsessed with their own image.\n\nEnvironmental Tags:\n\n• “Hall of Glory”-2 (ongoing) - Rex’s achievements surround and empower him\n• “Cracked Mirror” (ongoing) - The reflection shows his Ignorance\n• “One-on-One Pressure”-3 (ongoing) - Isolated, authority figure, child victim dynamics\n• “Championship Presence” (ongoing) - Physical artifacts of his heroic identity\n\nIf PCs Observe a Session (Without Intervening)\nRead to Players: A small child—can’t be more than seven—sits in the chair, looking nervous.\nRex kneels beside them, his massive frame somehow non-threatening, his smile gentle and warm.\n\nRex: “Hey champ. Your mom tells me you’ve been having some confusing feelings about...\nwell, about who you are. That’s okay. It’s not your fault. The world’s gotten really complicated, hasn’t it?”\n\nThe child nods, clearly seeking approval\nRex: “But you know what makes a real hero? Clarity. Strength. Knowing exactly who you’re supposed to be and being PROUD of it. You were born a brave little boy, right? That’s what heroes are made of. Boys who grow into strong men who protect people.”\n\nChild: “But... I like playing princess with my sister...”\n\nRex: His smile doesn’t waver but something flickers in his eyes “That’s the confusion talking, buddy. That’s what I’m here to help you overcome. Real heroes don’t get confused about who they are. They stand strong, like THIS—”\n\nHe demonstrates a heroic pose, and the child eagerly mimics it\n\nRex: “There we go! See how good that feels? That’s your REAL self. That’s the hero inside you. We’re going to help you find that hero and push away all that confusing stuff. Won’t your parents be proud?”\n\nAs Rex speaks, crystalline Ignorance becomes visible to the PCs—dark glass-like filaments reaching from Rex’s Star of Ignorance (hidden under his headband) toward the child. It’s not violent. It’s gentle, almost loving. And that makes it so much worse.\n\nStory Tags Available:\n\n• “Rex’s Gentle Manipulation”-3 (ongoing) - Understanding his method\n• “Witnessed Child Grooming” (ongoing) - Evidence of harm\n• “He Really Believes It”-2 (ongoing) - Rex thinks he’s helping\n\nConfronting Rex Early (Optional Encounter Trigger)\nIf PCs intervene during a session or get caught investigating, Rex will confront them directly.\nThis is NOT the final battle—he’ll attempt to Talk it Out, trying to recruit them or at least delay them.\n\nRex’s Argument: “Look, I know how this looks to you. But you don’t understand—I’m PROTECTING these kids. The world out there? It’s confusing, scary, full of people telling children they can be anything, change anything, that there are no rules. That’s not freedom.\nThat’s chaos. That’s setting them up to be hurt.”\n\nHe gestures to his championship belts\n\n“I know what it takes to be a champion. Discipline. Focus. Knowing your role and excelling at it. These kids need structure, not...whatever it is you’re selling. I’m not the villain here. I’m the only one brave enough to tell children the truth.”\nIf Danny Is Present: “Danny! Buddy! You get it, right? You know what it’s like when the world tells you you’re wrong for just being honest, for telling the truth as you see it. These people —” gestures at PCs “—they destroyed you for being real. Don’t let them do it to you again.”\n\nIf Pierce Is Present (And Vulnerable): “Doctor Pierce. A man of SCIENCE. You understand that biology matters, that there are real, measurable differences we can’t just wish away.\nYou tried to help people accept reality and they vilified you for it. But I’m not afraid of the truth. Help me teach it to the next generation.”",
+          "tags": [
+            "Hall of Glory",
+            "Cracked Mirror",
+            "One-on-One Pressure",
+            "Championship Presence",
+            "Rex's Gentle Manipulation",
+            "Witnessed Child Grooming",
+            "He Really Believes It"
+          ],
+          "mcGuide": {
+            "pacingTips": "Observation and intervention lead to different conversations.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Draw attention to the cracked mirror. Ask who gets to see Rex fail."
+              }
+            ],
+            "importantNPCNotes": "Play his encouragement sincerely. Let the pressure build through what he asks next."
+          }
+        },
+        {
+          "number": 4,
+          "name": "The Graduation Ceremony",
+          "location": "city-stadium",
+          "music": [
+            "ominous-quiet-1"
+          ],
+          "npcs": [
+            "rex-morrison",
+            "little-heroes"
+          ],
+          "content": "Setting Up the Final Battle\nRex’s Challenge (Public Announcement): The Hero Training Academy’s “graduation ceremony” is scheduled for Saturday at the City Stadium. Rex announces it on every media platform—this will be a public demonstration of his Little Heroes showing what they’ve learned, with families invited and media coverage guaranteed.\n\nThe implicit challenge to the Queerz is clear: stop him in front of the whole city, with children present, or let him claim complete victory.\n\nEnvironment: City Stadium - Graduation Day\nThe stadium is packed. Not arena-packed, but solid—maybe 5,000 people, mostly families with children. The field has been converted into a massive stage with obstacle courses, demonstration areas, and a central platform where Rex stands in his full wrestling glory.\nGiant screens display his image and the Hero Training Academy logo.\n\nThree hundred children in matching red, white, and blue uniforms stand in formation, each holding a flag or banner. They look excited, proud, performing for their families. Some are genuinely happy. Some look uncomfortable but are trying to hide it. All of them have been taught that what they’re about to do is heroic.\n\nAbove it all, enormous screens display “traditional family values” imagery and quotes from Rex about “real heroism” and “protecting childhood innocence.”\n\nEnvironmental Tags:\n\n• “Public Spectacle”-4 (ongoing) - Media coverage, thousands watching\n• “Children as Shields”-3 (ongoing) - Rex has positioned kids between him and threats\n• “Family Investment”-2 (ongoing) - Parents are emotionally invested in their children’s “success”\n• “Stadium Authority” (ongoing) - Rex controls the space and presentation\n• “Media Narrative” (ongoing) - Who wins the PR battle matters\n\nRex’s Opening Ceremony\nRead to Players: Rex’s voice booms across the stadium, amplified to godlike proportions:\n\n“LADIES AND GENTLEMEN, FAMILIES, AND HEROES-IN-TRAINING! Today you witness something BEAUTIFUL! Three hundred young champions who’ve learned what it REALLY means to be a hero! Not confused, not uncertain, not lost in a world of endless options and identities—but CLEAR! STRONG! PROUD OF WHO THEY ARE!”\n\nThe children perform coordinated exercises—heroic poses, chants about “strength” and “clarity,” demonstrations of “helping confused people” (acted out with older teens playing the “confused”)\n\n“In a world that tells children they can be anything, that there are no rules, no traditions worth keeping—WE say DIFFERENT! We say children deserve HEROES WHO DON’T LIE TO THEM! Heroes who tell them the TRUTH about strength, about biology, about what makes a REAL champion!”\n\nHe spots the PCs\n\n“And speaking of confusion—looks like we have some GUESTS! The so-called ‘Queerz!’ Tell me, heroes, what do you think you’re teaching the world? That there are no rules? That children should question everything, even their own biology? That’s not heroism—THAT’S CHAOS!”\n\nThe Challenge: “I’ll tell you what. Since you’re here, and since everyone’s watching—why don’t we show these families what REAL heroism looks like compared to your... Rainbow whatever. One on one. Me versus you. Let the PEOPLE decide who’s really helping!”\n\nThe crowd’s reaction is mixed—some cheer for Rex, some look uncomfortable, families are confused\n\nCombat Encounter Begins\nThe Challenge: The PCs must stop Rex while:\n\n• Not harming any children (they’re not Pawns yet, just indoctrinated)\n• Maintaining public support (or at least not completely losing it)\n• Dealing with Rex’s Constructs and Little Heroes who try to “help” him\n• Potentially managing Danny/Pierce if they’re present and vulnerable\n\nCombat Encounter Stats: REX “THUNDER” MORRISON - JUSTICE KNIGHT\nCustom Moves:\n\n• CROWD FAVORITE: Rex starts with beloved-hero-3 status\n• CHILDREN’S CHAMPION: While Little Heroes are present and supporting him, Rex gets +1 to all actions\n• HEROIC LEGACY: Once per scene, Rex can ignore one status by declaring “A REAL HERO NEVER GIVES UP!”\n• MEDIA MOMENT: Rex can use crowd reactions and media coverage to boost himself or shame opponents\n\nSoft Moves:\n\n• “These people want to confuse YOUR children!”\n• Demonstrate “proper” heroic behavior in contrast to PCs’ “chaos”\n• Little Heroes chant support: “REX! REX! REX!”\n• Championship Belt Constructs begin materializing as “badges of honor”\n• “I’m doing this for THEM!” gestures to children\nHard Moves:\n\n• Hero’s Judgment: Forces a PC to confront their “confusion” (questioning-self-2, can’t Resist if they have any doubt about their actions)\n• Little Heroes Assist: Children try to “help” Rex by getting in the way (creates difficult tactical situations, PCs must Be Vulnerable to avoid harming them)\n• Championship Slam: Massive physical construct attack using belt/cage imagery (restrained-4, or split among multiple targets)\n• Media Spin: Turns crowd against PCs publicly (socially-isolated-2, and harder to get community support later)\n• Paternal Protection: Creates barrier of children around himself, forcing PCs to find creative solutions\n• Heroic Example: Demonstrates “proper behavior” so effectively that some Little Heroes become Pawns (increases their size factor)\n\n“HEROIC” IGNORANCE PROFILE:\n\n• Immune to: Being called a villain, accusations of hypocrisy\n• Resistant to (-2 tiers): Complex moral arguments, admitting he’s wrong\n• Shattered by (Normal): Rainbow Flash energy attacks, showing how his current actions contradict his heroic ideals\n• Vulnerable to (+2 tiers): Children’s genuine questions about his teaching, evidence of harm to kids he claims to protect\n• Ignorance Limit: 7 (scales to 9-10 for large groups)\n\nLittle Heroes Collective\nSize Factor: 2 (standard), can increase to 4 if Rex successfully converts more\n\nCustom Moves:\n\n• INNOCENT SHIELDS: PCs take -2 Power on any action that might harm them\n• HEROIC MIMICRY: Copy Rex’s arguments without understanding them\n• PEER PRESSURE: Can attempt to “help” confused children in the audience, potentially creating more Pawns\nSoft Moves:\n\n• Chant Rex’s slogans in unison\n• Form human barriers to “protect” Rex\n• Try to “save” PCs from their “confusion”\n• Perform heroic poses Rex taught them\nHard Moves:\n\n• Surround and Convert: Attempt to give child-logic-1 to PCs (“But Mr. Morrison is a HERO, why are you fighting him?”)\n• Innocent Weapons: Throw foam training equipment that counts as real attack because it’s backed by Ignorance (distraction-2)\n• Call for Parents: Summon parent NPCs who become aggressive defending their children’s “education”\n\nIgnorance Limit: 3 (collective), individual children have limit of 1",
+          "tags": [
+            "Public Spectacle",
+            "Children as Shields",
+            "Family Investment",
+            "Stadium Authority",
+            "Media Narrative"
+          ],
+          "mcGuide": {
+            "pacingTips": "A child’s question can reach Rex. Let the crowd see what happens.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask which child checks the stands before answering."
+              }
+            ],
+            "importantNPCNotes": "Give that child a voice. Let the watching families react to what the heroes protect."
+          },
+          "encounter": {
+            "name": "The Graduation Ceremony",
+            "enemies": [
+              {
+                "name": "Rex Morrison",
+                "type": "Justice Knight",
+                "ignoranceLimit": 7,
+                "moves": [
+                  {
+                    "name": "Hero's Judgment",
+                    "effect": "Forces a PC to confront their \"confusion\" (questioning-self-2, can't Resist if they have any doubt about their actions)",
+                    "statusApplied": [
+                      "questioning-self-2"
+                    ]
+                  },
+                  {
+                    "name": "Little Heroes Assist",
+                    "effect": "Children try to \"help\" Rex by getting in the way (creates difficult tactical situations, PCs must Be Vulnerable to avoid harming them)",
+                    "statusApplied": []
+                  },
+                  {
+                    "name": "Championship Slam",
+                    "effect": "Massive physical construct attack using belt/cage imagery (restrained-4, or split among multiple targets)",
+                    "statusApplied": [
+                      "restrained-4"
+                    ]
+                  },
+                  {
+                    "name": "Media Spin",
+                    "effect": "Turns crowd against PCs publicly (socially-isolated-2, and harder to get community support later)",
+                    "statusApplied": [
+                      "socially-isolated-2"
+                    ]
+                  },
+                  {
+                    "name": "Paternal Protection",
+                    "effect": "Creates barrier of children around himself, forcing PCs to find creative solutions",
+                    "statusApplied": []
+                  },
+                  {
+                    "name": "Heroic Example",
+                    "effect": "Demonstrates \"proper behavior\" so effectively that some Little Heroes become Pawns (increases their size factor)",
+                    "statusApplied": []
+                  }
+                ],
+                "notes": "Watch the children and the media narrative.",
+                "weaknesses": "Immune to: Being called a villain, accusations of hypocrisy\nResistant to (-2 tiers): Complex moral arguments, admitting he's wrong\nShattered by (Normal): Rainbow Flash energy attacks, showing how his current actions contradict his heroic ideals\nVulnerable to (+2 tiers): Children's genuine questions about his teaching, evidence of harm to kids he claims to protect"
+              },
+              {
+                "name": "Little Heroes",
+                "type": "Pawn collective",
+                "ignoranceLimit": 3,
+                "moves": [
+                  {
+                    "name": "Surround and Convert",
+                    "effect": "Attempt to give child-logic-1 to PCs (\"But Mr. Morrison is a HERO, why are you fighting him?\")",
+                    "statusApplied": [
+                      "child-logic-1"
+                    ]
+                  },
+                  {
+                    "name": "Innocent Weapons",
+                    "effect": "Throw foam training equipment that counts as real attack because it's backed by Ignorance (distraction-2)",
+                    "statusApplied": [
+                      "distraction-2"
+                    ]
+                  },
+                  {
+                    "name": "Call for Parents",
+                    "effect": "Summon parent NPCs who become aggressive defending their children's \"education\"",
+                    "statusApplied": []
+                  }
+                ],
+                "notes": "Individual limit 1. Protect the children.",
+                "weaknesses": ""
+              }
+            ],
+            "environmentalTags": [
+              "Public Spectacle",
+              "Children as Shields",
+              "Family Investment",
+              "Stadium Authority",
+              "Media Narrative"
+            ],
+            "quickStatusEffects": {
+              "helpful": [],
+              "harmful": [
+                "questioning-self-2",
+                "restrained-4",
+                "socially-isolated-2",
+                "child-logic-1",
+                "distraction-2"
+              ]
+            }
+          }
+        }
+      ],
+      "innerSpace": {
+        "title": "The Perfect Hero’s Fall",
+        "description": "Entering Rex's Inner Space\nWhen Rex's Ignorance finally shatters, the stadium dissolves like morning mist. The cheering crowds fade. The bright lights dim. And suddenly you're standing in a very different arena—one from decades past, smaller and seedier, with the particular smell of an old gym: sweat, leather, and dreams.\nEnvironment: The Wrestling Ring (Early Career)\n\nThis is where Rex Morrison started—a small-time promotion wrestling circuit, the kind where you work for gas money and the chance to be seen. The ring is worn, the ropes frayed, and the few dozen people in the audience look bored or drunk or both. But there's energy here, genuine energy, because young Rex—maybe 22, lean and hungry—is giving everything he has.\n\nHe moves with joy, with passion, making every pose count, selling every move like it matters more than breathing. This is someone who LOVES wrestling, loves performing, loves being a hero for people even if there are only thirty of them.\n\nEnvironmental Tags:\n\n\"Pure Joy\"-2 (ongoing) - Young Rex's genuine love of performance\n\"Hungry for Recognition\" (ongoing) - Desperate need to prove himself\n\"Small Crowd, Big Heart\" (ongoing) - Authentic connection to audience\n\"Before the Fall\" (environmental) - This is before everything went wrong\n\nThe Ignorance Core Scene\n\nSetting: Young Rex has just won his match. The crowd (what there is of it) cheers. He basks in the applause, genuine and unselfconscious. But then, from the locker room entrance, a woman emerges—his manager at the time.\n\nManager: \"Good show, Rex. But we need to talk.\"\n\nYoung Rex: Still riding the high \"Did you see that? They loved it! That finishing move—\"\n\nManager: \"The promoter saw those pictures. The ones from the club last weekend.\"\n\nYoung Rex's smile freezes\n\nManager: \"Look, I don't care what you do in your private life. But wrestling has an IMAGE. Families, kids, they need HEROES. Clean-cut, all-American, traditional heroes. Not... complicated ones.\"\n\nYoung Rex: \"I'm not complicated. I'm just—\"\n\nManager: \"The choice is simple, Rex. You can be yourself, whoever that is, and stay in rings like this forever. Or you can be the hero they NEED you to be—the one who'll sell out arenas, who'll inspire kids, who'll make REAL money. But that hero? He's not allowed to be confused. He's not allowed to make parents uncomfortable.\"\n\nThe scene shifts. The ring remains, but now it's an enormous stadium. Older Rex—mid-30s, at his peak—stands in the center wearing his iconic red, white, and blue. The crowd is massive, deafening. Children hold signs with his name. He's become exactly what they wanted.\n\nBut standing in the shadows of the locker room is another version of Rex—the real one—watching this performance, forgotten and abandoned.\n\nOlder Rex (in the ring): \"I AM YOUR CHAMPION! I REPRESENT EVERYTHING STRONG AND TRUE ABOUT AMERICA!\"\n\nShadow Rex (younger, sadder): To the PCs \"That's when I killed myself. Not physically, but... I chose the lie. And I told myself it wasn't a lie. I told myself I was protecting children from confusion by never showing them that heroes could be...\ncomplicated.\"\n\nThe scene shifts again. Now it's a hotel room, years later. Rex sits alone, scrolling through news articles about his scandals —the affairs, the substance issues, the hateful comments captured on recordings.\n\nAdult Rex: \"The problem wasn't being a hypocrite. The problem was that I STOPPED being a hero. If I'd just stayed PERFECT, stayed STRONG, never shown weakness...\"\nThe Ignorance Core crystallizes here—a massive Star of Ignorance covering a mirror where Rex can't see his real reflection anymore\n\nAdult Rex: \"Those kids need someone PERFECT. Someone who NEVER gets confused. Someone who can show them the ONE RIGHT WAY to be. Because if there's no right way, if heroes can be flawed and complicated and still be heroes... then what was it all for? What did I sacrifice myself for?\"\n\nThe Queerz' Options in Inner Space\nTALK IT OUT Opportunities:\n\nHelp young Rex see that he could have been both authentic and heroic Show adult Rex that children need honest heroes, not perfect ones Demonstrate that his \"sacrifice\" wasn't noble but self-destructive Help shadow Rex (the authentic self) reconcile with the performed self\n\nSLAY Options (Status-giving approaches):\n\nShow Rex that real strength includes vulnerability (authentic-strength-2) Demonstrate that heroes can be complex and still inspire (complex-hero-3) Help him see that protecting children means being honest, not perfect (honest-role-model-2) Prove that his authentic self was always heroic (self-worth-restored-4)\n\nCARE Opportunities:\n\nHeal young Rex's forced-to-choose-3 trauma\nRemove the impossible-perfection-5 status crushing adult Rex\nComfort shadow Rex's abandoned-self-4 status\nAddress the fear-of-authenticity-5 driving the whole scene\n\nInner Space Challenge Stats\n\nTHE IGNORANCE CORE Accept-Authentic-Self Limit: 7 Cling-to-Perfection Limit: 6\n\nSoft Moves:\n\nYoung Rex tries harder to be \"perfect\" to earn acceptance\nAdult Rex justifies his choices as \"protecting children\"\nShadow Rex fades further into darkness\nThe stadium crowd's cheers become demands for perfection\nManager's voice echoes: \"Be who they NEED, not who you ARE\"\n\nHard Moves:\n\nPerformance Over Truth: Rex retreats further into his hero persona (cling-to-perfection-1)\nSacrifice Justified: Convinces himself his choice was noble, not tragic (cling-to-perfection-2)\nChildren Need Perfection: Uses vulnerable populations to justify his lie (cling-to-perfection-1)\nAuthentic Self Dies: Shadow Rex becomes more transparent, fading away (cling-to-perfection-2)\nI Can't Be Wrong: If admitting truth means his sacrifice was meaningless (cling-to-perfection-3)\n\nSpecial Inner Space Mechanics\nThe Three Rexes:\n\nYoung Rex: Represents potential and authentic self\nAdult Rex: Represents the performed perfect hero\nShadow Rex: Represents the abandoned authentic self\n\nProgress toward healing requires getting all three to acknowledge each other. The breakthrough moment comes when Adult Rex finally looks at Shadow Rex and says \"I'm sorry I killed you.\"\n\nCritical Breakthrough Moment: If PCs can help Rex understand that children are MORE inspired by authentic, flawed heroes who grow than by impossible perfect ones, it creates a cascade effect where the three Rexes can integrate.\n\nIf Children Are Invoked Effectively: Using testimony from actual children (either from earlier investigation or bringing one into Inner Space temporarily) who say they felt MORE pressure from Rex's perfection than inspiration can be devastating to his Ignorance. Children saying \"I just wanted you to be real\" bypasses all his defenses.",
+        "content": "Entering Rex's Inner Space\nWhen Rex's Ignorance finally shatters, the stadium dissolves like morning mist. The cheering crowds fade. The bright lights dim. And suddenly you're standing in a very different arena—one from decades past, smaller and seedier, with the particular smell of an old gym: sweat, leather, and dreams.\nEnvironment: The Wrestling Ring (Early Career)\n\nThis is where Rex Morrison started—a small-time promotion wrestling circuit, the kind where you work for gas money and the chance to be seen. The ring is worn, the ropes frayed, and the few dozen people in the audience look bored or drunk or both. But there's energy here, genuine energy, because young Rex—maybe 22, lean and hungry—is giving everything he has.\n\nHe moves with joy, with passion, making every pose count, selling every move like it matters more than breathing. This is someone who LOVES wrestling, loves performing, loves being a hero for people even if there are only thirty of them.\n\nEnvironmental Tags:\n\n\"Pure Joy\"-2 (ongoing) - Young Rex's genuine love of performance\n\"Hungry for Recognition\" (ongoing) - Desperate need to prove himself\n\"Small Crowd, Big Heart\" (ongoing) - Authentic connection to audience\n\"Before the Fall\" (environmental) - This is before everything went wrong\n\nThe Ignorance Core Scene\n\nSetting: Young Rex has just won his match. The crowd (what there is of it) cheers. He basks in the applause, genuine and unselfconscious. But then, from the locker room entrance, a woman emerges—his manager at the time.\n\nManager: \"Good show, Rex. But we need to talk.\"\n\nYoung Rex: Still riding the high \"Did you see that? They loved it! That finishing move—\"\n\nManager: \"The promoter saw those pictures. The ones from the club last weekend.\"\n\nYoung Rex's smile freezes\n\nManager: \"Look, I don't care what you do in your private life. But wrestling has an IMAGE. Families, kids, they need HEROES. Clean-cut, all-American, traditional heroes. Not... complicated ones.\"\n\nYoung Rex: \"I'm not complicated. I'm just—\"\n\nManager: \"The choice is simple, Rex. You can be yourself, whoever that is, and stay in rings like this forever. Or you can be the hero they NEED you to be—the one who'll sell out arenas, who'll inspire kids, who'll make REAL money. But that hero? He's not allowed to be confused. He's not allowed to make parents uncomfortable.\"\n\nThe scene shifts. The ring remains, but now it's an enormous stadium. Older Rex—mid-30s, at his peak—stands in the center wearing his iconic red, white, and blue. The crowd is massive, deafening. Children hold signs with his name. He's become exactly what they wanted.\n\nBut standing in the shadows of the locker room is another version of Rex—the real one—watching this performance, forgotten and abandoned.\n\nOlder Rex (in the ring): \"I AM YOUR CHAMPION! I REPRESENT EVERYTHING STRONG AND TRUE ABOUT AMERICA!\"\n\nShadow Rex (younger, sadder): To the PCs \"That's when I killed myself. Not physically, but... I chose the lie. And I told myself it wasn't a lie. I told myself I was protecting children from confusion by never showing them that heroes could be...\ncomplicated.\"\n\nThe scene shifts again. Now it's a hotel room, years later. Rex sits alone, scrolling through news articles about his scandals —the affairs, the substance issues, the hateful comments captured on recordings.\n\nAdult Rex: \"The problem wasn't being a hypocrite. The problem was that I STOPPED being a hero. If I'd just stayed PERFECT, stayed STRONG, never shown weakness...\"\nThe Ignorance Core crystallizes here—a massive Star of Ignorance covering a mirror where Rex can't see his real reflection anymore\n\nAdult Rex: \"Those kids need someone PERFECT. Someone who NEVER gets confused. Someone who can show them the ONE RIGHT WAY to be. Because if there's no right way, if heroes can be flawed and complicated and still be heroes... then what was it all for? What did I sacrifice myself for?\"\n\nThe Queerz' Options in Inner Space\nTALK IT OUT Opportunities:\n\nHelp young Rex see that he could have been both authentic and heroic Show adult Rex that children need honest heroes, not perfect ones Demonstrate that his \"sacrifice\" wasn't noble but self-destructive Help shadow Rex (the authentic self) reconcile with the performed self\n\nSLAY Options (Status-giving approaches):\n\nShow Rex that real strength includes vulnerability (authentic-strength-2) Demonstrate that heroes can be complex and still inspire (complex-hero-3) Help him see that protecting children means being honest, not perfect (honest-role-model-2) Prove that his authentic self was always heroic (self-worth-restored-4)\n\nCARE Opportunities:\n\nHeal young Rex's forced-to-choose-3 trauma\nRemove the impossible-perfection-5 status crushing adult Rex\nComfort shadow Rex's abandoned-self-4 status\nAddress the fear-of-authenticity-5 driving the whole scene\n\nInner Space Challenge Stats\n\nTHE IGNORANCE CORE Accept-Authentic-Self Limit: 7 Cling-to-Perfection Limit: 6\n\nSoft Moves:\n\nYoung Rex tries harder to be \"perfect\" to earn acceptance\nAdult Rex justifies his choices as \"protecting children\"\nShadow Rex fades further into darkness\nThe stadium crowd's cheers become demands for perfection\nManager's voice echoes: \"Be who they NEED, not who you ARE\"\n\nHard Moves:\n\nPerformance Over Truth: Rex retreats further into his hero persona (cling-to-perfection-1)\nSacrifice Justified: Convinces himself his choice was noble, not tragic (cling-to-perfection-2)\nChildren Need Perfection: Uses vulnerable populations to justify his lie (cling-to-perfection-1)\nAuthentic Self Dies: Shadow Rex becomes more transparent, fading away (cling-to-perfection-2)\nI Can't Be Wrong: If admitting truth means his sacrifice was meaningless (cling-to-perfection-3)\n\nSpecial Inner Space Mechanics\nThe Three Rexes:\n\nYoung Rex: Represents potential and authentic self\nAdult Rex: Represents the performed perfect hero\nShadow Rex: Represents the abandoned authentic self\n\nProgress toward healing requires getting all three to acknowledge each other. The breakthrough moment comes when Adult Rex finally looks at Shadow Rex and says \"I'm sorry I killed you.\"\n\nCritical Breakthrough Moment: If PCs can help Rex understand that children are MORE inspired by authentic, flawed heroes who grow than by impossible perfect ones, it creates a cascade effect where the three Rexes can integrate.\n\nIf Children Are Invoked Effectively: Using testimony from actual children (either from earlier investigation or bringing one into Inner Space temporarily) who say they felt MORE pressure from Rex's perfection than inspiration can be devastating to his Ignorance. Children saying \"I just wanted you to be real\" bypasses all his defenses.",
+        "coreWounds": [],
+        "counters": {
+          "acceptance": {
+            "label": "Accept Authentic Self",
+            "outcome": "redeemed",
+            "max": 7,
+            "triggers": [
+              "Bring Young Rex, Adult Rex and Shadow Rex into the same conversation."
+            ]
+          },
+          "opposition": {
+            "label": "Cling to Perfection",
+            "outcome": "partial",
+            "max": 6,
+            "triggers": [
+              "Watch for the insistence that children need an impossible ideal."
+            ]
+          }
+        },
+        "mcGuide": {
+          "pacingTips": "Resolve the breakthrough in the fiction. Confirm the result in Aftermath.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask young Rex which game he would play without a scoreboard."
+            }
+          ],
+          "importantNPCNotes": "Pause for a moment of play. Notice what changes when praise disappears."
+        },
+        "tags": [
+          "Pure Joy",
+          "Hungry for Recognition",
+          "Small Crowd, Big Heart",
+          "Before the Fall"
+        ]
+      },
+      "aftermath": {
+        "title": "Aftermath",
+        "outcomes": [
+          {
+            "condition": "redeemed",
+            "label": "Redeemed",
+            "description": "Success: Accept-Authentic-Self Reaches 7\n\nThe three Rexes begin to merge—not becoming one uniform person, but acknowledging each other's validity. The stadium transforms: still present, still huge, but now the audience includes people of all kinds, and they're cheering for an authentic person, not a perfect performance.\n\nIntegrated Rex (removing his Star of Ignorance): \"Oh god. Those kids. I was doing to them what was done to me. I was teaching them to kill their authentic selves for approval. To sacrifice who they are for who they think they should be.\"\n\nHe looks at the PCs with devastating clarity\n\n\"The worst part? I really thought I was protecting them. I thought showing them a 'simple' world with clear categories would keep them safe. But all I was doing was teaching them to be afraid of themselves.\"\n\nYoung Rex (visible now, no longer a shadow): \"We can still be a hero. Just... a real one this time.\"\n\nHow Rex Changes:\n\nPublicly apologizes and shuts down Hero Training Academy\nWorks with child psychologists to help deprogram affected children Becomes advocate for authentic heroism and LGBTQ+ youth Provides crucial intelligence about the remaining Fallen Icons\nPotential Ongoing Story Tag: \"Reformed Champion Ally\" - physically powerful ally with media platform\n\nIf Danny Present and Stable: Emotional moment where Danny sees Rex's redemption and feels validated in his own transformation. Their shared experience of sacrificing authenticity for audience approval creates a bond.\n\nIf Pierce Present and Stable: Pierce can help Rex understand the psychological damage of his methods and assist with the deprogramming process. Their shared experience of using \"authority\" to harm becomes a teaching moment.",
+            "followUp": "If Rex Was Redeemed\n\nLocation: City Stadium (Being Converted)\n\nThe Hero Training Academy facility is being repurposed. Rex, in civilian clothes (no costume), works alongside child psychologists and counselors to help the enrolled children process what they learned. He looks exhausted but genuine.\n\nRex to the PCs: \"The deprogramming process is... harder than I expected. Some of these kids really internalized the message that being different is wrong. And their parents...\"\n\nHe gestures to a group of angry parents protesting outside\n\n\"Some parents are furious I 'gave up on traditional values.' They're pulling their kids out and looking for someone else to tell them what they want to hear. Which brings me to why I called you.\"\n\nHe pulls out a folder\n\n\"Victoria Sterling. The lifestyle guru. She's been sending recruiters to talk to the families that are leaving the academy.\nOffering 'wellness programs' and 'lifestyle coaching' that'll teach their kids 'proper living standards.' It's what I was doing but dressed up as self-improvement and corporate branding.\"\n\nHis expression darkens\n\"She's got resources I never had. Money, corporations, media reach. And she's not doing this out of some misguided protective instinct like I was. She's building an empire. You stopped me, but she's going to be so much worse.\"\n\nStory Tags Gained:\n\n\"Reformed Champion Ally\"-3 (ongoing) - Rex can provide muscle, media platform, and tactical support\n\"Understanding Corporate Corruption\" (ongoing) - Insight into how businesses can spread Ignorance\n\"Child Protection Network\" (ongoing) - Access to families and educators concerned about indoctrination\n\"Deprogramming Experience\"-2 (ongoing) - Knowledge of how to help victims of ideological manipulation\n\nRex's Continued Support: If brought into future chapters, Rex can:\n\nUse his celebrity status to counter Victoria's media presence\nPhysically protect PCs or civilians with his wrestling skills\nRelate to children and families in ways PCs might not\nProvide emotional support having walked the redemption path himself",
+            "tags": [
+              "Reformed Champion Ally",
+              "Understanding Corporate Corruption",
+              "Child Protection Network",
+              "Deprogramming Experience"
+            ],
+            "consequences": [
+              "Redeemed"
+            ],
+            "nextChapterImpact": "Carry this outcome into Chapter 4."
+          },
+          {
+            "condition": "partial",
+            "label": "Partial",
+            "description": "Partial Success: Cling-to-Perfection Reaches 6\n\nYoung Rex reaches out but Adult Rex pulls back. Shadow Rex begins to fade permanently.\n\nAdult Rex: \"I... I understand what you're saying. But children DO need structure. They need clear examples. Maybe my methods were too harsh, but the PRINCIPLE isn't wrong. Heroes should be... aspirational.\"\n\nHe's not convinced, but he's shaken\n\n\"I'll... reconsider the academy's curriculum. Make it less... intense. But I can't just tell kids there are no standards, no right ways to be strong.\"\nResolution:\n\nRex scales back the academy's most harmful elements but doesn't close it He becomes more careful with language but maintains fundamental beliefs May provide reluctant information about remaining Fallen Icons Could return later in campaign, either as unexpected ally or complication\nStory Tag: \"Rex's Lingering Influence\" - his modified program still affects community",
+            "followUp": "If Rex Partially Reformed\n\nLocation: Closed Hero Training Academy - Via Video Message\n\nThe academy is shut down, but Rex's video statement is carefully worded.\n\nRex (on screen): \"After careful consideration and consultation with experts, I've decided to pause operations of the Hero Training Academy while we review our curriculum and methods. I remain committed to helping children develop strength and clarity, but I acknowledge some of our approaches may have been... overzealous.\"\n\nThe statement is corporate, measured, not a full apology\n\n\"However, I want to warn parents about programs that claim to offer 'alternative' approaches to child development.\nOrganizations like Victoria Sterling's wellness empire prey on families seeking guidance, offering expensive solutions that may ultimately harm children by teaching them to reject structure entirely.\"\n\nEven in retreat, he's still fighting the same battle, just more carefully\n\nStory Tags Gained:\n\n\"Uneasy Rex Truce\"-2 (ongoing) - He's not actively opposing but not helping either\n\"Partial Child Protection\" (ongoing) - Some families are safer, others aren't\n\"Victoria Sterling Warning\" (ongoing) - At least he's identified the next threat",
+            "tags": [
+              "Uneasy Rex Truce",
+              "Partial Child Protection",
+              "Victoria Sterling Warning",
+              "Rex's Lingering Influence"
+            ],
+            "consequences": [
+              "Partial"
+            ],
+            "nextChapterImpact": "Carry this outcome into Chapter 4."
+          },
+          {
+            "condition": "lost",
+            "label": "Lost",
+            "description": "Failure: Players Are Ejected\nThe three Rexes refuse to integrate. Shadow Rex disappears entirely as Adult Rex crushes him into the Ignorance core.\nYoung Rex watches in horror but can't stop it.\n\nAdult Rex: \"NO. The sacrifice MEANT something. It HAD to mean something. Those children need perfection, need clarity, need STRENGTH. Your 'authentic heroes' are just people too weak to maintain standards!\"\n\nThe stadium becomes a fortress. The PCs find themselves back in the real stadium as Rex rebuilds his Ignorance barriers, now harder than before.\n\nConsequences:\n\nRex's Hero Training Academy expands aggressively\nHe becomes more systematic and harder to reach\nChildren from his program begin \"helping\" enforce traditional norms in schools He may assist Victoria Sterling or Marcus Goldstein in later chapters\nStory Tag: \"Rex's Army of Little Heroes\" - organized youth movement spreading his ideology",
+            "followUp": "If Rex Escaped/Defeated\n\nLocation: House Rainbow Emergency Meeting + Media Coverage\n\nMultiple screens show the damage. The Hero Training Academy is expanding. Rex has doubled down, using the confrontation as proof that \"dangerous elements\" are trying to destroy \"proper heroism.\"\n\nNews Reporter: \"...Morrison's Hero Training Academy has announced plans to open fifteen new locations across the region following what Morrison calls an 'attack by radical activists.' Enrollment has tripled, with many parents saying they want to protect their children from what they call 'ideological confusion.'\"\n\nAnother screen shows Victoria Sterling being interviewed\n\nVictoria Sterling: \"I've been in talks with Mr. Morrison about incorporating his excellent Hero Training methodology into Sterling Wellness Youth Programs. Together, we can provide comprehensive lifestyle and values education that helps families maintain proper standards in an increasingly chaotic world.\"\n\nMama Jay Rainbow: \"Sugar, we got ourselves a real problem now. Rex was working on his own, driven by his own demons. But Victoria? She's systematic. She's got corporate infrastructure. And now she's got Rex's methodology to add to her empire.\"\n\nShe shows documents\n\n\"And behind both of them? Marcus Goldstein's been funding them. The man who owns half the media in this city has been bankrolling both operations. This isn't just about individual fallen celebrities anymore. This is about a system.\"\n\nStory Tags Gained:\n\n\"Rex's Expanded Influence\"-4 (ongoing) - His program is now regional\n\"Sterling-Morrison Alliance\"-3 (ongoing) - Two Fallen Icons working together\n\"Goldstein's Shadow\"-2 (ongoing) - Evidence of systematic orchestration\n\"Escalating Threat\" (ongoing) - The opposition is organizing\n\"Failed to Protect Children\"-3 (ongoing) - Ongoing harm that weighs on PCs\n\nCommunity Consequences:\n\nSchools report increased bullying of \"different\" students\nLGBTQ+ youth centers see increased attacks\nFamilies are divided over Rex's program\nMedia narrative increasingly hostile to diversity",
+            "tags": [
+              "Rex's Expanded Influence",
+              "Sterling-Morrison Alliance",
+              "Goldstein's Shadow",
+              "Escalating Threat",
+              "Failed to Protect Children",
+              "Rex's Army of Little Heroes"
+            ],
+            "consequences": [
+              "Lost"
+            ],
+            "nextChapterImpact": "Carry this outcome into Chapter 4."
+          }
+        ]
+      },
+      "scalingAndPacing": {
+        "title": "Scaling & MC notes",
+        "content": "Chapter 3 Scaling Guidelines\n\n1-3 Players\nFocus Areas: Investigation, individual child rescue stories, emotional stakes\nCombat Adjustments:\n\n• Little Heroes size factor 1\n• Rex’s Ignorance limit drops to 5\n• Remove stadium crowd complications\n• Focus on intimate confrontation at academy itself\nEmphasis: Personal impact on individual children, emotional weight of child manipulation\nSuggested Approach: More stealth and social engineering, less public spectacle\n\n4-5 Players\n• Standard Encounters: As written above\n• Balance: Investigation (30%), stadium confrontation (40%), Inner Space (30%)\n• Public Spectacle: Full media coverage and crowd reactions\n• Speedrun Option: Available if prerequisites met\n\n6-7 Players\nEnhanced Encounters:\n\n• Little Heroes size factor 3-4\n• Rex’s Ignorance limit increases to 9-10\n• Add Rex’s “Little Hero Lieutenants” (teens trained as assistants)\n• Multi-location simultaneous events (graduation + academy + media center)\nAdditional Elements:\n\n• Parallel action: Some PCs handle evacuation while others fight Rex\n• Media battle: Control narrative in real-time\n• Parent NPCs become active participants (for/against)\n• Counter-protest from LGBTQ+ community\nEpic Scale:\n\n• Stadium filled to capacity (10,000+)\n• Live broadcast with national attention\n• Political figures taking sides\n• Long-term societal consequences\nSpeedrun Specific Scaling\nWith 2-3 Players:\n\n• Reduce required Anchor Tags to 4 minimum (out of 8 possible)\n• Danny and Pierce’s support abilities more powerful to compensate for small party\n• Rex’s attempt to turn allies is more dangerous (focuses all attention on turning one)\nWith 6-7 Players:\n\n• Keep 6 minimum Anchor Tags requirement but add 2 more optional tags\n• Danny and Pierce’s support abilities affect area/multiple PCs\n• Rex must split attention when trying to turn allies, making it easier for PCs to interfere",
+        "partySize": {
+          "1–3": {
+            "ignoranceLimit": 5,
+            "pawns": "Size 1",
+            "difficulty": "Focus on individual rescues"
+          },
+          "4–5": {
+            "ignoranceLimit": 7,
+            "pawns": "Standard",
+            "difficulty": "Public graduation"
+          },
+          "6–7": {
+            "ignoranceLimit": "9–10",
+            "pawns": "Size 3–4",
+            "difficulty": "Split rescue and media objectives"
+          }
+        }
+      },
+      "combatEncounters": [
+        {
+          "name": "The Graduation Ceremony",
+          "enemies": [
+            {
+              "name": "Rex Morrison",
+              "type": "Justice Knight",
+              "ignoranceLimit": 7,
+              "moves": [
+                {
+                  "name": "Hero's Judgment",
+                  "effect": "Forces a PC to confront their \"confusion\" (questioning-self-2, can't Resist if they have any doubt about their actions)",
+                  "statusApplied": [
+                    "questioning-self-2"
+                  ]
+                },
+                {
+                  "name": "Little Heroes Assist",
+                  "effect": "Children try to \"help\" Rex by getting in the way (creates difficult tactical situations, PCs must Be Vulnerable to avoid harming them)",
+                  "statusApplied": []
+                },
+                {
+                  "name": "Championship Slam",
+                  "effect": "Massive physical construct attack using belt/cage imagery (restrained-4, or split among multiple targets)",
+                  "statusApplied": [
+                    "restrained-4"
+                  ]
+                },
+                {
+                  "name": "Media Spin",
+                  "effect": "Turns crowd against PCs publicly (socially-isolated-2, and harder to get community support later)",
+                  "statusApplied": [
+                    "socially-isolated-2"
+                  ]
+                },
+                {
+                  "name": "Paternal Protection",
+                  "effect": "Creates barrier of children around himself, forcing PCs to find creative solutions",
+                  "statusApplied": []
+                },
+                {
+                  "name": "Heroic Example",
+                  "effect": "Demonstrates \"proper behavior\" so effectively that some Little Heroes become Pawns (increases their size factor)",
+                  "statusApplied": []
+                }
+              ],
+              "notes": "Watch the children and the media narrative.",
+              "weaknesses": "Immune to: Being called a villain, accusations of hypocrisy\nResistant to (-2 tiers): Complex moral arguments, admitting he's wrong\nShattered by (Normal): Rainbow Flash energy attacks, showing how his current actions contradict his heroic ideals\nVulnerable to (+2 tiers): Children's genuine questions about his teaching, evidence of harm to kids he claims to protect"
+            },
+            {
+              "name": "Little Heroes",
+              "type": "Pawn collective",
+              "ignoranceLimit": 3,
+              "moves": [
+                {
+                  "name": "Surround and Convert",
+                  "effect": "Attempt to give child-logic-1 to PCs (\"But Mr. Morrison is a HERO, why are you fighting him?\")",
+                  "statusApplied": [
+                    "child-logic-1"
+                  ]
+                },
+                {
+                  "name": "Innocent Weapons",
+                  "effect": "Throw foam training equipment that counts as real attack because it's backed by Ignorance (distraction-2)",
+                  "statusApplied": [
+                    "distraction-2"
+                  ]
+                },
+                {
+                  "name": "Call for Parents",
+                  "effect": "Summon parent NPCs who become aggressive defending their children's \"education\"",
+                  "statusApplied": []
+                }
+              ],
+              "notes": "Individual limit 1. Protect the children.",
+              "weaknesses": ""
+            }
+          ],
+          "environmentalTags": [
+            "Public Spectacle",
+            "Children as Shields",
+            "Family Investment",
+            "Stadium Authority",
+            "Media Narrative"
+          ]
+        }
+      ],
+      "mcNotes": "Channeling the Complexity of Childhood Heroes\n\nEnvironmental Storytelling Techniques\n• Innocent Spaces Corrupted: Use the visual contrast between children’s natural joy and imposed rigidity\n• Performance Pressure: Show how both Rex and the children are performing for approval\n• Stadium as Stage: The public nature makes every action carry weight beyond combat\n• The Mirror Metaphor: Rex literally can’t see his true reflection—use this visually\n\nCharacter Voice Guidelines for Rex\n• Genuine Love: Rex really does love children and believes he’s protecting them\n• Heroic Cadence: Speaks in wrestling promos even in normal conversation\n• Never Doubts Publicly: All uncertainty happens internally or in private\n• Physical Presence: Every gesture is large, every movement performative\n• Slips Into Authentic: Rare moments where real Rex shows through the performance\n\nHandling Child NPCs Sensitively\n• Never Villainize Children: They’re victims, not villains, even when they parrot harmful ideas\n• Show Agency: Children can question, can be uncomfortable, can resist even while complying\n• Age-Appropriate: Different ages respond differently to indoctrination\n• Protect Players: If players uncomfortable with child manipulation content, adjust focus\n\nThematic Depth (Brennan Lee Mulligan Style)\n• Parasocial Corruption: How celebrity worship becomes dangerous when celebrities weaponize it\n• Generational Trauma: Rex is passing on the harm done to him, calling it protection\n• Performance vs. Authenticity: The central tension of who we are vs. who we show\n• Systemic Child Harm: Individual bad actor vs. societal complicity in harming children\n\nEmotional Engagement (Matt Mercer Style)\n• Every Child Matters: Name some of them, give them personalities, make them real\n• Parent Complexity: Parents aren’t villains—they’re trying to protect their kids with bad information\n• Rex’s Pain: His Inner Space should hurt because he’s a victim too, just one who became a perpetrator\n• Physical Space Reflects Emotion: Stadium grandeur vs. small gym authenticity\n\nKey Emotional Beats for Chapter 3\n1. Discovery: Learning the scope of Rex’s influence over children\n2. Infiltration: Witnessing his manipulation firsthand\n3. Public Challenge: The stadium confrontation where stakes are highest\n4. Combat Complexity: Fighting while protecting those used as shields\n5. Inner Truth: Rex’s authentic self crying out from underneath the performance\n6. Resolution: Choosing how to handle both Rex and the children he affected\n\nConnecting to Broader Campaign\n• Escalation Clear: From local (Danny) to institutional (Pierce) to cultural (Rex)\n• Children as Stakes: Victoria and Marcus will also threaten vulnerable populations but differently\n• Media Matters: Public perception becomes increasingly important going forward\n• Speedrun Consequences: Bringing reformed allies forward creates precedent for final battle\n• Documentary Effect: Children’s welfare becomes measuring stick for “success”\n\nImprovisation Hooks\n• Any Concerned Parent: Can become recurring ally or obstacle depending on how PCs handle situation\n• Individual Children: Can have mini-arcs of questioning and recovery\n• Media Representatives: Different outlets frame the conflict differently\n• Rex’s Former Colleagues: Other wrestlers, entertainers who knew him “before”\n• Athletic Community: Gyms, trainers, coaches all have opinions on Rex’s methods\n\nSpecial Consideration: The Speedrun Path\nIf players successfully use the speedrun with Danny and Pierce:\n\n• Reward Their Preparation: Make the allies genuinely helpful, not just cosmetic\n• Tension Through Vulnerability: The threat of losing allies should feel real if they cut corners\n• Emotional Payoff: Redeemed villains helping save others is powerful moment\n• Skill Expression: Players should feel clever for setting this up\nIf players fail the speedrun gamble:\n\n• Consequential Not Punitive: They tried something ambitious, honor that\n• Pierce Reversion Should Hurt: But make it dramatic and meaningful, not just “you failed”\n• Learning Opportunity: They understand preparation matters for final chapters\n• Still Winnable: Harder but not impossible, players shouldn’t feel doomed This chapter represents the campaign’s shift from individual reformation to systemic opposition. Rex isn’t just a person who fell—he’s become a cultural force, and stopping him requires more than just defeating him in combat. The PCs must win hearts, minds, and media narratives while protecting the most vulnerable victims: children who never asked to be pawns in adult ideological battles.\nThe speedrun option adds strategic depth and rewards players who fully engaged with earlier chapters, while the multiple entry paths ensure the campaign flows naturally regardless of previous outcomes. By Chapter 3’s end, the PCs should understand they’re not just fighting fallen celebrities—they’re fighting the system that creates and empowers them."
+    }
+  ],
+  "storyTags": {
+    "investigation": [
+      "Child-Friendly Facade",
+      "Parental Pride",
+      "Athletic Authority",
+      "Media Presence",
+      "Hall of Glory",
+      "Cracked Mirror",
+      "One-on-One Pressure",
+      "Championship Presence",
+      "Rex's Gentle Manipulation",
+      "Witnessed Child Grooming",
+      "He Really Believes It",
+      "Public Spectacle",
+      "Children as Shields",
+      "Family Investment",
+      "Stadium Authority",
+      "Media Narrative"
+    ],
+    "innerSpace": [
+      "Pure Joy",
+      "Hungry for Recognition",
+      "Small Crowd, Big Heart",
+      "Before the Fall"
+    ]
+  },
+  "statusTags": {
+    "beneficial": [],
+    "harmful": [
+      "questioning-self-2",
+      "restrained-4",
+      "socially-isolated-2",
+      "child-logic-1",
+      "distraction-2"
+    ]
+  },
+  "checkpoints": [
+    {
+      "description": "Resolve who can help",
+      "optional": false
+    },
+    {
+      "description": "Visit the academy or prepare the shortcut",
+      "optional": false
+    },
+    {
+      "description": "Find out what happens in private",
+      "optional": false
+    },
+    {
+      "description": "Protect the children at graduation",
+      "optional": false
+    },
+    {
+      "description": "Reach the three versions of Rex",
+      "optional": false
+    },
+    {
+      "description": "Confirm Rex’s outcome",
+      "optional": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "cafe-greenwich",
+      "name": "Café Greenwich",
+      "description": "Appears in Scene 1",
+      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/cafe-greenwich.jpg"
+    },
+    {
+      "id": "hero-training-academy",
+      "name": "Hero Training Academy",
+      "description": "Appears in Scene 2",
+      "imageUrl": ""
+    },
+    {
+      "id": "training-room",
+      "name": "Training Room",
+      "description": "Appears in Scene 3",
+      "imageUrl": ""
+    },
+    {
+      "id": "city-stadium",
+      "name": "City Stadium",
+      "description": "Appears in Scene 4",
+      "imageUrl": ""
+    },
+    {
+      "id": "theater-district",
+      "name": "Theater District",
+      "description": "Available on a conditional path",
+      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/theater-district.jpg"
+    },
+    {
+      "id": "university-campus",
+      "name": "University Campus",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    },
+    {
+      "id": "media-report",
+      "name": "Media Report",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    },
+    {
+      "id": "anonymous-tip",
+      "name": "Anonymous Tip",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    },
+    {
+      "id": "house-rainbow",
+      "name": "House Rainbow",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    }
+  ],
+  "npcs": [
+    {
+      "id": "danny-carbone",
+      "name": "Danny Carbone",
+      "description": "Appears in Scene 1",
+      "imageUrl": ""
+    },
+    {
+      "id": "dr-jeremiah-pierce",
+      "name": "Dr. Jeremiah Pierce",
+      "description": "Appears in Scene 1",
+      "imageUrl": ""
+    },
+    {
+      "id": "mama-jay",
+      "name": "Mama Jay",
+      "description": "Appears in Scene 1",
+      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/mama-jay-portrait.png"
+    },
+    {
+      "id": "coach-sarah-patterson",
+      "name": "Coach Sarah Patterson",
+      "description": "Appears in Scene 2",
+      "imageUrl": ""
+    },
+    {
+      "id": "marcus-chen",
+      "name": "Marcus Chen",
+      "description": "Has documentation of curriculum materials, recordings of concerning statements",
+      "imageUrl": "",
+      "motivation": "Wants to pull his son from the program but fears social backlash",
+      "personality": "Quiet, methodical, deeply conflicted",
+      "keyQuote": "\"My son asked me last night if I was disappointed he wasn't 'strong like Mr. Morrison.' He's eight years old.\""
+    },
+    {
+      "id": "little-heroes",
+      "name": "Little Heroes",
+      "description": "Innocent observations that reveal darker truths",
+      "imageUrl": "",
+      "motivation": "Want to be heroes like Rex, want to make parents proud",
+      "personality": "Eager, performative, increasingly rigid in thinking",
+      "keyQuote": "\"We're learning to help confused people! Mr. Morrison says that's what real heroes do!\""
+    },
+    {
+      "id": "rex-morrison",
+      "name": "Rex Morrison",
+      "description": "Appears in Scene 3, Scene 4",
+      "imageUrl": ""
+    },
+    {
+      "id": "riley-chen",
+      "name": "Riley Chen",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    },
+    {
+      "id": "professor-elena-vasquez",
+      "name": "Professor Elena Vasquez",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    }
+  ],
+  "music": [
+    {
+      "name": "Theater District Investigation 1",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/theater-district-investigation-1.mp3",
+      "id": "theater-district-investigation-1"
+    },
+    {
+      "name": "Theater District Investigation 2",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/theater-district-investigation-2.mp3",
+      "id": "theater-district-investigation-2"
+    },
+    {
+      "name": "Ominous Quiet 1",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/ominous-quiet-1.mp3",
+      "id": "ominous-quiet-1"
+    },
+    {
+      "name": "Ominous Quiet 2",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/ominous-quiet-2.mp3",
+      "id": "ominous-quiet-2"
+    },
+    {
+      "name": "Inner Space Theme 1",
+      "category": "emotional",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-1.mp3",
+      "id": "inner-space-theme-1"
+    },
+    {
+      "name": "Inner Space Theme 2",
+      "category": "emotional",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-2.mp3",
+      "id": "inner-space-theme-2"
+    }
+  ],
+  "continuity": {
+    "openings": {
+      "A": {
+        "number": 1,
+        "name": "The Best Case - “Speedrun Opportunity”",
+        "location": "cafe-greenwich",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "danny-carbone",
+          "dr-jeremiah-pierce",
+          "mama-jay"
+        ],
+        "content": "Trigger: Both Danny and Pierce were successfully redeemed\nLocation: Café Greenwich - Emergency Meeting\n\nThe back room of Café Greenwich has become something more than a war room—it’s become a think tank. Danny sits at one table working on new material with a nervous energy that suggests he’s still processing his transformation. Dr. Pierce occupies another corner, surrounded by papers as he methodically documents his former methodology’s flaws. Mama Jay moves between them like a conductor, ensuring her reformed villains don’t spiral.\nRead to Players: “The morning news plays on the mounted TV, but this time it’s Mama Jay who grabs the remote with urgency. The reporter’s voice cuts through the café’s warmth:\n\n‘...former wrestling superstar Rex “Thunder” Morrison has announced the opening of his Hero Training Academy, a youth program he claims will teach children “real values” and “proper heroism.” The academy has already enrolled over 300 children from across the region, with waiting lists in the thousands. Morrison, whose career ended in scandal five years ago, says this is his chance to give back and raise a generation of “true champions.”’\n\nThe screen shows Rex in his classic red, white, and blue costume—slightly tighter than it used to be—surrounded by adoring children all striking heroic poses.\n\n‘Critics have raised concerns about Morrison’s past controversies and some of the academy’s teaching materials, but parents seem unconcerned. As one mother told us: “He’s a real hero. My kids need someone like him to look up to.”’”\n\nDanny’s Immediate Reaction: He stands abruptly, knocking his coffee cup “Oh no. Oh hell no. I know that play. That’s... that’s what I was doing but worse. He’s got KIDS. Kids don’t have the critical thinking to—” He stops himself, the old Danny wanting to say “toughen up,” the new Danny catching it. “They’re vulnerable. They trust heroes.”\n\nPierce’s Clinical Assessment: Removes glasses to clean them, a nervous habit “The psychological impact of authority figure manipulation on developing minds is... significant. If Morrison is employing the techniques I suspect, based on his public statements, he’s essentially creating an army of children who’ll police each other and their communities according to his worldview. It’s frighteningly efficient.”\n\nHe looks at the PCs directly “I used similar methods. The difference is Morrison has something I never did—genuine love from his audience. They WANT to believe in him.”\n\nThe High-Risk Speedrun Proposal\nMama Jay’s Challenge: “Sugar, I can see what you’re thinking. You helped Danny, you helped the good doctor here, you figure you can do it again. And maybe you can. But this time you’ve got an option—you can bring them with you.”\n\nShe gestures to Danny and Pierce\n\n“They know the Ignorant Seven’s playbook. They know how Rex thinks, how he recruits, how he justifies what he’s doing. With their help, you might be able to cut through his defenses faster, reach his Inner Space before he can really dig in. But...”\n\nShe pauses significantly\n“They’re not ready. They’re still healing, still processing their own Ignorance. If you bring them into a fight without proper preparation, Rex could turn them back. Pierce especially— he’s got that academic vulnerability, that need to be ‘right.’ And if Rex convinces him that his old methods were correct after all...”\n\nShe leaves the implication hanging\n\n“You’ve got a choice. Take time to prepare them properly, gathering evidence and emotional support—what I’m calling ‘anchor tags’—that’ll keep them grounded when Rex starts working on them. Or go in fast, hit Rex before he’s fully established, but risk losing your allies in the process.”\n\nThe Speedrun Mechanics\nIf Players Choose the Speedrun Path: The PCs must gather minimum 6 Anchor Tags (out of possible 10) to safely bring Danny and Pierce into the final confrontation. Each tag represents evidence, emotional support, or preparation that will help the reformed Icons resist Rex’s influence.\n\nAnchor Tag Opportunities (Players choose which to pursue):\n\n1. “Danny’s New Material”-2 - Help Danny workshop comedy that shows strength through vulnerability\n2. “Pierce’s Retraction Papers” - Assist Pierce in formally retracting his harmful research\n3. “Theater District Testimonials”-2 - Gather stories from people Danny helped (post-redemption)\n4. “Student Recovery Stories”-2 - Document students recovering from Pierce’s program\n5. “Mama Jay’s Blessing” - Earn House Rainbow’s formal support and protection\n6. “Understanding Rex’s Victims” - Interview families affected by Rex’s Hero Training\n7. “Academic Allies Letter”-2 - Get Dr. Vasquez and other faculty to support Pierce’s reformation\n8. “Comedy Community Acceptance” - Secure public forgiveness and support for Danny\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches\n10. “Shared Trauma Bond”-2 - Facilitate healing conversation between Danny and Pierce\n\nTime Pressure: Each Anchor Tag investigation takes approximately 30-45 minutes of gameplay. Players can pursue as many as they want, but:\n\n• Every 2 tags gathered = Rex enrolls 100 more children\n• After 6 tags gathered (minimum safe threshold), Rex holds his first “graduation ceremony”\n• After 10 tags gathered (maximum), Rex’s influence is significantly entrenched\nThe Gamble:\n\n• 6+ Anchor Tags: Danny and Pierce are stable. They act as helpful NPCs during the Rex fight, providing tactical advantages and cannot be turned.\n• 4-5 Anchor Tags: Danny and Pierce are shaky. Rex can attempt to turn them during combat (opposed Talk it Out checks).\n• 0-3 Anchor Tags: High risk. Rex WILL turn Pierce back to Ignorance during the fight, creating a two-phase boss battle (Rex + Pierce together, then Rex alone after Pierce is re-defeated).\n\nDanny and Pierce as Speedrun Assists (if properly anchored)\nDanny’s Support Abilities:\n\n• “Read the Room” - Uses performer instinct to identify Rex’s tells and vulnerabilities (gives PCs +1 to Get a Clue about Rex)\n• “Heckler’s Advantage” - Can distract Rex with cutting observations about his hypocrisy (-1 to Rex’s Power on his next attack)\n• “Comedy Timing” - Once per fight, can create perfect opening for PC’s Rainbow Flash attack (+2 tiers to one Slay attempt)\n\nPierce’s Support Abilities:\n\n• “Clinical Analysis” - Identifies Rex’s psychological defense mechanisms (reveals one Ignorance vulnerability)\n• “Counter-Evidence” - Can refute Rex’s claims about “proper” development with actual research (-2 to Rex’s ideological attacks)\n• “Therapeutic Intervention” - Once per fight, can assist a PC in resisting Rex’s influence (+2 to one Resist attempt)\n\nIf Rex Turns Pierce (4-5 Anchor Tags scenario): Rex uses a Hard Move called “The Expert Agrees With Me” where he appeals to Pierce’s need for professional validation. Pierce must make an opposed Talk it Out check against Rex’s rhetoric. If Pierce fails:\n\n• He doesn’t become fully evil, but becomes confused-3 and begins “helping” Rex with “better methods”\n• PCs must spend actions either protecting Pierce from his own actions or re-convincing him\n• Adds significant chaos to the encounter without making Pierce a full enemy If Pierce Fully Reverts (0-3 Anchor Tags scenario): Rex’s move “Academic Validation” completely flips Pierce back to Ignorance. Pierce regains his Star of Ignorance visor and begins actively assisting Rex:\n\n• Phase 1: Fight Rex + Pierce simultaneously (both at reduced power)\n• Phase 2: After re-defeating Pierce, face Rex alone (now at full power and angry)\n• Danny, if present, is devastated and his support abilities are reduced by half",
+        "tags": [
+          "Danny's New Material",
+          "Pierce's Retraction Papers",
+          "Theater District Testimonials",
+          "Student Recovery Stories",
+          "Mama Jay's Blessing",
+          "Understanding Rex's Victims",
+          "Academic Allies Letter",
+          "Comedy Community Acceptance",
+          "Mental Health Evidence",
+          "Shared Trauma Bond"
+        ],
+        "mcGuide": {
+          "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask what the allies would need in order to face Rex safely."
+            }
+          ],
+          "importantNPCNotes": "Let Danny and Pierce name different fears. Make the cost of the shortcut clear before anyone commits."
+        },
+        "anchorIds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "B": {
+        "number": 1,
+        "name": "Mixed A, “One Chair Empty”",
+        "location": "cafe-greenwich",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "danny-carbone",
+          "dr-jeremiah-pierce",
+          "mama-jay"
+        ],
+        "content": "Trigger: Danny Redeemed, Pierce Partial\nLocation: Café Greenwich, after closing\n\nThe back room was set for two reformed Icons. Only one chair is filled. Danny has pushed the tables together and covered them in index cards, half of them crossed out. Mama Jay’s phone sits in the middle on speaker, the call timer running. On the other end, someone is breathing and not talking.\n\nRead to Players: “The television is muted, but you don’t need sound. Rex Morrison, in red, white and blue, lifts a little girl onto his shoulder while three hundred children cheer. The caption reads LOCAL LEGEND OPENS HERO ACADEMY. Danny hasn’t looked away from it in four minutes.”\n\nDanny’s Reaction: “I used to kill with a room like that. You find what they’re scared of, you say it loud, and they love you for it. He’s doing my act.” He squares the index cards. “Except his audience can’t leave at intermission. They’re eight.”\n\nPierce on the Phone: “I can give you one thing. I will not stand in a room with that man.\nWhen I was certain, I was very convincing, and I am not yet sure I’ve stopped being certain.”\n\nPierce’s One Piece of Intelligence: “Watch for the second adult. A beloved figure rarely does the correcting himself. He supplies the warmth. Someone else supplies the consequences. If you only watch Rex, you will find nothing.” He hangs up before anyone can thank him.\n\nMama Jay’s Challenge: “You’ve got one who’s ready to walk in with you and one who’s hiding under the covers. Don’t go dragging that man out, sugar. Hiding’s sometimes the smartest thing a healing person can do. But that means Danny’s carrying this alone, and somebody has to carry Danny.”\n\nThe Choice: Bring Danny as support, or leave him safe at the café as an advisor. There is no speedrun.\n\nMechanics\n\n• Danny in the field: He has all three support abilities from 1A.\n• Keeping him steady: Before Scene 4, the PCs can Care for Danny, or complete Anchor Tag 1 or 3. If they do neither, Rex’s “you know what it’s like” appeal forces an opposed Talk it Out check, and failure leaves Danny confused-3.\n• Pierce’s clue: The first time the PCs look for Rex’s lieutenants, they gain +1 to Get a Clue.\n• Carry forward: If the PCs send Pierce proof of harm after Scene 3, he calls back and grants one use of Counter-Evidence during Scene 4.\n\nAvailable anchor investigations\n1. “Danny’s New Material”-2 - Help Danny workshop comedy that shows strength through vulnerability\n3. “Theater District Testimonials”-2 - Gather stories from people Danny helped (post-redemption)",
+        "tags": [
+          "Danny's New Material",
+          "Theater District Testimonials"
+        ],
+        "mcGuide": {
+          "pacingTips": "Let the group choose whether Danny goes with them. Return to Pierce’s clue during the investigation.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Bring Danny as support, or leave him safe at the café as an advisor. There is no speedrun."
+            }
+          ],
+          "importantNPCNotes": "• Danny in the field: He has all three support abilities from 1A.\n• Keeping him steady: Before Scene 4, the PCs can Care for Danny, or complete Anchor Tag 1 or 3. If they do neither, Rex’s “you know what it’s like” appeal forces an opposed Talk it Out check, and failure leaves Danny confused-3.\n• Pierce’s clue: The first time the PCs look for Rex’s lieutenants, they gain +1 to Get a Clue.\n• Carry forward: If the PCs send Pierce proof of harm after Scene 3, he calls back and grants one use of Counter-Evidence during Scene 4."
+        },
+        "anchorIds": [
+          0,
+          2
+        ],
+        "rules": "• Danny in the field: He has all three support abilities from 1A.\n• Keeping him steady: Before Scene 4, the PCs can Care for Danny, or complete Anchor Tag 1 or 3. If they do neither, Rex’s “you know what it’s like” appeal forces an opposed Talk it Out check, and failure leaves Danny confused-3.\n• Pierce’s clue: The first time the PCs look for Rex’s lieutenants, they gain +1 to Get a Clue.\n• Carry forward: If the PCs send Pierce proof of harm after Scene 3, he calls back and grants one use of Counter-Evidence during Scene 4."
+      },
+      "C": {
+        "number": 1,
+        "name": "Difficult A, “The Leak”",
+        "location": "theater-district",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "danny-carbone",
+          "mama-jay"
+        ],
+        "content": "Trigger: Danny Redeemed, Pierce Failed\nLocation: Theater District, behind a shuttered comedy club\n\nDanny won’t meet at the café. He picks a loading dock that smells of rain and old beer, under a torn poster with his own face on it. He checks both ends of the alley before he speaks.\n\nRead to Players: “Danny holds out his phone. It’s a photo of Rex leaving a restaurant, laughing, one hand on the shoulder of a thin man in a tweed jacket. You know that jacket.\nUnder the man’s arm is a thick folder, and the tab has your team’s name on it.”\n\nDanny’s Reaction: “He’s been taking notes on you since the day you beat him. How you talk.\nWhich one of you goes soft first. What you said to me that got through.” His voice drops.\n“Rex is going to know the speech before you give it.”\n\nDanny’s Offer: “I want to come. I also know I’m the weak spot. Rex and I want the same thing, a room that claps. If I start agreeing with him, don’t argue with me. Just remind me who was in the front row the night I stopped.”\n\nMama Jay’s Challenge: “With two of them healing, they can hold each other up. With one, Rex only has to get him alone. You take that boy, you don’t let him out of your sight.”\n\nThe Choice: Attempt the solo speedrun with Danny, or go without him and investigate at a normal pace.\nMechanics\n\n• Anchor Tags available: 1, 3, 5, 6, 8 and 9. Tags that need Pierce are gone. Danny needs 5 of these 6 to be stable.\n• 3 or 4 tags: Danny is shaky, and Rex can try to turn him with an opposed Talk it Out check.\n• 0 to 2 tags: Danny freezes when Rex calls his name and needs a PC to Care for him before he can act.\n• The leak: Once per scene, Rex may counter a PC’s opening argument before it lands (-2 to that attempt). A PC who tries an approach they have never used before avoids this.\n• Pierce in Scene 4: He stands at Rex’s side as advisor, giving Rex +1 to ideological attacks. He does not fight. His Ignorance can be challenged (limit 4).\n\nAvailable anchor investigations\n1. “Danny’s New Material”-2 - Help Danny workshop comedy that shows strength through vulnerability\n3. “Theater District Testimonials”-2 - Gather stories from people Danny helped (post-redemption)\n5. “Mama Jay’s Blessing” - Earn House Rainbow’s formal support and protection\n6. “Understanding Rex’s Victims” - Interview families affected by Rex’s Hero Training\n8. “Comedy Community Acceptance” - Secure public forgiveness and support for Danny\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches",
+        "tags": [
+          "Danny's New Material",
+          "Theater District Testimonials",
+          "Mama Jay's Blessing",
+          "Understanding Rex's Victims",
+          "Comedy Community Acceptance",
+          "Mental Health Evidence"
+        ],
+        "mcGuide": {
+          "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Attempt the solo speedrun with Danny, or go without him and investigate at a normal pace."
+            }
+          ],
+          "importantNPCNotes": "• Anchor Tags available: 1, 3, 5, 6, 8 and 9. Tags that need Pierce are gone. Danny needs 5 of these 6 to be stable.\n• 3 or 4 tags: Danny is shaky, and Rex can try to turn him with an opposed Talk it Out check.\n• 0 to 2 tags: Danny freezes when Rex calls his name and needs a PC to Care for him before he can act.\n• The leak: Once per scene, Rex may counter a PC’s opening argument before it lands (-2 to that attempt). A PC who tries an approach they have never used before avoids this.\n• Pierce in Scene 4: He stands at Rex’s side as advisor, giving Rex +1 to ideological attacks. He does not fight. His Ignorance can be challenged (limit 4)."
+        },
+        "anchorIds": [
+          0,
+          2,
+          4,
+          5,
+          7,
+          8
+        ],
+        "rules": "• Anchor Tags available: 1, 3, 5, 6, 8 and 9. Tags that need Pierce are gone. Danny needs 5 of these 6 to be stable.\n• 3 or 4 tags: Danny is shaky, and Rex can try to turn him with an opposed Talk it Out check.\n• 0 to 2 tags: Danny freezes when Rex calls his name and needs a PC to Care for him before he can act.\n• The leak: Once per scene, Rex may counter a PC’s opening argument before it lands (-2 to that attempt). A PC who tries an approach they have never used before avoids this.\n• Pierce in Scene 4: He stands at Rex’s side as advisor, giving Rex +1 to ideological attacks. He does not fight. His Ignorance can be challenged (limit 4)."
+      },
+      "D": {
+        "number": 1,
+        "name": "Mixed B, “The Literature Review”",
+        "location": "university-campus",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "dr-jeremiah-pierce",
+          "mama-jay"
+        ],
+        "content": "Trigger: Danny Partial, Pierce Redeemed\nLocation: University campus, Pierce’s office\n\nPierce has not slept. Every surface holds a printout of a Rex interview, color coded in four inks. A whiteboard maps phrases to techniques with careful arrows. In one corner, a mug of tea has grown a skin.\n\nRead to Players: “Pierce presses play. Rex’s voice fills the small office: ‘Every kid already knows who they are. We just help them stop asking.’ Pierce pauses it, rewinds, and plays it again. The second time, he mouths the words along. Then he notices himself doing it and shuts the laptop.”\n\nPierce’s Assessment: “I wrote a sentence almost identical to that one. Mine had footnotes.\nHis has a theme song, which I regret to say is far more effective.”\n\nDanny’s Absence: Danny answers one text: “not ready. if i hear a crowd like that i don’t know which side of it i’m on. sorry.” A second arrives an hour later: “ask the parents what their kids stopped doing. that’s where it shows.”\n\nMama Jay’s Challenge: “The doctor can tell you how the trap is built. He can’t tell you how it feels from inside the laugh. That part you’ll have to learn yourselves, and it’ll take longer.”\n\nThe Choice: Prepare Pierce thoroughly for a speedrun, or take his research and leave him out of the fight.\n\nMechanics\n• Anchor Tags required: 8 instead of 6. Danny’s tags (1, 3, 8 and 10) are unavailable, so add the four below, for 10 possible.\n• New tag A, “Office Hours”: Pierce apologizes in person to a former subject, on the subject’s terms.\n• New tag B, “Peer Review”: Outside experts check Pierce’s counter-evidence.\n• New tag C, “Saying It Plainly”: Pierce practices admitting fault without jargon.\n• New tag D, “What Stopped”: Follow Danny’s text and ask parents what their children no longer do.\n• 6 or 7 tags: Pierce is shaky and Rex can attempt to turn him. 0 to 5 tags: Pierce reverts, using 1A’s Phase 1 and Phase 2.\n• Cold preparation: Each tag takes about 45 minutes, the top of 1A’s range.\n\nAvailable anchor investigations\n2. “Pierce’s Retraction Papers” - Assist Pierce in formally retracting his harmful research\n4. “Student Recovery Stories”-2 - Document students recovering from Pierce’s program\n5. “Mama Jay’s Blessing” - Earn House Rainbow’s formal support and protection\n6. “Understanding Rex’s Victims” - Interview families affected by Rex’s Hero Training\n7. “Academic Allies Letter”-2 - Get Dr. Vasquez and other faculty to support Pierce’s reformation\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches",
+        "tags": [
+          "Pierce's Retraction Papers",
+          "Student Recovery Stories",
+          "Mama Jay's Blessing",
+          "Understanding Rex's Victims",
+          "Academic Allies Letter",
+          "Mental Health Evidence",
+          "Office Hours",
+          "Peer Review",
+          "Saying It Plainly",
+          "What Stopped"
+        ],
+        "mcGuide": {
+          "pacingTips": "Allow about 45 minutes per anchor in the fiction.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Prepare Pierce thoroughly for a speedrun, or take his research and leave him out of the fight."
+            }
+          ],
+          "importantNPCNotes": "• Anchor Tags required: 8 instead of 6. Danny’s tags (1, 3, 8 and 10) are unavailable, so add the four below, for 10 possible.\n• New tag A, “Office Hours”: Pierce apologizes in person to a former subject, on the subject’s terms.\n• New tag B, “Peer Review”: Outside experts check Pierce’s counter-evidence.\n• New tag C, “Saying It Plainly”: Pierce practices admitting fault without jargon.\n• New tag D, “What Stopped”: Follow Danny’s text and ask parents what their children no longer do.\n• 6 or 7 tags: Pierce is shaky and Rex can attempt to turn him. 0 to 5 tags: Pierce reverts, using 1A’s Phase 1 and Phase 2.\n• Cold preparation: Each tag takes about 45 minutes, the top of 1A’s range."
+        },
+        "anchorIds": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          11,
+          12,
+          13
+        ],
+        "rules": "• Anchor Tags required: 8 instead of 6. Danny’s tags (1, 3, 8 and 10) are unavailable, so add the four below, for 10 possible.\n• New tag A, “Office Hours”: Pierce apologizes in person to a former subject, on the subject’s terms.\n• New tag B, “Peer Review”: Outside experts check Pierce’s counter-evidence.\n• New tag C, “Saying It Plainly”: Pierce practices admitting fault without jargon.\n• New tag D, “What Stopped”: Follow Danny’s text and ask parents what their children no longer do.\n• 6 or 7 tags: Pierce is shaky and Rex can attempt to turn him. 0 to 5 tags: Pierce reverts, using 1A’s Phase 1 and Phase 2.\n• Cold preparation: Each tag takes about 45 minutes, the top of 1A’s range."
+      },
+      "E": {
+        "number": 1,
+        "name": "Neutral, “Separate Tables”",
+        "location": "cafe-greenwich",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "danny-carbone",
+          "dr-jeremiah-pierce"
+        ],
+        "content": "Trigger: Danny Partial, Pierce Partial\nLocation: Café Greenwich\n\nThey arrived eleven minutes apart. Danny took the booth by the door. Pierce took the table by the kitchen. Each sits facing away from the other, and Mama Jay has been walking coffee between them like a diplomat at a very small peace summit.\n\nRead to Players: “Rex appears on the television. ‘Some folks tried to tear down two friends of mine,’ he says, ‘a funny man and a smart man. Fellas, my door is open.’ In the booth, Danny stops stirring. By the kitchen, Pierce takes off his glasses. Neither one looks at you.”\n\nDanny: “That’s a nice invite. Been a while since I got one.”\n\nPierce: “It is a transparent recruitment appeal.” A long pause. “It is also rather well constructed.”\n\nMama Jay’s Challenge: “You see that? He didn’t even have to show up. You can go ask them to stand with you, or you can let them be. But ask badly and you’ll push them right through that open door.”\n\nThe Choice: Recruit Danny, Pierce, both, or neither.\n\nMechanics\n\n• Recruiting: Each requires a difficult Talk it Out check. A miss means he leaves and stops answering until a PC Cares for him.\n• What persuades Danny: Honesty about the risk. Flattery reminds him of Rex.\n• What persuades Pierce: A clearly limited role that he can refuse at any point.\n• Preparation: A recruit needs 4 Anchor Tags of his own to be stable, or 7 total for both, including Tag 10. Below that, Rex can try to turn him.\n• Going alone: No penalty now. After Scene 3, a PC can check in on either man. Doing so keeps him from appearing beside Rex in Scene 4.\n\nAvailable anchor investigations\n1. “Danny’s New Material”-2 - Help Danny workshop comedy that shows strength through vulnerability\n2. “Pierce’s Retraction Papers” - Assist Pierce in formally retracting his harmful research\n3. “Theater District Testimonials”-2 - Gather stories from people Danny helped (post-redemption)\n4. “Student Recovery Stories”-2 - Document students recovering from Pierce’s program\n5. “Mama Jay’s Blessing” - Earn House Rainbow’s formal support and protection\n6. “Understanding Rex’s Victims” - Interview families affected by Rex’s Hero Training\n7. “Academic Allies Letter”-2 - Get Dr. Vasquez and other faculty to support Pierce’s reformation\n8. “Comedy Community Acceptance” - Secure public forgiveness and support for Danny\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches\n10. “Shared Trauma Bond”-2 - Facilitate healing conversation between Danny and Pierce",
+        "tags": [
+          "Danny's New Material",
+          "Pierce's Retraction Papers",
+          "Theater District Testimonials",
+          "Student Recovery Stories",
+          "Mama Jay's Blessing",
+          "Understanding Rex's Victims",
+          "Academic Allies Letter",
+          "Comedy Community Acceptance",
+          "Mental Health Evidence",
+          "Shared Trauma Bond"
+        ],
+        "mcGuide": {
+          "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Recruit Danny, Pierce, both, or neither."
+            }
+          ],
+          "importantNPCNotes": "• Recruiting: Each requires a difficult Talk it Out check. A miss means he leaves and stops answering until a PC Cares for him.\n• What persuades Danny: Honesty about the risk. Flattery reminds him of Rex.\n• What persuades Pierce: A clearly limited role that he can refuse at any point.\n• Preparation: A recruit needs 4 Anchor Tags of his own to be stable, or 7 total for both, including Tag 10. Below that, Rex can try to turn him.\n• Going alone: No penalty now. After Scene 3, a PC can check in on either man. Doing so keeps him from appearing beside Rex in Scene 4."
+        },
+        "anchorIds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rules": "• Recruiting: Each requires a difficult Talk it Out check. A miss means he leaves and stops answering until a PC Cares for him.\n• What persuades Danny: Honesty about the risk. Flattery reminds him of Rex.\n• What persuades Pierce: A clearly limited role that he can refuse at any point.\n• Preparation: A recruit needs 4 Anchor Tags of his own to be stable, or 7 total for both, including Tag 10. Below that, Rex can try to turn him.\n• Going alone: No penalty now. After Scene 3, a PC can check in on either man. Doing so keeps him from appearing beside Rex in Scene 4."
+      },
+      "F": {
+        "number": 1,
+        "name": "Difficult B, “Credentials”",
+        "location": "media-report",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "danny-carbone"
+        ],
+        "content": "Trigger: Danny Partial, Pierce Failed\nLocation: Wherever the PCs happen to be when the news breaks\n\nThe news finds them mid-errand: a laundromat television, a bus shelter screen, three phones buzzing at once. It is an ordinary afternoon until it isn’t.\n\nRead to Players: “‘Hero Training Academy now has science on its side,’ the anchor says. Dr.\nPierce stands at a podium beside Rex, pressed and rested, the Star on his visor catching the camera lights. ‘What parents have always sensed,’ Pierce says, ‘we can now measure.’ Behind him, Rex nods as if he understood every word.”\n\nDanny’s Call: It is 2 p.m. and he sounds like it’s 4 a.m. “You seeing this? Don’t come get me.\nI mean it. I’ve been writing jokes for the last hour and they’re all his kind.” A breath. “He’s got a chart. People believe a chart. Get something better than a chart.” The line goes dead.\n\nMama Jay’s Challenge: “That man just handed Rex a white coat. You can chase the doctor or you can chase the children, and the clock’s running on both.”\n\nThe Choice: Publicly challenge Pierce’s claims first, or go straight to the academy.\n\nMechanics\n\n• No speedrun and no allies.\n• Credibility: Until it is answered, parents treat the academy as expert approved (-1 to Talk it Out with parents).\n• Answering it: Completing Anchor Tag 7 or 9 as an ordinary investigation removes the penalty.\n• Cost of delay: Each of those investigations lets Rex enroll 50 more children.\n• Danny: A PC who calls back and Cares for him gets one warning about Rex’s opening move (+1 to the first Resist in Scene 4).\n• Pierce in Scene 4: He fights beside Rex, using the combined encounter in Phase 1.5.\n\nAvailable anchor investigations\n7. “Academic Allies Letter”-2 - Get Dr. Vasquez and other faculty to support Pierce’s reformation\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches",
+        "tags": [
+          "Academic Allies Letter",
+          "Mental Health Evidence"
+        ],
+        "mcGuide": {
+          "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Publicly challenge Pierce’s claims first, or go straight to the academy."
+            }
+          ],
+          "importantNPCNotes": "• No speedrun and no allies.\n• Credibility: Until it is answered, parents treat the academy as expert approved (-1 to Talk it Out with parents).\n• Answering it: Completing Anchor Tag 7 or 9 as an ordinary investigation removes the penalty.\n• Cost of delay: Each of those investigations lets Rex enroll 50 more children.\n• Danny: A PC who calls back and Cares for him gets one warning about Rex’s opening move (+1 to the first Resist in Scene 4).\n• Pierce in Scene 4: He fights beside Rex, using the combined encounter in Phase 1.5."
+        },
+        "anchorIds": [
+          6,
+          8
+        ],
+        "rules": "• No speedrun and no allies.\n• Credibility: Until it is answered, parents treat the academy as expert approved (-1 to Talk it Out with parents).\n• Answering it: Completing Anchor Tag 7 or 9 as an ordinary investigation removes the penalty.\n• Cost of delay: Each of those investigations lets Rex enroll 50 more children.\n• Danny: A PC who calls back and Cares for him gets one warning about Rex’s opening move (+1 to the first Resist in Scene 4).\n• Pierce in Scene 4: He fights beside Rex, using the combined encounter in Phase 1.5."
+      },
+      "G": {
+        "number": 1,
+        "name": "Difficult C, “The Warm-Up Act”",
+        "location": "university-campus",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "dr-jeremiah-pierce"
+        ],
+        "content": "Trigger: Danny Failed, Pierce Redeemed\nLocation: University campus, a lecture hall at night\n\nPierce has locked both doors and lowered the projector screen. He sits in the third row, not at the lectern. He says he no longer trusts how he sounds up there.\n\nRead to Players: “The video is shaky, filmed from a parent’s lap. Danny bounds across the academy floor in a cape two sizes too big, tripping over it on purpose. The children shriek with laughter. Then he does a voice, a wobbly, unsure little voice asking which toys it’s allowed to like, and they laugh at that too. One child laughs a second late, after looking around.”\n\nPierce’s Assessment: “Rex tells them what to admire. Danny teaches them what to mock.\nThe second lesson is the durable one.” He stops the video. “Watch his face when the laugh comes. He looks ill. I believe some part of him is still the man you reached.”\n\nMama Jay’s Challenge: “You reached that boy once and it didn’t hold. That ain’t the same as it never happened. But don’t you get so busy saving him that you forget who he’s performing for.”\n\nThe Choice: Speedrun with Pierce and plan to rescue Danny, or set Danny aside until Rex is beaten.\n\nMechanics\n\n• Anchor Tags available: 2, 4, 5, 6, 7 and 9. Pierce needs 5 of these 6 to be stable. At 3 or 4 he is shaky. At 0 to 2 he reverts.\n• Danny in Scene 4: He warms up the crowd for Rex. While he performs, Rex gets +1 to Media Spin.\n• Rescuing him: Three successes, from any mix of Talk it Out, Be Vulnerable and Care, spread across the fight. Pierce may supply one.\n• If rescued: He leaves the stage and Rex loses the bonus. He is too shaken to use support abilities.\n• If ignored: He can be approached again in the aftermath.\n\nAvailable anchor investigations\n2. “Pierce’s Retraction Papers” - Assist Pierce in formally retracting his harmful research\n4. “Student Recovery Stories”-2 - Document students recovering from Pierce’s program\n5. “Mama Jay’s Blessing” - Earn House Rainbow’s formal support and protection\n6. “Understanding Rex’s Victims” - Interview families affected by Rex’s Hero Training\n7. “Academic Allies Letter”-2 - Get Dr. Vasquez and other faculty to support Pierce’s reformation\n9. “Mental Health Evidence” - Compile research showing harm of conversion therapy approaches",
+        "tags": [
+          "Pierce's Retraction Papers",
+          "Student Recovery Stories",
+          "Mama Jay's Blessing",
+          "Understanding Rex's Victims",
+          "Academic Allies Letter",
+          "Mental Health Evidence"
+        ],
+        "mcGuide": {
+          "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Speedrun with Pierce and plan to rescue Danny, or set Danny aside until Rex is beaten."
+            }
+          ],
+          "importantNPCNotes": "• Anchor Tags available: 2, 4, 5, 6, 7 and 9. Pierce needs 5 of these 6 to be stable. At 3 or 4 he is shaky. At 0 to 2 he reverts.\n• Danny in Scene 4: He warms up the crowd for Rex. While he performs, Rex gets +1 to Media Spin.\n• Rescuing him: Three successes, from any mix of Talk it Out, Be Vulnerable and Care, spread across the fight. Pierce may supply one.\n• If rescued: He leaves the stage and Rex loses the bonus. He is too shaken to use support abilities.\n• If ignored: He can be approached again in the aftermath."
+        },
+        "anchorIds": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          8
+        ],
+        "rules": "• Anchor Tags available: 2, 4, 5, 6, 7 and 9. Pierce needs 5 of these 6 to be stable. At 3 or 4 he is shaky. At 0 to 2 he reverts.\n• Danny in Scene 4: He warms up the crowd for Rex. While he performs, Rex gets +1 to Media Spin.\n• Rescuing him: Three successes, from any mix of Talk it Out, Be Vulnerable and Care, spread across the fight. Pierce may supply one.\n• If rescued: He leaves the stage and Rex loses the bonus. He is too shaken to use support abilities.\n• If ignored: He can be approached again in the aftermath."
+      },
+      "H": {
+        "number": 1,
+        "name": "Difficult D, “Unsigned”",
+        "location": "anonymous-tip",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "riley-chen",
+          "professor-elena-vasquez"
+        ],
+        "content": "Trigger: Danny Failed, Pierce Partial\nLocation: House Rainbow, front step\nThe envelope has no stamp. Inside are a photocopied staff schedule, a thumb drive and a note in block capitals: THEY ARE BOTH INSIDE. ONE OF THEM WANTS OUT. I CAN’T SAY WHICH.\n\nRead to Players: “The drive holds one audio file. Danny is rehearsing, running the same punchline again and again, brighter every time. Underneath, barely audible, another man says, ‘I am not certain the data supports that.’ Rex answers, warm as anything: ‘Then be certain, Doc. The kids need you certain.’ A long silence. ‘Of course,’ says Pierce.”\n\nThe Source: Riley Chen or Dr. Vasquez, at the MC’s choice. They will meet once, briefly. “I have a job and a family. I can give you the schedule. I can’t stand next to you.”\n\nMama Jay’s Challenge: “No cavalry this time. Just you. But listen to that tape again. A man who says he’s not certain has left a window cracked.”\n\nThe Choice: Try to reach Pierce quietly before Saturday, or spend the time on the families.\n\nMechanics\n\n• No allies and no speedrun. Rex is at full strength.\n• The schedule: +1 to any Get a Clue about timing or access.\n• The cracked window: A difficult Talk it Out check, away from Rex, persuades Pierce to stay away from the ceremony. On a miss, Rex learns the PCs have a source.\n• Danny in Scene 4: He performs for Rex, giving +1 to Media Spin.\n• Pierce in Scene 4: Unless persuaded, he advises from the platform (+1 to ideological attacks) and does not fight.",
+        "tags": [
+          "Staff Schedule",
+          "Anonymous Tip"
+        ],
+        "mcGuide": {
+          "pacingTips": "Give the players time to protect the sender before asking who they approach.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Try to reach Pierce quietly before Saturday, or spend the time on the families."
+            }
+          ],
+          "importantNPCNotes": "• No allies and no speedrun. Rex is at full strength.\n• The schedule: +1 to any Get a Clue about timing or access.\n• The cracked window: A difficult Talk it Out check, away from Rex, persuades Pierce to stay away from the ceremony. On a miss, Rex learns the PCs have a source.\n• Danny in Scene 4: He performs for Rex, giving +1 to Media Spin.\n• Pierce in Scene 4: Unless persuaded, he advises from the platform (+1 to ideological attacks) and does not fight."
+        },
+        "anchorIds": [],
+        "rules": "• No allies and no speedrun. Rex is at full strength.\n• The schedule: +1 to any Get a Clue about timing or access.\n• The cracked window: A difficult Talk it Out check, away from Rex, persuades Pierce to stay away from the ceremony. On a miss, Rex learns the PCs have a source.\n• Danny in Scene 4: He performs for Rex, giving +1 to Media Spin.\n• Pierce in Scene 4: Unless persuaded, he advises from the platform (+1 to ideological attacks) and does not fight."
+      },
+      "I": {
+        "number": 1,
+        "name": "Worst Case, “House Meeting”",
+        "location": "house-rainbow",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "mama-jay"
+        ],
+        "content": "Trigger: Danny Failed, Pierce Failed\nLocation: House Rainbow, emergency session\n\nEvery chair is taken and people line the stairs. Nobody has put music on. A parent you don’t know sits at the kitchen table holding a child’s academy jacket in her lap.\n\nRead to Players: “The billboard footage plays on someone’s propped-up tablet. Three faces, forty feet high. Rex in the center: STRENGTH. Danny grinning on the left: JOY. Pierce on the right: SCIENCE. Underneath, in red, white and blue: EVERYTHING YOUR CHILD NEEDS.”\n\nThe Parent: “My daughter laughs at the funny one, believes the doctor, and wants to be the big one. What am I supposed to compete with?”\nMama Jay’s Challenge: She takes a long time to stand. “I won’t sugar it, sugar. We lost two, and they took what they learned from us with them. You don’t have to win all of it Saturday.\nGet those babies one true thing to hold on to.”\n\nThe Choice: Split the three apart before Saturday, or face them together.\n\nMechanics\n\n• No allies and no speedrun.\n• Splitting them: Each successful investigation can keep one of Danny or Pierce from the stadium (discredit the research, or cancel the show by winning over its audience). Each takes a scene, and Rex enrolls 100 more children.\n• Facing all three: Run Phase 1.5, with Danny adding +1 to Media Spin. Danny’s Ignorance limit is 4 and he can be challenged separately.\n• In sequence: For smaller groups, face Danny, then Pierce, then Rex, with a short breather to Care between each.\n• Partial victory: If the PCs protect the children and keep public trust, count that as a success even if Rex escapes.",
+        "tags": [
+          "Billboard Footage",
+          "Academy Jacket"
+        ],
+        "mcGuide": {
+          "pacingTips": "Use this opening’s support limits. The Academy remains an investigation route.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Split the three apart before Saturday, or face them together."
+            }
+          ],
+          "importantNPCNotes": "• No allies and no speedrun.\n• Splitting them: Each successful investigation can keep one of Danny or Pierce from the stadium (discredit the research, or cancel the show by winning over its audience). Each takes a scene, and Rex enrolls 100 more children.\n• Facing all three: Run Phase 1.5, with Danny adding +1 to Media Spin. Danny’s Ignorance limit is 4 and he can be challenged separately.\n• In sequence: For smaller groups, face Danny, then Pierce, then Rex, with a short breather to Care between each.\n• Partial victory: If the PCs protect the children and keep public trust, count that as a success even if Rex escapes."
+        },
+        "anchorIds": [],
+        "rules": "• No allies and no speedrun.\n• Splitting them: Each successful investigation can keep one of Danny or Pierce from the stadium (discredit the research, or cancel the show by winning over its audience). Each takes a scene, and Rex enrolls 100 more children.\n• Facing all three: Run Phase 1.5, with Danny adding +1 to Media Spin. Danny’s Ignorance limit is 4 and he can be challenged separately.\n• In sequence: For smaller groups, face Danny, then Pierce, then Rex, with a short breather to Care between each.\n• Partial victory: If the PCs protect the children and keep public trust, count that as a success even if Rex escapes."
+      }
+    },
+    "anchors": [
+      "Danny's New Material",
+      "Pierce's Retraction Papers",
+      "Theater District Testimonials",
+      "Student Recovery Stories",
+      "Mama Jay's Blessing",
+      "Understanding Rex's Victims",
+      "Academic Allies Letter",
+      "Comedy Community Acceptance",
+      "Mental Health Evidence",
+      "Shared Trauma Bond",
+      "Office Hours",
+      "Peer Review",
+      "Saying It Plainly",
+      "What Stopped"
+    ],
+    "support": [
+      "Danny's Support Abilities:\n\n\"Read the Room\" - Uses performer instinct to identify Rex's tells and vulnerabilities (gives PCs +1 to Get a Clue about Rex)\n\"Heckler's Advantage\" - Can distract Rex with cutting observations about his hypocrisy (-1 to Rex's Power on his next attack)\n\"Comedy Timing\" - Once per fight, can create perfect opening for PC's Rainbow Flash attack (+2 tiers to one Slay attempt)",
+      "Pierce's Support Abilities:\n\n\"Clinical Analysis\" - Identifies Rex's psychological defense mechanisms (reveals one Ignorance vulnerability)\n\"Counter-Evidence\" - Can refute Rex's claims about \"proper\" development with actual research (-2 to Rex's ideological attacks)\n\"Therapeutic Intervention\" - Once per fight, can assist a PC in resisting Rex's influence (+2 to one Resist attempt)"
+    ],
+    "appeal": [
+      "If Danny Is Present: \"Danny! Buddy! You get it, right? You know what it's like when the world tells you you're wrong for just being honest, for telling the truth as you see it. These people—\" gestures at PCs \"—they destroyed you for being real.\nDon't let them do it to you again.\"",
+      "If Pierce Is Present (And Vulnerable): \"Doctor Pierce. A man of SCIENCE. You understand that biology matters, that there are real, measurable differences we can't just wish away. You tried to help people accept reality and they vilified you for it. But I'm not afraid of the truth. Help me teach it to the next generation.\""
+    ],
+    "risk": [
+      "If Danny Present (4-5 Anchor Tags):\n\nRex's Manipulation Attempt: \"Danny, buddy, you KNOW what it's like to be torn down for telling the truth! Help me protect these kids from the same thing!\"\nDanny must make Talk it Out check (opposed by Rex)\nIf Danny fails: becomes confused-3, his support abilities stop working until PCs Care for him\nIf Danny succeeds: remains stable, his support continues",
+      "If Pierce Present (4-5 Anchor Tags):\n\nAcademic Validation Attack: \"Doctor Pierce, you're a SCIENTIST! Tell them—biology matters! These kids need STRUCTURE, not confusion!\"\nPierce must make Talk it Out check (opposed by Rex)\nIf Pierce fails: becomes questioning-his-reform-4, begins \"clinically agreeing\" with Rex\nIf Pierce succeeds: remains stable, can counter Rex's \"science\" claims effectively"
+    ],
+    "reversion": "If Pierce Fully Reverts (0-3 Anchor Tags):\n\nRex's \"The Expert Agrees With Me\" move triggers automatically\nPierce's Star of Ignorance reforms\nPhase 1 Battle Begins: Rex + Pierce vs. PCs\n\nPhase 1.5: If Pierce Reverts (The Worst Timeline)\nPIERCE + REX COMBINED ENCOUNTER\n\nIf Pierce fully reverts due to insufficient Anchor Tags, the fight becomes significantly more complex:\n\nPierce's Role in Combined Fight:\n\nProvides \"scientific justification\" for Rex's claims (+1 to Rex's ideological attacks) Creates Diagram Chain Constructs that categorize PCs as \"disordered\" (diagnosed-2) Uses Data Bombardment to overwhelm PCs while Rex physically attacks Attempts to \"therapeutically intervene\" with Danny if present (trying to re-convert him)\n\nCombined Tactics:\n\nRex handles physical combat while Pierce provides support and ideology\nThey coordinate: Pierce identifies psychological weaknesses, Rex exploits them\nEnvironmental advantage: Stadium + Academic Authority + Heroic Legacy = overwhelming\n\nDefeating Pierce (Again):\n\nMust damage his Ignorance separately from Rex's\nPierce's Ignorance Limit in this fight: 4 (reduced because he's supporting, not leading) When Pierce's Ignorance breaks, he doesn't enter Inner Space—he collapses, overwhelmed Danny (if present and stable) is devastated, may have breakdown\nRex becomes enraged: \"YOU'RE DESTROYING EVERYONE WHO TRIES TO HELP!\"\n\nPhase 2 Transition: After re-defeating Pierce, face Rex alone but now he's at full power AND furious. His Ignorance Limit increases by 2 and he gains new move: \"They Always Betray Me\" (can use any PC's past failures or doubts against them).",
+    "pierce": {
+      "name": "Dr. Jeremiah Pierce",
+      "type": "Supporting opponent",
+      "ignoranceLimit": 4,
+      "moves": [
+        {
+          "name": "Diagram Chain Constructs",
+          "effect": "Pierce attempts to categorize a hero.",
+          "statusApplied": [
+            "diagnosed-2"
+          ]
+        }
+      ],
+      "notes": "Reversion only. When he collapses, Rex gains 2 limit.",
+      "weaknesses": ""
+    }
+  }
+}

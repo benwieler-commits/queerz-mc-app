@@ -1,8 +1,31 @@
 const CACHE_PREFIX = 'queerz-mc-v';
-const CACHE_NAME = CACHE_PREFIX + '2.2.0-r5';
+const CACHE_NAME = CACHE_PREFIX + '2.2.0-r14';
 const urlsToCache = [
   './',
   './index.html',
+  './arc.js',
+  './dashboard.js',
+  './desk.js',
+  './downtime.js',
+  './encounters.js',
+  './round.js',
+  './rulings.js',
+  './weakness.js',
+  './shared/actions.js',
+  './shared/burnout.js',
+  './shared/downtime.js',
+  './shared/evolution.js',
+  './shared/jump.js',
+  './shared/move-rewards.js',
+  './shared/online.css',
+  './shared/progression.js',
+  './campaigns/campaign-chapter1-kaylin-vale.json',
+  './campaigns/jesters-last-laugh-campaign.json',
+  './campaigns/the-champions-last-stand-campaign.json',
+  './campaigns/the-moguls-empire-campaign.json',
+  './campaigns/the-professors-prescription-campaign.json',
+  './campaigns/the-titans-domain-campaign.json',
+
   './app.js',
   './styles.css',
   './campaign-manager-mc.js',

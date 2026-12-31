@@ -80,7 +80,7 @@ const server = http.createServer(async (req, res) => {
         } else if (suffix === 'html') {
             body = body.replace(/<script>[^]*?<\/script>/g, '');
             if (emulator && url.searchParams.get('play') === '1') {
-                body = body.replace('<body>', '<body><div role="note">Local rehearsal · Temporary sign-in · Media disabled</div>');
+                body = body.replace(/<body[^>]*>/, '$&<div role="note">Local rehearsal · Temporary sign-in · Media disabled</div>');
             } else {
                 body = body.replace('<head>', '<head><script src="/tests/client.js"></script>');
             }

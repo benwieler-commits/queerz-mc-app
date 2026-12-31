@@ -1,3 +1,4 @@
+import {sendPrivate, safeSnapshot} from './desk.js';
 // ================================
 // FIREBASE BROADCAST - MC APP
 // COMPLETE REWRITE - Proper Tag Formatting
@@ -258,7 +259,8 @@ export async function broadcast(payload) {
   patch.tagsOnly = !!payload.tagsOnly;
   patch.timestamp = Date.now();
   try {
-    await update(table.ref('mcBroadcast'), patch);
+    await sendPrivate(table,patch);
+    await update(table.ref('mcBroadcast'), JSON.parse(JSON.stringify(patch)));
     if (table !== activeTable) return;
     syncError('Broadcast failed', null);
   } catch (error) {
@@ -471,7 +473,7 @@ export function listenToPlayers(callback) {
   if (!table) return () => {};
   return table.listen(table.ref('playerCharacters'), snapshot => {
     syncError('Player list unavailable', null);
-    callback(snapshot.val() || {});
+    callback(safeSnapshot(snapshot.val() || {}));
   }, error => syncError('Player list unavailable', error));
 }
 
@@ -485,7 +487,7 @@ export function listenToPlayerRolls(uid, callback) {
   let first = true;
   return table.listen(source, snapshot => {
     syncError(label, null);
-    const data = snapshot.val() || {};
+    const data = safeSnapshot(snapshot.val() || {});
     const rolls = Object.values(data).filter(row => row && typeof row === 'object' && row.timestamp);
     if (data.timestamp && (data.total != null || data.roll != null)) {
       const { characterName, roll, total, result, move, modifier, timestamp } = data;
