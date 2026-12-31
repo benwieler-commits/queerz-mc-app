@@ -162,6 +162,37 @@ function escapeHtml(value) {
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// Connection markers are deliberately separate from the saved campaign.
+let connections = null;
+let linkedSheets = new Map();
+function presence(player) {
+    if (!activeTable || !player?.sessionId) return '';
+    if (!activeTable.online || !connections) return 'Checking';
+    const seat = linkedSheets.get(player.sessionId);
+    if (!seat || seat.characterId !== player.characterId) return 'Away';
+    if (!seat.tracksPresence) return 'Unverified';
+    const tabs = connections[player.sessionId] || {};
+    return Object.values(tabs).includes(player.characterId) ? 'Online' : 'Away';
+}
+const available = p => ['Online', 'Unverified'].includes(presence(p));
+function seatLabel(player) {
+    const state = presence(player);
+    return playerLabel(player) + (state ? ' · ' + state : '');
+}
+
+function refreshPresence() {
+    for (const badge of document.querySelectorAll('#spotlightPlayers .seat-state')) {
+        const state = presence(players[Number(badge.dataset.seat)]);
+        badge.textContent = state;
+        badge.dataset.state = state;
+        badge.hidden = !state;
+    }
+    syncSpotlight();
+    renderRequests();
+    renderPlayerOverview();
+}
+window.addEventListener('tableNetworkChanged', refreshPresence);
+
 function playerLabel(player) {
     if (!player.sessionId || !players.some(other => other !== player && other.name === player.name)) {
         return player.name;
@@ -214,7 +245,16 @@ function syncPlayer(uid, data) {
 
 function setupPlayerListener() {
     let first = true;
+    const table = activeTable;
+    table.listen(table.ref('presence'), snapshot => {
+        connections = snapshot.val() || {};
+        refreshPresence();
+    }, () => {
+        connections = null;
+        refreshPresence();
+    });
     listenToPlayers(roster => {
+        linkedSheets = new Map(Object.entries(roster));
         // An explicit leave removes the live seat, but not manual characters
         // or roll history already recorded in this table's log.
         const selected = players[activePlayerIndex];
@@ -345,6 +385,8 @@ function switchWorkspace(table, defaults) {
     desk('moveGuide').open = false;
     saveToLocalStorage();
     workspace = table ? 'queerz.' + table.uid + '.' + table.code + '.' : '';
+    connections = null;
+    linkedSheets.clear();
     rollSubscriptions.clear(); // The table has already detached all listeners.
     resetSyncStatus();
     openedAt = Date.now();
@@ -1818,7 +1860,7 @@ window.handleAftermathSelection = function(outcome) {
 function syncSpotlight() {
     syncSceneTags();
     const picker = desk('spotlightPicker');
-    const labels = players.map(playerLabel);
+    const labels = players.map(seatLabel);
     const rosterChanged = picker.options.length !== labels.length + 2 ||
         labels.some((name, index) => picker.options[index + 1]?.text !== name);
     if (rosterChanged) {
@@ -1827,7 +1869,7 @@ function syncSpotlight() {
             new Option('+ Add player…', 'add'));
     }
     picker.value = getSelectedPlayer() ? String(activePlayerIndex) : '';
-    picker.title = getSelectedPlayer() ? playerLabel(getSelectedPlayer()) : 'Choose who has the spotlight';
+    picker.title = getSelectedPlayer() ? seatLabel(getSelectedPlayer()) : 'Choose who has the spotlight';
     for (const clear of document.querySelectorAll('[data-clear-spotlight]')) {
         clear.disabled = !getSelectedPlayer();
     }
@@ -1954,6 +1996,12 @@ function renderPlayers() {
 
         playerBtn.innerHTML = `${escapeHtml(playerLabel(player))} <span class="remove-player" data-index="${index}">×</span>`;
 
+        const badge = document.createElement('span');
+        badge.className = 'seat-state';
+        badge.dataset.seat = String(index);
+        badge.dataset.state = badge.textContent = presence(player);
+        badge.hidden = !badge.textContent;
+        playerBtn.querySelector('.remove-player').before(badge);
         playerBtn.addEventListener('click', (e) => {
             if (e.target.classList.contains('remove-player')) {
                 removePlayer(index);
@@ -2814,9 +2862,10 @@ function startRequests(table) {
 
 function requestTargets() {
     const value = desk('moveTarget').value;
-    if (value === 'all') return liveSeats().length > 1 ? liveSeats() : [];
-    if (!value) return liveSeats().filter(p => p === getSelectedPlayer());
-    return liveSeats().filter(p => p.sessionId === value);
+    const ready = liveSeats().filter(available);
+    if (value === 'all') return ready.length > 1 ? ready : [];
+    if (!value) return ready.filter(p => p === getSelectedPlayer());
+    return ready.filter(p => p.sessionId === value);
 }
 
 function resistResult(q, total) {
@@ -2831,9 +2880,11 @@ function renderRequests() {
     const old = target.value;
     const selected = getSelectedPlayer();
     const linked = liveSeats();
-    const options = [[linked.includes(selected) ? 'Spotlight · ' + playerLabel(selected) : 'Choose a linked player', '']];
-    for (const p of linked) options.push([playerLabel(p), p.sessionId]);
-    if (linked.length > 1) options.push(['All linked players', 'all']);
+    const ready = linked.filter(available);
+    const group = 'All available players (' + ready.length + ' of ' + linked.length + ')';
+    const options = [[linked.includes(selected) ? 'Spotlight · ' + seatLabel(selected) : 'Choose a linked player', '']];
+    for (const p of linked) options.push([seatLabel(p), p.sessionId, !available(p)]);
+    if (linked.length > 1) options.push([group, 'all', ready.length < 2]);
     if (old && !options.some(([, value]) => value === old)) {
         options.push(['Target unavailable · choose again', old, true]);
     }
@@ -2854,9 +2905,10 @@ function renderRequests() {
     desk('resistInputs').hidden = !reflex;
     desk('requestContext').hidden = reflex;
     desk('resistPowerValue').textContent = desk('resistPower').value || '0';
-    const who = targets.length > 1 ? 'All linked players' : targets[0] ? playerLabel(targets[0]) : '';
+    const who = targets.length > 1 ? group : targets[0] ? playerLabel(targets[0]) : '';
     desk('requestHelp').textContent = !activeTable ? 'Host a table to send requests.' :
         !linked.length ? 'Have a player join the table with a named character. Manual entries cannot receive requests.' :
+        !targets.length && (old || linked.includes(selected)) ? 'Target unavailable. Choose an online player or wait for reconnection.' :
         !targets.length ? 'Choose a linked player. You can keep the spotlight where it is.' :
         busy ? 'Check the request below. Finish or cancel it before sending another of this kind.' :
         reflex ? who + ' · Automatic roll. Confirm the result below to apply any remaining status.' :
@@ -2876,7 +2928,7 @@ function renderRequests() {
         const resist = q.move === 'resist';
         const item = document.createElement('article');
         const title = document.createElement('strong');
-        title.textContent = (player ? playerLabel(player) : q.name + ' (away)') + ' · ' +
+        title.textContent = (player ? seatLabel(player) : q.name + ' (away)') + ' · ' +
             (resist ? q.status + '-' + q.tier : CORE_MOVES_REFERENCE[q.move]?.name);
         const status = document.createElement('p');
         status.textContent = !roll ? (resist ? 'Waiting for the automatic roll…' : 'Waiting for the player to select tags and roll…') :
@@ -3514,7 +3566,7 @@ function renderPlayerOverview() {
 
         return `
             <div style="background: rgba(74, 124, 126, 0.2); padding: 20px; margin: 15px 0; border-radius: 15px; border: 2px solid rgba(74, 124, 126, 0.4);">
-                <h3 style="color: #F4D35E; margin-bottom: 15px;">${escapeHtml(playerLabel(player))}</h3>
+                <h3 style="color: #F4D35E; margin-bottom: 15px;">${escapeHtml(seatLabel(player))}</h3>
                 <p>${[player.pronouns, player.houseAffiliation, player.houseBasicAttack].filter(Boolean).map(escapeHtml).join(' · ')}</p>
                 <p>${(player.themes || []).map((theme, i) =>
                     (i === player.signatureThemeIndex ? '★ ' : '') + escapeHtml(theme.name)).join(' · ')}</p>
@@ -4216,7 +4268,7 @@ let refreshDashboard;
 function bindDashboard(){
     refreshDashboard=setupDashboard({
         state:()=>({players,selected:getSelectedPlayer(),prompts,replies,round:breaks.current(),table:activeTable}),
-        label:playerLabel,moveName:id=>CORE_MOVES_REFERENCE[id]?.name||'Move',
+        label:playerLabel,seatLabel,available,moveName:id=>CORE_MOVES_REFERENCE[id]?.name||'Move',
         spotlight:setActivePlayer,award:window.addTag,
         request:(p,kind)=>{
             const move=desk('requestMove'),target=desk('moveTarget');

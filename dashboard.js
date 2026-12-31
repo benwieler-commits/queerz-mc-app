@@ -83,14 +83,15 @@ export function setupDashboard(api){
         if(owner!==p||hero!==p?.characterId||tableRef!==s.table){
             clear();write('');owner=p;hero=p?.characterId;tableRef=s.table;
         }
-        const names=s.players.map(api.label),key=JSON.stringify(names);
+        const names=s.players.map(api.seatLabel),key=JSON.stringify(names);
         if(roster!==key){
             picker.replaceChildren(new Option('No spotlight',''),...names.map((n,i)=>new Option(n,String(i))));
             roster=key;
         }
         picker.value=p?String(s.players.indexOf(p)):'';
-        const live=!!(s.table&&p?.sessionId&&hero);
-        meta.textContent=!p?'Select a hero to use character actions.':live?'Linked hero · '+(p.juice||0)+' Juice · '+(p.clues||0)+' Clues':'Local hero · Link a player for requests, burns and undo.';
+        const linked=!!(s.table&&p?.sessionId&&hero);
+        const live=linked&&api.available(p);
+        meta.textContent=!p?'Select a hero to use character actions.':linked&&!live?'Waiting for this sheet to reconnect.':live?'Linked hero · '+(p.juice||0)+' Juice · '+(p.clues||0)+' Clues':'Local hero · Link a player for requests, burns and undo.';
         for(const b of grid.children){
             const type=b.dataset.needs;
             b.disabled=type==='live'?!live:type==='hero'?!p:type==='table'?!s.table:false;

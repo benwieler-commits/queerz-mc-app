@@ -31,6 +31,16 @@
             ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('tables').child($code).child('info/open').val() === true && newData.val() === true))"
           }
         },
+        "presence": {
+          ".read": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
+          ".write": "auth != null && !newData.exists() && data.parent().child('info/owner').val() === auth.uid",
+          "$uid": {
+            "$connection": {
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true))",
+              ".validate": "$connection.matches(/^[a-f0-9-]{36}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 150 && newData.val() === root.child('tables').child($code).child('playerCharacters').child($uid).child('characterId').val()"
+            }
+          }
+        },
         "mcBroadcast": {
           ".read": "auth != null && data.parent().child('info/open').val() === true && (data.parent().child('info/owner').val() === auth.uid || data.parent().child('members').child(auth.uid).val() === true)",
           ".write": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",

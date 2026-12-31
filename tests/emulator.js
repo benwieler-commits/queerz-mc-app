@@ -1,4 +1,4 @@
-// Run two real MC and two real player clients using Firebase's local Auth
+// Run two real MC and three real player clients using Firebase's local Auth
 // and Realtime Database emulators. Each frame has an independent login.
 window.errors = [];
 const report = document.getElementById('result');
@@ -108,6 +108,12 @@ async function run() {
     // Use an actual player and MC with the emulator. Set deterministic dice
     // only on this automatic test client, never in the hands-on rehearsal.
     const hero = () => b.w.players.find(p => p.sessionId === y.w.currentUserId);
+    const stateOf = c => {
+        const index = b.w.players.findIndex(p => p.sessionId === c.w.currentUserId);
+        return b.el('.seat-state[data-seat="' + index + '"]')?.textContent;
+    };
+    await until(() => stateOf(y) === 'Online', 'Player presence after resume');
+    check(stateOf(x) === 'Away' && !x.code(), 'Resuming a table does not invent a connection for a paused seat');
     y.w.Math.random = () => 0.8;
     y.click('[data-move="strike-a-pose"]');
     y.click('#rollBtn');
@@ -123,14 +129,21 @@ async function run() {
     await until(() => y.el('#syncBadge').textContent === 'Offline', 'Player goes offline');
     check(!y.el('#syncHint').hidden && y.el('#retrySync').hidden && y.code() === target &&
         b.el('#connBadge').textContent === 'Live sync', 'Disconnecting a player keeps the MC online and preserves the seat');
+    await until(() => stateOf(y) === 'Away', 'Server clears a disconnected player marker');
+    check(hero()?.rolls.length === 1 && b.el('#moveTarget option[value="' + y.w.currentUserId + '"]').disabled,
+        'An away hero retains rolls and cannot receive a new request');
     await b.w.broadcast({location:{name:'Green room'}});
     await y.w.setTestOnline(true);
     await until(() => y.el('#sceneInfo').textContent === 'Green room' &&
         y.el('#syncBadge').textContent === 'Live sync', 'Catch up to the scene after a dropped connection');
+    await until(() => stateOf(y) === 'Online', 'The same seat reconnects');
+    check(b.w.players.filter(p => p.sessionId === y.w.currentUserId).length === 1 &&
+        !b.el('#moveTarget option[value="' + y.w.currentUserId + '"]').disabled, 'A reconnect restores one target without duplicating the seat');
     check(y.el('#juiceSpendingModal').open && y.w.characterData.lastRoll.id === rollId &&
         y.el('#syncHint').hidden && y.code() === target, 'The pending Juice choice survives a connection loss');
     await b.w.setTestOnline(false);
     await until(() => b.el('#connBadge').textContent === 'Offline', 'MC goes offline');
+    check(stateOf(y) === 'Checking', 'Losing the MC network does not report everyone as away');
     check(b.el('#pauseTable').disabled && !b.el('#syncHint').hidden,
         'The MC cannot accidentally queue a pause while offline');
     await b.w.setTestOnline(true);
@@ -158,6 +171,7 @@ async function run() {
 
     await join(x, target);
     await until(() => b.w.players.length === 2 && b.el('#moveTarget').options.length >= 4, 'Return second player');
+    await until(() => stateOf(x) === 'Online' && stateOf(y) === 'Online', 'Two simultaneous seats');
     const choose = (selector, value) => {
         b.el(selector).value = value;
         b.el(selector).dispatchEvent(new b.w.Event('change'));
@@ -307,6 +321,52 @@ async function run() {
     await until(()=>sheet.themes[0].growth===0 && y.el('#restOpen').textContent==='Choose activity', 'MC reopens only the corrected activity');
     check(x.w.characterData.themes[0].growth===1 && x.el('#restStatus').textContent.includes('Done'),
         'An MC correction preserves the other player’s result');
+
+    // A third custom sheet joins after two namesakes have already played.
+    const z = await open('player');
+    await join(z, target);
+    z.click('#saveLeave');
+    check(z.code() === target && b.w.players.length === 2, 'An unnamed sheet cannot accidentally save and leave');
+    z.edit('#characterName','Rook');
+    z.edit('#theme0 .theme-name-input','Night watch');
+    z.click('#sendToMcBtn');
+    await until(() => stateOf(z) === 'Online', 'Late third seat');
+    check(b.w.players.length === 3 && z.el('#sceneInfo').textContent === 'Backstage',
+        'A third independent player sees the current scene');
+    const before = b.w.recentRolls.length;
+    const last = c => c.w.characterData.lastRoll?.id;
+    for (const c of [x,z]) {
+        c.click('[data-move="resist"]');
+        c.click('#rollBtn');
+    }
+    await until(() => [x,z].every(c => b.w.recentRolls.some(r => r.id === last(c) && r.sessionId === c.w.currentUserId)), 'Concurrent rolls');
+    check(last(x) !== last(z) && b.w.recentRolls.length === Math.min(10, before+2),
+        'Concurrent rolls from separate logins keep their own dice and seat');
+    const id = z.w.characterData.characterId;
+    z.click('#saveLeave');
+    await until(() => !z.code() && b.w.players.length === 2, 'Save and leave');
+    z.click('#newCharacterBtn');
+    z.el('#deviceSheets').value = id;
+    z.click('#openDevice');
+    check(z.w.characterData.characterId === id && z.w.characterData.themes[0].name === 'Night watch' &&
+        !z.w.characterData.lastRoll && !z.code(), 'Reopening a saved hero keeps the identity without replaying the prior roll or joining a table');
+    await join(z, target);
+    await until(() => stateOf(z) === 'Online', 'Restored character rejoined');
+    check(b.w.players.length === 3 && b.w.recentRolls.length === Math.min(10,before+2) && !errors.length,
+        'The returning character restores a single seat and keeps the original roll log');
+
+    await y.w.setTestOnline(false);
+    await until(() => stateOf(y) === 'Away', 'One of three disconnected');
+    choose('#moveTarget', 'all');
+    choose('#requestMove', 'get-a-clue');
+    check(b.el('#moveTarget option[value="all"]').textContent.includes('2 of 3'),
+        'The group count shows exactly how many players will be asked');
+    b.click('#sendMove');
+    await until(() => [x,z].every(c => !c.el('#requestedMove').hidden), 'Two group prompts');
+    await y.w.setTestOnline(true);
+    await until(() => stateOf(y) === 'Online' && y.el('#syncBadge').textContent === 'Live sync', 'Rejoin after group request');
+    check(y.el('#requestedMove').hidden && b.el('#dockMove').textContent === 'Requests (2)' && !errors.length,
+        'The returning player does not inherit a group request issued while away');
 
 }
 

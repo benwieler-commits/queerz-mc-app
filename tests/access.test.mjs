@@ -12,6 +12,7 @@ const roll = { id: 'roll1', sessionId: 'hero', characterId: 'custom', timestamp:
 
 // Each case depends on successful writes in earlier rows. A missing fourth
 // argument is a read, and an explicit null means a deletion.
+const marker = 'presence/hero/00000000-0000-4000-8000-000000000001';
 const cases = [
     // Guard against broad grants in the old root and shared paths.
     [false, null, '/'],
@@ -43,6 +44,7 @@ const cases = [
     [false, 'hero', one + '/mcBroadcast'],
     [false, 'hero', one + '/playerCharacters/hero', sheet],
     [false, 'hero', one + '/members/another', true],
+    [false, 'hero', one + '/' + marker, 'custom'],
     [true, 'hero', one + '/members/hero', true],
     [true, 'mc1', one + '/mcBroadcast', { location: { name:'Workshop' } }],
     [true, 'mc1', one + '/mcBroadcast/downtimeUnlocked', true],
@@ -52,6 +54,19 @@ const cases = [
     [false, 'mc2', one + '/mcBroadcast', { downtimeUnlocked:true }],
     [false, 'hero', two + '/playerCharacters/hero', sheet],
     [true, 'hero', one + '/playerCharacters/hero', sheet],
+    [false, null, one + '/presence'],
+    [false, 'hero', one + '/' + marker, 'wrong-character'],
+    [false, 'hero', one + '/presence/hero/bad', 'custom'],
+    [false, 'hero', two + '/' + marker, 'custom'],
+    [true, 'hero', one + '/' + marker, 'custom'],
+    [true, 'mc1', one + '/presence'],
+    [false, 'mc2', one + '/presence'],
+    [false, 'hero', one + '/presence'],
+    [false, 'other', one + '/' + marker, null],
+    [false, 'other', one + '/' + marker, 'custom'],
+    [false, 'mc1', one + '/' + marker, 'custom'],
+    [true, 'mc1', one + '/presence', null],
+    [true, 'hero', one + '/' + marker, 'custom'],
     [false, 'hero', one + '/playerCharacters/hero', { ...sheet, sessionId:'another' }],
     [false, 'another', one + '/playerCharacters/hero', null],
     [true, 'mc1', one + '/playerCharacters'],
@@ -93,6 +108,8 @@ const cases = [
     [false, 'mc1', 'mcBroadcast', { text:'legacy' }],
     [false, 'hero', 'playerCharacters/hero', sheet],
     [true, 'mc1', one + '/info/open', false],
+    [false, 'hero', one + '/' + marker, 'custom'],
+    [true, 'hero', one + '/' + marker, null],
     [false, 'hero', one + '/mcBroadcast'],
     [false, 'hero', one + '/playerCharacters/hero', sheet],
     [false, 'hero', one + '/playerRolls/hero/roll2', { ...roll, id:'roll2' }],

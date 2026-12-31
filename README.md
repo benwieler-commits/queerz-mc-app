@@ -1,5 +1,14 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## V16 · Who is at the table?
+
+Before merging either V16 app, back up the current rules, compare them with [database.rules.json](database.rules.json) and publish the complete reviewed rules in Realtime Database. The new presence path sits under each table. Deploy both apps, reopen them and run the [three-player rehearsal](tests/README.md).
+
+- **Online** means the current sheet has a live connection. **Away** keeps the sheet, spotlight and history intact. A lost connection can take a little time to register.
+- **Checking** means the MC is waiting for connection data. **Unverified** means a sheet came from an older client. Ask that player to reopen the updated app and choose **Send to MC**.
+- **Request a move** and automatic **Resist** skip Away and Checking seats for new requests. The group count includes Unverified seats for compatibility. Existing requests stay in the queue for review. Check the name and suffix before sending.
+- **Pause** clears connection markers. After you resume, ask each player to rejoin. Loading an MC save cannot mark a player Online.
+
 ## V15 · Recover a live table
 
 - **Syncing…** means the app is waiting for the first updates. **Live sync** means the table is connected and the active subscriptions have returned data. It cannot verify database security or tell you whether a particular write arrived.
@@ -32,7 +41,7 @@ Both clients must use matching Firebase settings. Back up existing data and rule
 4. **Leave table** returns to your standalone workspace. The open group can keep playing. **Pause for everyone** stops play for that group until you resume. Players then rejoin with the same code.
 5. Enter or select an existing code and choose **Resume table**. Only the original Firebase login can resume hosting. This app uses anonymous sign-in, so use the same browser profile and keep its site data. Export progress regularly.
 
-Named saves, checkpoints and clocks are stored on the MC’s device by login and table. The live scene and roll events remain in Firebase. Closing a tab can leave its last summary in the roster. The roster records shared sheets. It does not track connection status. A player’s explicit **Leave table** removes their seat. Pause retains the table data.
+Named saves, checkpoints and clocks are stored on the MC’s device by login and table. The live scene and roll events remain in Firebase. Closing a tab can leave its last summary in the roster. The connection label updates separately from the saved sheet. A player’s explicit **Leave table** removes their seat. Pause retains the table data.
 
 ### Pass the spotlight
 
@@ -42,7 +51,7 @@ Choose the hero who has the floor. When you scroll down or open **Campaign Scrip
 
 Ask what the hero does first. If a guard is willing to answer, tell the player what they learn. If the guard is hiding something and the hero tries to read them, you can ask for **Get a Clue**. Players can roll directly from their sheets, so skip the request if they already rolled.
 
-1. Open **Request a move** from either spotlight bar or use the form in **Player Tags**. Check **Who rolls?**. The **Spotlight** option follows the current hero. A specific name or **All linked players** stays selected even when you pass the spotlight.
+1. Open **Request a move** from either spotlight bar or use the form in **Player Tags**. Check **Who rolls?**. The **Spotlight** option follows the current hero. A specific name or **All available players** stays selected even when you pass the spotlight.
 2. Select the move, optionally add a prompt such as “Why is the guard stalling?” and choose **Request Get a Clue**.
 3. In **MC Broadcast**, the player chooses **Select this move**, picks the relevant tags and rolls. You can choose **Back to table** while you wait. Reopen **Requests (1)**, read the result, describe what changed and choose **Done**. Each character can have one ordinary request and one reaction pending at the same time.
 

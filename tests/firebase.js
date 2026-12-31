@@ -85,6 +85,8 @@ function write(source, data, patch, quiet = false) {
 }
 export const set = async (source, data) => write(source, data, false);
 export const update = async (source, data) => write(source, data, true);
+// Real disconnections are exercised against the Firebase emulator.
+export const onDisconnect = () => ({remove: async () => {}, cancel: async () => {}});
 export const remove = async source => write(source, null, false);
 
 // Single-threaded test double. Contention and access are tested with RTDB.
