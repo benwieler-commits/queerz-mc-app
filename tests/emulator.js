@@ -65,6 +65,9 @@ async function run() {
     await a.w.broadcast({location:{name:'Harbour'}});
     a.click('#downtimeBtn');
     await until(()=>x.w.characterData.downtimeUnlocked,'Open a private round');
+    await until(() => y.el('#syncBadge').textContent === 'Live sync', 'Empty table sync');
+    check(y.el('#mcStatus').textContent === 'Waiting for MC…',
+        'An empty broadcast shows a joined player waiting for the MC');
     await b.w.broadcast({location:{name:'Desert'},downtimeUnlocked:false});
     await until(() => x.el('#sceneInfo').textContent === 'Harbour' && y.el('#sceneInfo').textContent === 'Desert', 'Scenes');
     check(x.w.characterData.downtimeUnlocked && !y.w.characterData.downtimeUnlocked,
@@ -80,7 +83,9 @@ async function run() {
     await until(() => a.w.recentRolls.length === 2, 'Roll delivery');
     check(b.w.recentRolls.length === 0 && a.w.players[0].rolls.length === 2,
         'Two rapid rolls reach only the intended MC and each appears once');
+    check(y.el('#mcStatus').textContent === 'Desert', 'The first scene replaces the waiting message');
     x.click('#leaveTable');
+    check(x.el('#mcStatus').textContent === 'No table joined', 'Leaving clears the previous scene status');
     await until(() => a.w.players.length === 0, 'Leave table');
     await join(x, b.code());
     await until(() => b.w.players.length === 2 && x.el('#sceneInfo').textContent === 'Desert', 'Switch table');
