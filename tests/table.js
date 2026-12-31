@@ -133,6 +133,18 @@ async function run() {
     a.edit('#theme1 .tag-input', 'Never leave anyone behind');
     await a.upload('{"name":"Broken","themes":[]}');
     check(a.w.characterData.themes[1].powerTags[0] === 'Never leave anyone behind', 'Invalid upload preserves the active edit');
+    check(a.el('#characterUpload').value === '' && !a.el('#importStatus').hidden &&
+        a.el('#importStatus').textContent.includes('four themes'), 'Import failure stays visible and allows a retry');
+    a.click('#pasteCharacter');
+    a.edit('#pasteText', '{');
+    a.click('#pasteDialog button[type="submit"]');
+    check(a.el('#pasteDialog').open && !a.el('#pasteError').hidden &&
+        a.w.characterData.themes[1].powerTags[0] === 'Never leave anyone behind', 'Bad pasted JSON preserves the active hero');
+    a.edit('#pasteText', json);
+    a.click('#pasteDialog button[type="submit"]');
+    check(!a.el('#pasteDialog').open && a.w.characterData.characterId === saved.characterId &&
+        a.el('#theme1 .tag-input').value === 'Mind the gap', 'Pasted JSON loads the same character as a file');
+    a.edit('#theme1 .tag-input', 'Never leave anyone behind');
     a.click('#sendToMcBtn');
     b.edit('#characterName', name);
     b.click('#sendToMcBtn');
