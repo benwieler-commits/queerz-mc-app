@@ -1,3 +1,4 @@
+import {sendPrivate, safeSnapshot} from './desk.js';
 // ================================
 // FIREBASE BROADCAST - MC APP
 // COMPLETE REWRITE - Proper Tag Formatting
@@ -5,7 +6,8 @@
 // Status Tags: example-tag-1 through example-tag-6 (negative modifier, always ongoing)
 // ================================
 
-import { db, ref, onValue, whenAuthenticated, syncError } from './firebase-config.js';
+import { syncError, serverNow } from './firebase-config.js';
+import { activeTable } from './table-session.js';
 import { update, query, limitToLast, orderByKey } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ================================
@@ -226,22 +228,43 @@ window.formatStatusForBroadcast = formatStatusTag;
  * @returns {Promise}
  */
 export async function broadcast(payload) {
-  if (!payload || !db || !window.currentUserId) throw new Error('Wait for MC sign-in before broadcasting.');
+  const table = activeTable;
+  if (!payload || !table) throw new Error('Create or resume a table first.');
   // Patch only changed children. A spotlight, NPC or downtime update must
   // not erase the location and audio that a late joiner needs.
   const { environment, ...patch } = payload;
-  if (environment) patch.location = environment;
+  if ('environment' in payload) patch.location = environment;
   if ('spotlightedPlayer' in patch) {
     if (!('spotlight' in patch)) patch.spotlight = null;
     if (!('spotlightedSessionId' in patch)) patch.spotlightedSessionId = null;
   }
-  if (patch.location && !('music' in patch)) patch.music = null;
+  // Only an explicit music command stops or changes the track on a table.
+  if (patch.location && !('sceneOutcome' in patch)) patch.sceneOutcome = null;
+  if ('music' in patch && patch.music && typeof patch.music === 'object') {
+    const track = patch.music;
+    if (!track.url) {
+      delete patch.music;
+    } else if (!track.id || !Number.isFinite(track.since)) {
+      patch.music = {
+        id: track.id || (typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now())),
+        name: track.name || 'Track',
+        url: track.url,
+        isPlaying: track.isPlaying !== false,
+        loop: !!(track.loop || track.isLooping),
+        position: Number.isFinite(track.position) ? Math.max(0, track.position) : 0,
+        since: serverNow()
+      };
+    }
+  }
   patch.tagsOnly = !!payload.tagsOnly;
   patch.timestamp = Date.now();
   try {
-    await update(ref(db, 'mcBroadcast'), patch);
+    await sendPrivate(table,patch);
+    await update(table.ref('mcBroadcast'), JSON.parse(JSON.stringify(patch)));
+    if (table !== activeTable) return;
     syncError('Broadcast failed', null);
   } catch (error) {
+    if (table !== activeTable) return;
     syncError('Broadcast failed', error);
     throw error;
   }
@@ -249,7 +272,7 @@ export async function broadcast(payload) {
 
 /**
  * Broadcast location/scene information
- * NOTE: Changing location STOPS music unless new music is provided
+ * Sending just a location keeps table music running.
  */
 export function broadcastLocation(locationData) {
   return broadcast({
@@ -259,7 +282,7 @@ export function broadcastLocation(locationData) {
       imageUrl: locationData.imageUrl || '',
       tags: locationData.tags || []
     }
-    // No music = music stops on location change
+    // No music command = keep the current track.
   });
 }
 
@@ -299,7 +322,7 @@ export function broadcastMusic(musicData) {
  * Uses the `players[]` array structure that Player App expects
  * 
  * STATUS TAGS: format "example-tag-1" through "example-tag-6" (negative modifier, ongoing)
- * STORY TAGS: format "example-tag" (no modifier, ongoing, used as clue reminders)
+ * STORY TAGS: format "example-tag" (ongoing, helps or hinders when relevant)
  * 
  * @param {Object} tagData - { status: [], story: [] }
  * @param {string|null} targetPlayerName - Specific player or null for all
@@ -446,41 +469,40 @@ export function broadcastCompleteScene(sceneData) {
 // A roster update and a roll event can arrive in either order. The app
 // merges them using the same event ID, including on reconnect.
 export function listenToPlayers(callback) {
-  return whenAuthenticated(() => onValue(ref(db, 'playerCharacters'), snapshot => {
+  const table = activeTable;
+  if (!table) return () => {};
+  return table.listen(table.ref('playerCharacters'), snapshot => {
     syncError('Player list unavailable', null);
-    callback(snapshot.val() || {});
-  }, error => syncError('Player list unavailable', error)));
+    callback(safeSnapshot(snapshot.val() || {}));
+  }, error => syncError('Player list unavailable', error));
 }
 
 export function listenToPlayerRolls(uid, callback) {
   // Keep reads scoped to this player. Allow room for the old flat fields
   // alongside push keys until the last legacy client is retired.
-  const source = query(ref(db, 'playerRolls/' + uid), orderByKey(), limitToLast(25));
+  const table = activeTable;
+  if (!table) return () => {};
+  const source = query(table.ref('playerRolls/' + uid), orderByKey(), limitToLast(25));
   const label = 'Rolls unavailable for ' + uid.slice(-4);
-  return whenAuthenticated(() => {
-    let first = true;
-    return onValue(source, snapshot => {
-      syncError(label, null);
-      const data = snapshot.val() || {};
-      const rolls = Object.values(data).filter(row => row && typeof row === 'object' && row.timestamp);
-      if (data.timestamp && (data.total != null || data.roll != null)) {
-        const { characterName, roll, total, result, move, modifier, timestamp } = data;
-        rolls.push({ characterName, total: total ?? roll, result, move, power: modifier, timestamp });
-      }
-      callback(rolls, first);
-      first = false;
-    }, error => syncError(label, error));
-  });
+  let first = true;
+  return table.listen(source, snapshot => {
+    syncError(label, null);
+    const data = safeSnapshot(snapshot.val() || {});
+    const rolls = Object.values(data).filter(row => row && typeof row === 'object' && row.timestamp);
+    if (data.timestamp && (data.total != null || data.roll != null)) {
+      const { characterName, roll, total, result, move, modifier, timestamp } = data;
+      rolls.push({ characterName, total: total ?? roll, result, move, power: modifier, timestamp });
+    }
+    callback(rolls, first);
+    first = false;
+  }, error => syncError(label, error));
 }
 
 /**
  * Listen for player-created tags (tags created by players, not MC)
  */
 export function listenToPlayerTags(callback) {
-  const playersRef = ref(db, "playerCharacters");
-  
-  onValue(playersRef, (snapshot) => {
-    const data = snapshot.val();
+  return listenToPlayers(data => {
     
     if (!data) return;
 
@@ -525,8 +547,8 @@ window.listenToPlayerRolls = listenToPlayerRolls;
 window.listenToPlayerTags = listenToPlayerTags;
 
 console.log('✅ mc-firebase-broadcast.js loaded (REWRITTEN)');
-console.log('   📡 MC broadcasts → mcBroadcast');
-console.log('   📥 MC listens ← playerCharacters, playerRolls');
+console.log('   📡 MC broadcasts → current table');
+console.log('   📥 MC listens to the current roster and rolls');
 console.log('   🏷️ STATUS TAGS: "example-tag-1" through "example-tag-6"');
 console.log('   📖 STORY TAGS: "example-tag" (no modifier)');
 console.log('   🎵 Music only stops on LOCATION change');

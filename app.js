@@ -1,16 +1,22 @@
+import {listenDesk, watchDesk} from './desk.js';
+import {hostDowntime} from './downtime.js';
+import {preparation,rootId,icons,labels,results,chapters as chapterFiles,route,valid,restoreArc,record,canOpen,resolveCampaign} from './arc.js';
+import {driveText,slayBudget,triggered} from './shared/move-rewards.js';
+import {weaknessPanel,showInbox} from './weakness.js';
+import { pickBurnout, eligible } from './shared/burnout.js';
+import {changeEncounter, getEnemyKey, resolution, shiftPressure} from './encounters.js';
+import { awardGroups } from './quick-awards.js';
+import {setupStage,watchMusic,preview,scenePayload,announceScene,clearQueue} from './stage.js';
 // ===================================
 // QUEERZ! MC COMPANION - ENHANCED
 // Main Application Logic
 // ===================================
 
+import { activeTable, mountTables } from './table-session.js';
+import { db, push, resetSyncStatus } from './firebase-config.js';
 import { broadcast, listenToPlayers, listenToPlayerRolls, formatStatusTag } from './firebase-broadcast.js';
-import {
-    createCampaign,
-    addScene,
-    loadCampaign,
-    getMyCampaigns,
-    listenToCampaign
-} from './campaign-manager-mc.js';
+import { getMyCampaigns } from './campaign-manager-mc.js';
+
 
 // ===================================
 // CORE MOVES REFERENCE
@@ -21,7 +27,7 @@ const CORE_MOVES_REFERENCE = {
         name: 'Strike a Pose',
         trigger: 'Give self/ally positive status or make an impression',
         hardMove: 'HARD MOVE:\n• They don\'t buy it - impose negative status (tier 2-3)\n• Their reaction backfires - create major complication\n• Draw unwanted attention - introduce new threat\n• Expose vulnerability - take away protective tag',
-        softMove: 'SOFT MOVE (7-9 issues):\n• Limited Juice gain (reduce effectiveness)\n• Offer tough choice for upgrades\n• Status is temporary - will fade soon\n• Create minor complication or cost'
+        softMove: 'Strike a Pose hit\n• Grant Juice equal to Power, minimum 1.\n• Each story tag or positive status tier costs 1 Juice.\n• Effects are temporary. Upgrades require a 10+ or a specific improvement.'
     },
     'slay': {
         name: 'Slay',
@@ -49,9 +55,9 @@ const CORE_MOVES_REFERENCE = {
     },
     'resist': {
         name: 'Resist',
-        trigger: 'Avoid status being imposed on you',
-        hardMove: 'HARD MOVE (6-):\n• Take full status as intended\n• Status is worse than expected - increase tier by 1\n• You resist but something else breaks - lose protective tag\n• Create collateral damage\n• Ongoing effect - status continues',
-        softMove: 'SOFT MOVE (7-9):\n• Take status with one less tier (already handled by move)\n• Choose: Take reduced status OR minor complication\n• Resistance has a cost'
+        trigger: 'React to an incoming status without taking a turn',
+        hardMove: 'Take the original status at its stated tier. No further consequence.',
+        softMove: 'Reduce the status by one tier. Tier 1 clears completely.'
     },
     'be-vulnerable': {
         name: 'Be Vulnerable',
@@ -69,6 +75,7 @@ const CORE_MOVES_REFERENCE = {
 let players = [];
 let activePlayerIndex = -1;
 let currentCampaignId = null;
+let awardGroup = 0;
 let currentArc = 'arc-1';
 let currentChapter = 1;
 let campaigns = {};
@@ -88,10 +95,6 @@ let encounterState = {
     selectedEnemyIndex: 0,      // Currently selected enemy (0-based)
     enemyTrackers: {}           // Per-enemy ignorance tracking { "enemyName": { ignorance: 0 } }
 };
-
-let playlist = [];
-let isLooping = false;
-let currentPlaylistIndex = 0;
 
 // Recent dice rolls tracking (keep last 10 rolls across all players)
 let recentRolls = [];
@@ -113,14 +116,22 @@ let savedSessions = [];
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('🎨 Initializing MC Companion...');
 
+    const defaults = Object.fromEntries(['environmentSelect', 'npcSelect', 'musicSelect'].map(id =>
+        [id, document.getElementById(id).innerHTML]));
+
     // Load from local storage
     loadFromLocalStorage();
 
     // Setup event listeners
     setupEventListeners();
+    setupRequests();
+    setupSpotlight();
+    bindDashboard();
+    breaks.bind(null);
 
     // Load campaigns
     await loadCampaigns();
+    await prepareArc();
     if (currentSession.campaign) restoreSession(currentSession);
     renderDowntime();
 
@@ -133,8 +144,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Initialize Inner Space clocks
     initInnerSpace();
 
-    // Listen for player data from Player App
-    setupPlayerListener();
+    // The local session stays separate until an MC explicitly hosts or resumes.
+    mountTables(db, 'mc', table => switchWorkspace(table, defaults));
 
     console.log('✅ MC Companion initialized');
 });
@@ -144,7 +155,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ===================================
 
 const rollSubscriptions = new Map();
-const openedAt = Date.now();
+let openedAt = Date.now();
 
 function escapeHtml(value) {
     return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -171,6 +182,9 @@ function syncPlayer(uid, data) {
             players.push(player);
         }
     }
+    if(player.characterId===data.characterId&&data.development?.at&&player.development?.at!==data.development.at){
+        showNotification(name+' · '+data.development.latest);
+    }
     if (player.characterId && data.characterId && player.characterId !== data.characterId) {
         if (players[activePlayerIndex] === player) activePlayerIndex = -1;
         player.tags = { story: [], status: [] };
@@ -181,6 +195,7 @@ function syncPlayer(uid, data) {
         houseAffiliation: data.houseAffiliation || '', houseBasicAttack: data.houseBasicAttack || '',
         signatureThemeIndex: data.signatureThemeIndex ?? 0,
         sessionId: uid, name, pronouns: data.pronouns || '', portraitUrl: data.portraitUrl || '',
+        pendingChoices:data.pendingChoices,lastRoll:data.lastRoll,correction:data.correction,weaknessRequest:data.weaknessRequest, selectedMove:data.selectedMove, evolution:data.evolution, development:data.development,
         juice: data.juice ?? 0, clues: data.clues ?? 0, themes: data.themes || []
     });
     player.rolls = player.rolls || [];
@@ -200,6 +215,13 @@ function syncPlayer(uid, data) {
 function setupPlayerListener() {
     let first = true;
     listenToPlayers(roster => {
+        // An explicit leave removes the live seat, but not manual characters
+        // or roll history already recorded in this table's log.
+        const selected = players[activePlayerIndex];
+        const previousCount = players.length;
+        players = players.filter(p => !p.sessionId || Object.prototype.hasOwnProperty.call(roster, p.sessionId));
+        activePlayerIndex = selected ? players.indexOf(selected) : -1;
+        const left = previousCount !== players.length;
         for (const [uid, stop] of rollSubscriptions) {
             if (!roster[uid]) {
                 stop();
@@ -209,7 +231,7 @@ function setupPlayerListener() {
         for (const [uid, data] of Object.entries(roster)) {
             if (!data || typeof data !== 'object') continue;
             const player = syncPlayer(uid, data);
-            if (data.lastRoll?.timestamp) receiveRolls(player, [data.lastRoll], first);
+            if (data.lastRoll?.timestamp) receiveRolls(player, [data.lastRoll], first, true);
             if (!rollSubscriptions.has(uid)) {
                 const stop = listenToPlayerRolls(uid, (rows, initial) => {
                     // A session load can replace the player object.
@@ -219,6 +241,8 @@ function setupPlayerListener() {
                 rollSubscriptions.set(uid, stop);
             }
         }
+        renderDowntime();
+        if (left) broadcastTagsOnly();
         first = false;
         renderPlayers();
         renderPlayerOverview();
@@ -229,7 +253,7 @@ function rollId(roll) {
     return roll.id || (roll.timestamp + ':' + roll.move);
 }
 
-function receiveRolls(player, rows, initial) {
+function receiveRolls(player, rows, initial, renderingRoster = false) {
     let changed = false;
     for (const row of rows.sort((a, b) => a.timestamp - b.timestamp)) {
         if (row.characterId && player.characterId && row.characterId !== player.characterId) continue;
@@ -245,7 +269,20 @@ function receiveRolls(player, rows, initial) {
             sessionId: player.sessionId, playerName: row.characterName || player.name
         };
         const id = rollId(roll);
-        if (player.rolls.some(r => rollId(r) === id)) continue;
+        const existing=player.rolls.find(r=>rollId(r)===id);
+        if(existing){
+            if(roll.resolution&&!existing.resolution){
+                existing.resolution=roll.resolution;
+                const recent=recentRolls.find(r=>r.sessionId===player.sessionId&&rollId(r)===id);
+                if(recent)recent.resolution=roll.resolution;
+                const popup=document.querySelector('.roll-notification');
+                if(popup?.dataset.event===player.sessionId+'_'+id){
+                    popup.querySelector('.roll-summary').innerHTML=rollDetails(roll);
+                }else if(!initial)showNotification(rollLabel(roll)+' · '+roll.resolution);
+                changed=true;
+            }
+            continue;
+        }
         // The live query is wider than the visible ten. Never replay rows
         // that have already aged out of this player's history.
         if (player.rolls.length >= 10 && timestamp < player.rolls[0].timestamp) continue;
@@ -261,15 +298,25 @@ function receiveRolls(player, rows, initial) {
         changed = true;
     }
     if (changed) {
-        renderPlayerOverview();
         renderDiceRolls();
-        saveToLocalStorage();
+        if (!renderingRoster) { renderPlayerOverview(); saveToLocalStorage(); }
     }
 }
 
 function rollDetails(roll) {
     const tags = Array.isArray(roll.tags) ? roll.tags.join(' · ') : '';
-    return [tags, roll.breakdown].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+    const award = Number(roll.juiceGained);
+    const juice = award > 0 ? '+' + award + ' Juice' +
+        (roll.overdrive ? ' · Overdrive' : '') + (roll.versatile ? ' · Love Is Versatile' : '') +
+        (roll.move === 'strike-a-pose' ? (roll.canUpgrade ? ' · Upgrades available' : '') : ' · House rule') : '';
+    const questions = roll.move === 'get-a-clue' && roll.total >= 7 && !triggered(roll)
+        ? 'Questions earned · ' + Math.max(1, roll.power) + ' · Answer honestly. Grant a story tag only if the answer puts something useful in play.' : '';
+    const growth=Array.isArray(roll.weaknessGrowth)&&roll.weaknessGrowth.length?
+        roll.weaknessGrowth.map(i=>'+1 Growth · Theme '+i).join(' / '):'';
+    const drive=driveText(roll);
+    const n=slayBudget(roll);
+    const outcome=roll.resolution || (n?'Slay · Waiting for '+n+' upgrade'+(n===1?'':'s')+'. Check Killing it! before a counterattack.':'');
+    return [tags, roll.breakdown, growth, drive, juice, questions, outcome].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
 }
 
 function rollLabel(roll) {
@@ -289,39 +336,71 @@ function formatRoll(roll) {
 // LOCAL STORAGE
 // ===================================
 
+// Keep the existing unprefixed saves for standalone play. Never copy them
+// into a newly created table, even for a returning MC on the same device.
+let workspace = '';
+
+function switchWorkspace(table, defaults) {
+    if (desk('moveDialog').open) desk('moveDialog').close();
+    desk('moveGuide').open = false;
+    saveToLocalStorage();
+    workspace = table ? 'queerz.' + table.uid + '.' + table.code + '.' : '';
+    rollSubscriptions.clear(); // The table has already detached all listeners.
+    resetSyncStatus();
+    openedAt = Date.now();
+
+    document.querySelectorAll('.roll-notification, .notification-toast, #encounter-container, #scene-tags-container, #tagDialog, #broadcastTagDialog')
+        .forEach(node => node.remove());
+    document.querySelectorAll('.modal').forEach(node => node.classList.add('hidden'));
+    watchMusic(table);
+    for (const [id, html] of Object.entries(defaults)) {
+        document.getElementById(id).innerHTML = html;
+    }
+    for (const id of Object.keys(campaigns)) {
+        if (id.startsWith('firebase-')) delete campaigns[id];
+    }
+    populateCampaignSelect();
+    savedSessions = [];
+    currentSession = { name: 'Default Session' };
+    players = [];
+    checkpoints = [];
+    recentRolls = [];
+    loadFromLocalStorage();
+    restoreSession(currentSession);
+    renderSessionList();
+    startRequests(table);
+    breaks.bind(table);
+    if (!table) return;
+    setupPlayerListener();
+    getMyCampaigns().then(list => {
+        if (activeTable !== table || !list.length) return;
+        for (const campaign of list) campaigns['firebase-' + campaign.id] = campaign;
+        populateCampaignSelect();
+        document.getElementById('campaignSelect').value = currentCampaignId || '';
+        updatePlayerTagsDisplay();
+    });
+}
+
 function loadFromLocalStorage() {
     try {
-        const savedPlayers = localStorage.getItem('mcApp_players_v2');
-        if (savedPlayers) players = JSON.parse(savedPlayers);
-
-        const savedCheckpoints = localStorage.getItem('mcApp_checkpoints');
-        if (savedCheckpoints) checkpoints = JSON.parse(savedCheckpoints);
-
-        const savedCounters = localStorage.getItem('mcApp_counters');
-        if (savedCounters) counters = JSON.parse(savedCounters);
-
-        const savedSessionsData = localStorage.getItem('mcApp_sessions_v2');
+        const savedSessionsData = localStorage.getItem(workspace + 'mcApp_sessions_v2');
         if (savedSessionsData) savedSessions = JSON.parse(savedSessionsData);
 
-        const savedCurrentSession = localStorage.getItem('mcApp_currentSession_v2');
+        const savedCurrentSession = localStorage.getItem(workspace + 'mcApp_currentSession_v2');
         if (savedCurrentSession) {
             currentSession = JSON.parse(savedCurrentSession);
             players = currentSession.players || [];
             checkpoints = currentSession.checkpoints || [];
             counters = currentSession.counters || {ignorance: {current: 0}, acceptance: {current: 0}, rejection: {current: 0}};
-            encounterState = currentSession.encounterState || {
-                active: false,
-                sceneId: null,
-                campaignId: null,
-                enemies: [],
-                selectedEnemyIndex: 0,
-                enemyTrackers: {}
-            };
+            recentRolls = currentSession.recentRolls || [];
+        } else {
+            // Support older local sessions before the unified snapshot.
+            const old = (name, fallback) => JSON.parse(localStorage.getItem(workspace + name) || 'null') ?? fallback;
+            players = old('mcApp_players_v2', []);
+            checkpoints = old('mcApp_checkpoints', []);
+            counters = old('mcApp_counters', counters);
+            recentRolls = old('mcApp_recentRolls', []);
         }
-
-        const savedRecentRolls = localStorage.getItem('mcApp_recentRolls');
-        if (savedRecentRolls) recentRolls = JSON.parse(savedRecentRolls);
-
         console.log('✅ Loaded from localStorage');
     } catch (error) {
         console.error('❌ Error loading from localStorage:', error);
@@ -331,11 +410,14 @@ function loadFromLocalStorage() {
 // Named saves and downloaded JSON must not share nested references with
 // the live table. Only store clock values, not the chapter's entire script.
 function captureSession(name = currentSession.name) {
+    rememberPage();
     const { active, youAreEnough, proveYourWorth } = innerSpaceClocks;
     return {
+        fallenIcons: copy(arc),
         name, campaign: { id: currentCampaignId, arc: currentArc, chapter: currentChapter },
         players, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
         script: currentScriptState, usedTags, downtime: isDowntimeActive,
+        media: ['environmentSelect', 'npcSelect', 'musicSelect'].map(id => document.getElementById(id)?.value || ''),
         clocks: { active, youAreEnough, proveYourWorth }
     };
 }
@@ -347,22 +429,27 @@ function copy(value) {
 function restoreSession(saved) {
     const state = copy(saved);
     currentSession = state;
+    arc=restoreArc(state);
     currentCampaignId = state.campaign?.id || null;
+    awardGroup = 0;
     currentArc = state.campaign?.arc || 'arc-1';
-    currentChapter = state.campaign?.chapter || 1;
+    currentChapter = Number(state.campaign?.chapter) || 1;
     players = state.players || [];
     activePlayerIndex = players[state.activePlayerIndex] ? state.activePlayerIndex : -1;
     recentRolls = state.recentRolls || [];
     checkpoints = state.checkpoints || [];
     counters = state.counters || { ignorance: { current: 0 }, acceptance: { current: 0 }, rejection: { current: 0 } };
     encounterState = state.encounterState || { active: false, enemies: [], enemyTrackers: {} };
-    isDowntimeActive = !!state.downtime;
+    // The live table owns downtime, independently of imported campaign progress.
     usedTags = state.usedTags || {};
     currentScriptState = { branchChoices: {}, counterStates: {}, ...state.script };
     innerSpaceClocks.data = null;
     innerSpaceClocks.active = !!state.clocks?.active;
     innerSpaceClocks.youAreEnough = Math.max(0, Number(state.clocks?.youAreEnough) || 0);
     innerSpaceClocks.proveYourWorth = Math.max(0, Number(state.clocks?.proveYourWorth) || 0);
+    if(inArc() && currentChapter!==arc.last)throw Error('This save is missing earlier outcomes. Restore the previous chapter first.');
+    if(inArc()&&arc.results[currentChapter])currentScriptState.branchChoices.aftermath=arc.results[currentChapter];
+    renderBook();
     document.getElementById('campaignSelect').value = currentCampaignId || '';
     document.getElementById('arcSelect').value = currentArc;
     document.getElementById('chapterSelect').value = currentChapter;
@@ -375,9 +462,16 @@ function restoreSession(saved) {
         document.getElementById('scriptTabs').innerHTML = '';
         document.getElementById('scriptContent').textContent = 'Select a campaign to load its script.';
     }
+    ['environmentSelect', 'npcSelect', 'musicSelect'].forEach((id, i) => {
+        const field = document.getElementById(id);
+        if (state.media?.[i]) field.value = state.media[i];
+        if (field.selectedIndex < 0) field.selectedIndex = 0;
+    });
+    preview();
     renderDowntime();
     renderPlayers();
     renderPlayerOverview();
+    updatePlayerTagsDisplay();
     renderCheckpoints();
     renderDiceRolls();
     renderEncounterPanel();
@@ -385,18 +479,16 @@ function restoreSession(saved) {
     updateInnerSpaceDisplay();
 }
 
-function saveToLocalStorage() {
+function saveToLocalStorage(named = false) {
     try {
         currentSession = captureSession();
-
-        localStorage.setItem('mcApp_players_v2', JSON.stringify(players));
-        localStorage.setItem('mcApp_checkpoints', JSON.stringify(checkpoints));
-        localStorage.setItem('mcApp_counters', JSON.stringify(counters));
-        localStorage.setItem('mcApp_currentSession_v2', JSON.stringify(currentSession));
-        localStorage.setItem('mcApp_sessions_v2', JSON.stringify(savedSessions));
-        localStorage.setItem('mcApp_recentRolls', JSON.stringify(recentRolls));
+        localStorage.setItem(workspace + 'mcApp_currentSession_v2', JSON.stringify(currentSession));
+        if (named === true) localStorage.setItem(workspace + 'mcApp_sessions_v2', JSON.stringify(savedSessions));
+        return true;
     } catch (error) {
-        console.error('❌ Error saving to localStorage:', error);
+        console.error('Error saving to localStorage:', error);
+        showNotification('Browser storage full or unavailable. Export the current session before closing.');
+        return false;
     }
 }
 
@@ -415,7 +507,7 @@ async function loadCampaigns() {
         // Load each campaign file
         for (const filename of campaignFiles) {
             try {
-                const response = await fetch(`./campaigns/${filename}`);
+                const response = await fetch(`./campaigns/${filename}`, {cache:"no-cache"});
                 if (response.ok) {
                     const campaign = await response.json();
                     campaigns[campaign.id] = campaign;
@@ -427,12 +519,6 @@ async function loadCampaigns() {
                 console.warn(`⚠️ Error loading ${filename}:`, err.message);
             }
         }
-
-        // Load from Firebase
-        const firebaseCampaigns = await getMyCampaigns();
-        firebaseCampaigns.forEach(campaign => {
-            campaigns[`firebase-${campaign.id}`] = campaign;
-        });
 
         // Populate campaign dropdown
         populateCampaignSelect();
@@ -450,7 +536,7 @@ function populateCampaignSelect() {
     Object.entries(campaigns).forEach(([id, campaign]) => {
         const option = document.createElement('option');
         option.value = id;
-        option.textContent = campaign.name || campaign.metadata?.name || id;
+        option.textContent = id===rootId ? 'The Fallen Icons · The Jester’s Last Laugh' : campaign.name || campaign.metadata?.name || id;
         campaignSelect.appendChild(option);
     });
 }
@@ -480,6 +566,7 @@ function loadCampaignScript(campaignId, restoring = false) {
 
     const chapter = campaign.chapters?.find(item => item.number === currentChapter) || campaign.chapters?.[0];
     if (!chapter) {
+        scriptTabs.replaceChildren();
         scriptContent.innerHTML = '<p class="placeholder-text">No chapter content available</p>';
         return;
     }
@@ -508,6 +595,7 @@ function loadCampaignScript(campaignId, restoring = false) {
     tabs.push({ id: 'scaling', label: 'Scaling' });
 
     const initial = tabs.find(tab => tab.id === currentScriptState.tab) || tabs[0];
+    currentScriptState.tab=initial.id;
     tabs.forEach(tab => {
         const tabBtn = document.createElement('button');
         tabBtn.className = `tab-btn ${tab === initial ? 'active' : ''}`;
@@ -517,12 +605,12 @@ function loadCampaignScript(campaignId, restoring = false) {
             scriptTabs.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             tabBtn.classList.add('active');
             currentScriptState.tab = tab.id;
-            saveToLocalStorage();
             if (tab.sceneData) {
                 displayScriptTab(chapter, tab.id, tab.sceneData);
             } else {
                 displayScriptTab(chapter, tab.id);
             }
+            saveToLocalStorage();
         };
         scriptTabs.appendChild(tabBtn);
     });
@@ -540,7 +628,7 @@ function loadCampaignCheckpoints(campaign) {
     // Check if we need to reload checkpoints:
     // 1. If checkpoints array is empty, OR
     // 2. If the campaign has changed (different campaign ID)
-    const lastLoadedCampaign = localStorage.getItem('mcApp_lastLoadedCampaign');
+    const lastLoadedCampaign = localStorage.getItem(workspace + 'mcApp_lastLoadedCampaign');
     const shouldReloadCheckpoints = checkpoints.length === 0 || lastLoadedCampaign !== campaign.id;
 
     if (shouldReloadCheckpoints) {
@@ -554,7 +642,7 @@ function loadCampaignCheckpoints(campaign) {
         }));
 
         // Store which campaign these checkpoints belong to
-        localStorage.setItem('mcApp_lastLoadedCampaign', campaign.id);
+        localStorage.setItem(workspace + 'mcApp_lastLoadedCampaign', campaign.id);
 
         renderCheckpoints();
         saveToLocalStorage();
@@ -569,7 +657,7 @@ function populateEnvironmentSelect(campaignId) {
     if (!campaign || !environmentSelect) return;
 
     // Clear existing options except the first placeholder
-    environmentSelect.innerHTML = '<option value="">Select Environment...</option>';
+    environmentSelect.innerHTML = '<option value="">No environment</option>';
 
     // Add locations from campaign data
     if (campaign.locations && Array.isArray(campaign.locations)) {
@@ -577,7 +665,7 @@ function populateEnvironmentSelect(campaignId) {
             const option = document.createElement('option');
             option.value = location.id;
             option.textContent = location.name;
-            option.dataset.img = location.imageUrl;
+            option.dataset.img = location.imageUrl || '';
             environmentSelect.appendChild(option);
         });
     }
@@ -591,18 +679,17 @@ function populateNpcSelect(campaignId) {
     if (!campaign || !npcSelect) return;
 
     // Clear existing options except the first placeholder
-    npcSelect.innerHTML = '<option value="">Select NPC...</option>';
+    npcSelect.innerHTML = '<option value="">No NPC</option>';
 
     // Add NPCs from campaign data
     if (campaign.npcs && Array.isArray(campaign.npcs)) {
         campaign.npcs.forEach(npc => {
-            // Skip NPCs without images
-            if (!npc.imageUrl) return;
+            // Voice-only and text-only roles still belong on the stage.
 
             const option = document.createElement('option');
             option.value = npc.id;
             option.textContent = npc.name;
-            option.dataset.img = npc.imageUrl;
+            option.dataset.img = npc.imageUrl || '';
             npcSelect.appendChild(option);
         });
     }
@@ -615,48 +702,21 @@ function populateMusicSelect(campaignId) {
 
     if (!campaign || !musicSelect) return;
 
-    // Clear existing options except the first placeholder
-    musicSelect.innerHTML = '<option value="">Select Music...</option>';
-
-    // Add music from campaign data, organized by category
-    if (campaign.music && Array.isArray(campaign.music)) {
-        const categories = {};
-
-        // Group music by category
-        campaign.music.forEach(track => {
-            if (!categories[track.category]) {
-                categories[track.category] = [];
+    musicSelect.replaceChildren(new Option('Choose a track', ''));
+    const groups = new Map();
+    for (const track of campaign.music || []) {
+        const urls = String(track.url || '').split(',').map(u => u.trim()).filter(Boolean);
+        const category = track.category || 'Music';
+        urls.forEach((url, index) => {
+            if (url.includes('[YOUR-MUSIC-URL]') || url.includes('[')) return;
+            if (!groups.has(category)) {
+                const group = document.createElement('optgroup');
+                group.label = category[0].toUpperCase() + category.slice(1);
+                groups.set(category, group);
+                musicSelect.append(group);
             }
-            categories[track.category].push(track);
-        });
-
-        // Create optgroups for each category
-        Object.keys(categories).forEach(category => {
-            const optgroup = document.createElement('optgroup');
-            optgroup.label = category.charAt(0).toUpperCase() + category.slice(1);
-
-            categories[category].forEach(track => {
-                // Handle multiple URLs (comma-separated)
-                const urls = track.url.split(',').map(u => u.trim());
-
-                // Create an option for each URL variant
-                urls.forEach((url, index) => {
-                    // Skip placeholder URLs
-                    if (url.includes('[YOUR-MUSIC-URL]') || url.includes('[') || !url.startsWith('http')) {
-                        return;
-                    }
-
-                    const option = document.createElement('option');
-                    option.value = url;
-                    const suffix = urls.length > 1 ? ` ${index + 1}` : '';
-                    option.textContent = track.name + suffix;
-                    optgroup.appendChild(option);
-                });
-            });
-
-            if (optgroup.children.length > 0) {
-                musicSelect.appendChild(optgroup);
-            }
+            const suffix = urls.length > 1 ? ` ${index + 1}` : '';
+            groups.get(category).append(new Option(track.name + suffix, url));
         });
     }
 }
@@ -706,22 +766,34 @@ function renderSceneWithCounters(scene) {
     return combatHtml;
 }
 
+function rememberFight(){
+    if(inArc()&&currentChapter>1&&encounterState.active&&encounterState.chapter===currentChapter){
+        const {enemies,...record}=encounterState;
+        (currentScriptState.fights??={})[currentScriptState.sceneId]=copy(record);
+    }
+}
 function displayScriptTab(chapter, tabId, sceneData = null) {
+    rememberFight();
     const scriptContent = document.getElementById('scriptContent');
     if (!scriptContent) return;
 
     let html = '';
 
+    if (tabId !== 'innerSpace') unloadInnerSpaceData();
+    if (!sceneData && tabId !== 'innerSpace') deactivateEncounter();
+
     // Handle individual scene tabs
     if (tabId.startsWith('scene-') && sceneData) {
         currentScriptState.sceneId = sceneData.number;
 
-        const counterBubbles = renderSceneWithCounters(sceneData);
+        const counterBubbles = inArc()&&currentChapter>1?'':renderSceneWithCounters(sceneData);
+        const loc = inArc() && currentChapter>1 ? campaigns[rootId].locations.find(p=>p.id===sceneData.location)?.name : '';
+        const roles = inArc() && currentChapter>1 ? sceneData.npcs.map(id=>campaigns[rootId].npcs.find(p=>p.id===id)?.name||id) : sceneData.npcs;
 
         html = `
             <div class="scene-content">
                 <h2 style="color: #F4D35E; margin-bottom: 15px;">Scene ${sceneData.number}: ${sceneData.name || 'Untitled Scene'}</h2>
-                ${sceneData.location ? `<p style="color: #E89B9B; margin-bottom: 10px;"><strong>Location:</strong> ${sceneData.location}</p>` : ''}
+                ${sceneData.location ? `<p style="color: #E89B9B; margin-bottom: 10px;"><strong>Location:</strong> ${loc||sceneData.location}</p>` : ''}
                 ${sceneData.music ? `<p style="color: #E89B9B; margin-bottom: 10px;"><strong>Music:</strong> ${sceneData.music}</p>` : ''}
 
                 ${counterBubbles ? `<div class="combat-counters" style="margin: 20px 0;">${counterBubbles}</div>` : ''}
@@ -731,7 +803,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                 </div>
 
                 ${sceneData.npcs && sceneData.npcs.length > 0 ? `
-                    <p style="margin-top: 15px; color: #4A7C7E;"><strong>NPCs:</strong> ${sceneData.npcs.join(', ')}</p>
+                    <p style="margin-top: 15px; color: #4A7C7E;"><strong>NPCs:</strong> ${roles.join(', ')}</p>
                 ` : ''}
 
                 ${sceneData.branches ? `
@@ -751,6 +823,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
         `;
 
         scriptContent.innerHTML = html;
+        arcContent(chapter,tabId);
 
         // Render scene tags if present (at top)
         if (sceneData.tags && sceneData.tags.length > 0) {
@@ -764,21 +837,16 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
 
         // Add Encounter Details if present in scene data
         if (sceneData.encounter) {
-            renderEncounterDetails(sceneData.encounter);
-            // Load encounter into main Encounter Counters section
             loadEncounter(sceneData, currentCampaignId);
+            renderEncounterDetails(sceneData.encounter);
         } else {
             // No encounter in this scene - deactivate encounter panel
             deactivateEncounter();
         }
 
         attachCounterListeners();
+        finishReader(chapter,tabId,sceneData);
         return;
-    }
-
-    // Unload Inner Space data when switching away from Inner Space tab
-    if (tabId !== 'innerSpace') {
-        unloadInnerSpaceData();
     }
 
     switch (tabId) {
@@ -807,6 +875,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
         case 'innerSpace':
             // Load Inner Space data into the main Inner Space Clocks panel
             loadInnerSpaceData(chapter);
+            deactivateEncounter();
 
             if (chapter.innerSpace) {
                 const specs = clockSpecs();
@@ -820,6 +889,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                             ${renderCounterBubbles('proveYourWorth', specs.proveYourWorth.max, 'innerspace')}
                         </div>
 
+                        <div id="innerDecision"></div>
                         <div class="script-text" style="line-height: 1.7; margin: 20px 0;">
                             ${chapter.innerSpace.description || ''}
                         </div>
@@ -867,6 +937,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                         <h2 style="color: #E89B9B;">Aftermath & Outcomes</h2>
                         <p style="margin: 15px 0; font-style: italic; color: #F5EFE6;">Select the outcome that best matches your session:</p>
 
+                        <div id="innerDecision"></div>
                         <div class="outcome-branches">
                             ${chapter.aftermath.outcomes.map((outcome, idx) => `
                                 <div style="margin: 20px 0; padding: 20px; background: rgba(74, 124, 126, 0.15); border-radius: 10px; border-left: 4px solid ${outcome.condition === 'best' ? '#4A7C7E' : outcome.condition === 'worst' ? '#8B5A5A' : '#F4D35E'};">
@@ -874,9 +945,9 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                                         <input type="radio" name="aftermath-outcome" value="${outcome.condition}"
                                             onchange="handleAftermathSelection('${outcome.condition}')"
                                             ${currentScriptState.branchChoices['aftermath'] === outcome.condition ? 'checked' : ''}>
-                                        <h3 style="display: inline; color: #F4D35E; text-transform: capitalize; margin-left: 10px;">${outcome.condition} Outcome${outcome.nextVariation ? ' · Chapter 2, Variation ' + outcome.nextVariation : ''}</h3>
+                                        <h3 style="display: inline; color: #F4D35E; text-transform: capitalize; margin-left: 10px;">${outcome.label||outcome.condition} Outcome${outcome.nextVariation ? ' · Chapter 2, Variation ' + outcome.nextVariation : ''}</h3>
                                     </label>
-                                    <p style="line-height: 1.7; margin: 15px 0;">${outcome.description}</p>
+                                    <p style="line-height: 1.7; margin: 15px 0;" class="arc-copy">${outcome.description}</p>
                                     ${outcome.consequences && outcome.consequences.length > 0 ? `
                                         <h4 style="color: #E89B9B; margin-top: 15px;">Consequences:</h4>
                                         <ul style="margin: 10px 0;">${outcome.consequences.map(c => `<li style="margin: 5px 0;">${c}</li>`).join('')}</ul>
@@ -952,7 +1023,15 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
     }
 
     scriptContent.innerHTML = html;
+    arcContent(chapter,tabId);
+    renderDecision(chapter.innerSpace, tabId === 'aftermath');
     attachCounterListeners();
+    const inner=tabId==='innerSpace'&&chapter.innerSpace;
+    const end=tabId==='aftermath'&&chapter.aftermath?.outcomes?.find(v=>v.condition===currentScriptState.branchChoices.aftermath);
+    const tags=inner?campaigns[currentCampaignId].storyTags?.innerSpace:end?.tags;
+    if(tags?.length)renderSceneTags(tags,tabId);
+    if(inner?.mcGuide)renderMCGuide(inner.mcGuide);
+    finishReader(chapter,tabId,{tags,quickStatusEffects:inner?.quickStatusEffects});
 }
 
 // Attach click listeners to counter bubbles
@@ -1123,10 +1202,9 @@ function renderEncounterDetails(encounter) {
         const tagList = document.createElement('div');
         tagList.className = 'env-tag-list';
         encounter.environmentalTags.forEach(tag => {
-            const tagSpan = document.createElement('span');
-            tagSpan.className = 'env-tag';
-            tagSpan.textContent = tag;
-            tagList.appendChild(tagSpan);
+            const b=createTagButton(tag,currentScriptState.sceneId);
+            b.textContent=tag;
+            tagList.appendChild(b);
         });
 
         envSection.appendChild(tagList);
@@ -1137,7 +1215,7 @@ function renderEncounterDetails(encounter) {
     if (encounter.quickStatusEffects) {
         const quickSection = document.createElement('div');
         quickSection.className = 'quick-status-section';
-        quickSection.innerHTML = '<h4>Quick Status Effects (click to apply):</h4>';
+        quickSection.innerHTML = '<h4>Quick effects · Harmful effects open automatic Resist</h4>';
 
         if (encounter.quickStatusEffects.helpful) {
             const helpfulDiv = document.createElement('div');
@@ -1212,9 +1290,8 @@ function renderEnemy(enemy) {
             // Add click handler
             segment.addEventListener('click', function() {
                 const index = parseInt(this.dataset.index);
-                const enemyName = this.dataset.enemyName;
-                const limit = parseInt(this.dataset.limit);
-                updateIgnoranceTracker(enemyName, index + 1, limit);
+                encounterState.selectedEnemyIndex = encounterState.enemies.indexOf(enemy);
+                window.setEnemyIgnorance(index + 1);
             });
 
             trackerBar.appendChild(segment);
@@ -1228,28 +1305,24 @@ function renderEnemy(enemy) {
         ignoranceDiv.appendChild(trackerBar);
 
         enemyDiv.appendChild(ignoranceDiv);
+        updateIgnoranceTracker(enemy.name, encounterState.enemyTrackers[getEnemyKey(enemy)].ignorance, enemy.ignoranceLimit, ignoranceDiv);
     }
 
-    // Signature moves if present
-    if (enemy.signatureMoves && enemy.signatureMoves.length > 0) {
+    const moves = enemy.signatureMoves || enemy.moves || [];
+    if (moves.length) {
         const movesSection = document.createElement('div');
         movesSection.className = 'moves-section';
-        movesSection.innerHTML = '<strong>Signature Moves:</strong>';
+        movesSection.innerHTML = '<strong>Moves · Choose a harmful status to open Resist</strong>';
 
         const movesList = document.createElement('ul');
         movesList.className = 'moves-list';
 
-        enemy.signatureMoves.forEach(move => {
+        moves.forEach(move => {
             const moveItem = document.createElement('li');
             moveItem.className = 'move-item';
 
-            let moveHTML = `<span class="move-name">${move.name}</span>: ${move.effect}`;
-
-            if (move.statusApplied && move.statusApplied.length > 0) {
-                moveHTML += ` <span class="status-applied">→ ${move.statusApplied.join(', ')}</span>`;
-            }
-
-            moveItem.innerHTML = moveHTML;
+            moveItem.innerHTML = `<span class="move-name">${escapeHtml(move.name)}</span> · ${escapeHtml(move.effect)}`;
+            addThreats(moveItem, move);
             movesList.appendChild(moveItem);
         });
 
@@ -1276,9 +1349,9 @@ function renderEnemy(enemy) {
     return enemyDiv;
 }
 
-function updateIgnoranceTracker(enemyName, newValue, limit) {
+function updateIgnoranceTracker(enemyName, newValue, limit, card) {
     const trackerId = `ignorance-${enemyName.replace(/\s/g, '-')}`;
-    const tracker = document.getElementById(trackerId);
+    const tracker = card || document.getElementById(trackerId);
     if (!tracker) return;
 
     const segments = tracker.querySelectorAll('.ignorance-segment');
@@ -1305,6 +1378,16 @@ function updateIgnoranceTracker(enemyName, newValue, limit) {
     }
 }
 
+function addThreats(parent, move) {
+    if (!Array.isArray(move.statusApplied)) return;
+    for (const status of move.statusApplied) {
+        if (typeof status !== 'string' || !/-[1-6]$/.test(status)) continue;
+        const button = createQuickStatusButton(status, 'harmful');
+        button.textContent = 'Resist · ' + status;
+        parent.append(' ', button);
+    }
+}
+
 function createQuickStatusButton(status, type) {
     const btn = document.createElement('button');
     btn.className = `quick-status-btn ${type}`;
@@ -1318,13 +1401,30 @@ function createQuickStatusButton(status, type) {
             return;
         }
 
-        applyStatusToPlayer(selectedPlayer, status);
-
-        // Visual feedback
-        btn.classList.add('applied');
-        setTimeout(() => btn.classList.remove('applied'), 500);
-
-        showFeedback(`Applied ${status} to ${selectedPlayer.name}`, 'success');
+        if (type === 'harmful') {
+            if (!selectedPlayer.sessionId || !activeTable) {
+                showFeedback('Automatic Resist needs a connected character. No status applied.', 'warning');
+                return;
+            }
+            const formatted = formatStatusForBroadcast(String(status).replaceAll("'",''));
+            openMoveDialog();
+            desk('resistPower').value = '0';desk('reflexDrive').checked=false;
+            desk('resistReason').value = '';
+            desk('moveTarget').value = selectedPlayer.sessionId;
+            desk('requestMove').value = 'resist';
+            desk('incomingStatus').value = formatted.slice(0, -2).replaceAll('-', ' ');
+            desk('incomingTier').value = formatted.slice(-1);
+            renderRequests();
+            return;
+        }
+        if (type === 'helpful') {
+            const tier = Number(formatStatusForBroadcast(status).slice(-1));
+            const name = String(status).replace(/\s*\(.+?\)|-[1-6]$/g, '').trim();
+            if (!selectedPlayer.tags.status.some(item => item.name === name && item.modifier === tier)) {
+                addTag('status', { name, tier, positive: true, modifier: tier, isOngoing: true });
+            }
+            return;
+        }
     });
 
     return btn;
@@ -1340,30 +1440,6 @@ function getSelectedPlayer() {
 // Use one tier parser in quick actions and in the two broadcast paths.
 const formatStatusForBroadcast = formatStatusTag;
 
-function applyStatusToPlayer(player, status) {
-    // Add ongoing status to player (MC-controlled, applies as penalty until removed)
-    // Statuses applied from MC App are harmful/negative effects that persist
-
-    // Format the status for broadcast (e.g., "Shaken (-1 Ongoing)" → "shaken-1")
-    const formattedStatus = formatStatusForBroadcast(status);
-
-    // Check if already applied (check formatted version)
-    const alreadyApplied = player.tags.status.some(s => {
-        const formatted = formatStatusForBroadcast(s);
-        return formatted === formattedStatus;
-    });
-
-    if (!alreadyApplied) {
-        // Store the original display format for MC App UI
-        player.tags.status.push(status);
-        updatePlayerTagsDisplay();
-        saveToLocalStorage();
-        // Broadcast the formatted version to Player App
-        // These will apply as ongoing penalties to rolls
-        broadcastTagsOnly();
-    }
-}
-
 function removeStatusFromPlayer(player, status) {
     // Remove ongoing status from player
     player.tags.status = player.tags.status.filter(s => s !== status);
@@ -1374,6 +1450,7 @@ function removeStatusFromPlayer(player, status) {
 }
 
 function showFeedback(message, type) {
+    if(desk('mcDashboard')?.open){desk('mcDashboard').querySelector('.qa-receipt').textContent=message;return;}
     // Remove existing feedback if any
     const existing = document.querySelector('.feedback-message');
     if (existing) existing.remove();
@@ -1393,6 +1470,12 @@ function showFeedback(message, type) {
 // ===================================
 
 // Show roll notification with MC move prompt
+function resistGuidance(roll) {
+    const outcome = roll.total >= 10 ? 'Avoided · No status.' :
+        roll.total >= 7 ? CORE_MOVES_REFERENCE.resist.softMove : CORE_MOVES_REFERENCE.resist.hardMove;
+    return '<strong>Resist</strong> · ' + outcome;
+}
+
 function showRollNotification(playerName, rollData) {
     console.log('🎲 showRollNotification called for:', playerName, rollData);
     
@@ -1403,6 +1486,7 @@ function showRollNotification(playerName, rollData) {
     // Create notification
     const notification = document.createElement('div');
     notification.className = 'roll-notification';
+    notification.dataset.event=rollData.sessionId+'_'+rollId(rollData);
 
     // ===================================
     // FIX: Handle both "result" and "resultType"
@@ -1429,7 +1513,7 @@ function showRollNotification(playerName, rollData) {
         } else {
             mcMovePrompt = '⚠️ HARD MOVE: Make a harsh, direct consequence (deal harm, separate them, turn move back, make construct move, take their stuff, make them buy, give status)';
         }
-        console.log('💥 MISS detected - Hard Move required');
+
     }
     // Check for partial success (7-9)
     else if (rollResult.includes('partial') || (rollData.total >= 7 && rollData.total <= 9)) {
@@ -1442,7 +1526,7 @@ function showRollNotification(playerName, rollData) {
         } else {
             mcMovePrompt = '⚡ SOFT MOVE: Offer a cost, complication, or hard choice';
         }
-        console.log('⚡ PARTIAL SUCCESS detected - Soft Move required');
+
     }
     // Success (10+)
     else {
@@ -1458,10 +1542,11 @@ function showRollNotification(playerName, rollData) {
     }
 
 
+    if (moveKey === 'resist') mcMovePrompt = resistGuidance(rollData);
     notification.innerHTML = `
         <div class="roll-notif-header ${notificationClass}">
             <h3>🎲 ${escapeHtml(playerName)} rolled ${escapeHtml(rollData.moveName || rollData.move)}</h3>
-            <button class="close-notif-btn" onclick="this.parentElement.parentElement.remove()">×</button>
+            <button class="close-notif-btn" aria-label="Dismiss roll" onclick="this.parentElement.parentElement.remove()">×</button>
         </div>
         <div class="roll-notif-body">
             <div class="roll-result" style="color: ${resultColor};">
@@ -1471,15 +1556,19 @@ function showRollNotification(playerName, rollData) {
             <div class="roll-outcome" style="color: ${resultColor}; font-weight: bold; font-size: 1.2rem; margin: 8px 0;">
                 ${escapeHtml(rollData.resultText || rollData.result || 'Roll Complete')}
             </div>
-            ${rollDetails(rollData)}
+            <div class="roll-summary">${rollDetails(rollData)}</div>
             <div class="mc-move-prompt" style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; margin-top: 8px;">
                 ${mcMovePrompt}
             </div>
         </div>
     `;
 
+    if (rollData.total >= 7 && rollData.total <= 9 && !rollData.automatic && !rollData.guaranteedHit && moveKey !== 'resist') {
+        const seat = seatFor({uid:rollData.sessionId, characterId:rollData.characterId});
+        if (seat) notification.querySelector('.roll-notif-body').append(costButton(seat, rollData));
+    }
     document.body.appendChild(notification);
-    
+
     console.log('✅ Roll notification displayed on screen - MC must click X to dismiss');
 
     // NO AUTO-DISMISS - MC must click the X button to close
@@ -1551,6 +1640,7 @@ function renderDiceRolls() {
             }
         }
 
+        if (moveKey === 'resist') mcMovePrompt = resistGuidance(roll);
         const timestamp = new Date(roll.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
         return `
@@ -1599,11 +1689,6 @@ function renderSceneTags(tags, sceneNumber) {
         existingTags.remove();
     }
 
-    // Initialize used tags for this scene if not exists
-    if (!usedTags[sceneNumber]) {
-        usedTags[sceneNumber] = [];
-    }
-
     // Create tags container
     const tagsContainer = document.createElement('div');
     tagsContainer.id = 'scene-tags-container';
@@ -1629,36 +1714,38 @@ function renderSceneTags(tags, sceneNumber) {
     tagsContainer.appendChild(header);
     tagsContainer.appendChild(tagsList);
 
-    // Insert at top of script content
-    scriptContent.insertBefore(tagsContainer, scriptContent.firstChild);
+    scriptContent.append(tagsContainer);
 }
 
 function createTagButton(tagId, sceneNumber) {
-    const btn = document.createElement('button');
-    btn.className = 'scene-tag-btn';
-    btn.dataset.tagId = tagId;
-    btn.dataset.scene = sceneNumber;
-
-    // Format tag name for display (convert kebab-case to Title Case)
-    const displayName = formatTagName(tagId);
-
-    btn.textContent = displayName;
-
-    // Check if already used
-    if (usedTags[sceneNumber] && usedTags[sceneNumber].includes(tagId)) {
-        btn.classList.add('used');
-        btn.innerHTML = `${displayName} <span class="checkmark">✓</span>`;
-    }
-
-    // Add click handler
-    btn.addEventListener('click', () => {
-        applySceneTag(tagId, displayName, sceneNumber, btn);
-    });
-
+    const btn=arcNode('button',formatTagName(tagId),'scene-tag-btn');
+    btn.dataset.tagId=tagId;
+    btn.onclick=()=>applySceneTag(btn.dataset.award);
     return btn;
 }
 
+function syncSceneTags(){
+    const player=getSelectedPlayer();
+    for(const btn of document.querySelectorAll('#scriptContent [data-tag-id]')){
+        const name=btn.dataset.award??=btn.textContent;
+        const has=!!player?.tags?.story?.includes(name);
+        btn.classList.toggle('used',has);
+        btn.setAttribute('aria-pressed',String(has));
+        btn.title=player?(has?'Remove from ':'Award to ')+playerLabel(player):'Choose a player first';
+    }
+    const who=document.getElementById('scriptTarget');
+    if(who){
+        const names=players.map(playerLabel);
+        if(JSON.stringify(names)!==who.dataset.names){
+            who.replaceChildren(new Option('Choose player',''),...names.map((name,i)=>new Option(name,i)));
+            who.dataset.names=JSON.stringify(names);
+        }
+        who.value=player?String(activePlayerIndex):'';
+    }
+}
+
 function formatTagName(tagId) {
+    if((inArc()&&currentChapter>1)||tagId.includes(' '))return tagId;
     // Convert "mama-jays-blessing" to "Mama Jay's Blessing"
     // Handle possessives and special cases
     return tagId
@@ -1668,48 +1755,18 @@ function formatTagName(tagId) {
         .replace(/\sS\s/g, "'s ");
 }
 
-function applySceneTag(tagId, displayName, sceneNumber, btnElement) {
-    // Get selected player
-    const selectedPlayer = getSelectedPlayer();
-
-    if (!selectedPlayer) {
-        showFeedback('Please select a player first!', 'warning');
-        highlightSpotlightBar();
+function applySceneTag(name) {
+    const player=getSelectedPlayer();
+    if(!player)return showFeedback('Choose a player in the script toolbar first.', 'warning');
+    if(player.tags.story.includes(name)){
+        if(confirm('Remove “'+name+'” from '+playerLabel(player)+'?'))removeSceneTagFromPlayer(player,name);
         return;
     }
-
-    // Check if already used
-    if (usedTags[sceneNumber] && usedTags[sceneNumber].includes(tagId)) {
-        // Allow "un-using" a tag if MC made a mistake
-        const confirmUnuse = confirm(`This tag was already applied. Remove it from ${selectedPlayer.name}?`);
-        if (confirmUnuse) {
-            removeSceneTagFromPlayer(selectedPlayer, displayName);
-            usedTags[sceneNumber] = usedTags[sceneNumber].filter(t => t !== tagId);
-            btnElement.classList.remove('used');
-            btnElement.innerHTML = displayName;
-            showFeedback(`Removed "${displayName}" from ${selectedPlayer.name}`, 'success');
-        }
-        return;
-    }
-
-    // Apply tag to player's story tags
-    if (!selectedPlayer.tags.story.includes(displayName)) {
-        selectedPlayer.tags.story.push(displayName);
-        updatePlayerTagsDisplay();
-        saveToLocalStorage();
-        broadcastTagsOnly();
-    }
-
-    // Mark as used
-    usedTags[sceneNumber].push(tagId);
-    btnElement.classList.add('used');
-    btnElement.innerHTML = `${displayName} <span class="checkmark">✓</span>`;
-
-    // Visual feedback
-    btnElement.classList.add('applied-animation');
-    setTimeout(() => btnElement.classList.remove('applied-animation'), 500);
-
-    showFeedback(`Applied "${displayName}" to ${selectedPlayer.name}`, 'success');
+    player.tags.story.push(name);
+    updatePlayerTagsDisplay();
+    saveToLocalStorage();
+    broadcastTagsOnly();
+    showFeedback('Awarded “'+name+'” to '+playerLabel(player),'success');
 }
 
 function removeSceneTagFromPlayer(player, displayName) {
@@ -1723,8 +1780,8 @@ function removeSceneTagFromPlayer(player, displayName) {
 }
 
 function highlightSpotlightBar() {
-    // Temporarily highlight the spotlight bar to draw attention
-    const spotlightBar = document.querySelector('.spotlight-bar');
+    const dock = desk('spotlightDock');
+    const spotlightBar = dock.hidden ? document.querySelector('.spotlight-bar') : dock;
     if (spotlightBar) {
         spotlightBar.classList.add('highlight-prompt');
         setTimeout(() => spotlightBar.classList.remove('highlight-prompt'), 1500);
@@ -1741,10 +1798,12 @@ window.handleBranchSelection = function(sceneNumber, nextScene, label) {
 
 // Handle aftermath outcome selection
 window.handleAftermathSelection = function(outcome) {
+    if(inArc() && first)return selectEnding(outcome);
     currentScriptState.branchChoices.aftermath = outcome;
     const chapter = campaigns[currentCampaignId]?.chapters?.find(c => c.number === currentScriptState.chapterId);
     const chosen = chapter?.aftermath?.outcomes?.find(option => option.condition === outcome);
     currentScriptState.nextVariation = chosen?.nextVariation || null;
+    renderDecision(chapter?.innerSpace, true);
     if (chosen?.nextVariation) showNotification('Chapter 2 · Variation ' + chosen.nextVariation);
     console.log(`Aftermath outcome selected: ${outcome}`);
     saveToLocalStorage();
@@ -1754,8 +1813,131 @@ window.handleAftermathSelection = function(outcome) {
 // PLAYER MANAGEMENT
 // ===================================
 
+// The compact bar is a second view of the same selection. Keep the select
+// intact during roll and sheet updates, especially while its menu is open.
+function syncSpotlight() {
+    syncSceneTags();
+    const picker = desk('spotlightPicker');
+    const labels = players.map(playerLabel);
+    const rosterChanged = picker.options.length !== labels.length + 2 ||
+        labels.some((name, index) => picker.options[index + 1]?.text !== name);
+    if (rosterChanged) {
+        picker.replaceChildren(new Option('No spotlight', ''),
+            ...labels.map((name, i) => new Option(name, String(i))),
+            new Option('+ Add player…', 'add'));
+    }
+    picker.value = getSelectedPlayer() ? String(activePlayerIndex) : '';
+    picker.title = getSelectedPlayer() ? playerLabel(getSelectedPlayer()) : 'Choose who has the spotlight';
+    for (const clear of document.querySelectorAll('[data-clear-spotlight]')) {
+        clear.disabled = !getSelectedPlayer();
+    }
+}
+
+// Keep one live form, including its draft and incoming replies. Leave
+// its space on the page while the MC uses it over the campaign script.
+function openMoveDialog() {
+    const popup = desk('moveDialog');
+    if (popup.open) return;
+    const slot = desk('moveSlot');
+    if (slot.firstElementChild) slot.style.minHeight = slot.getBoundingClientRect().height + 'px';
+    popup.append(desk('moveDesk'));
+    popup.showModal();
+    popup.scrollTop = 0;
+    desk('moveTarget').focus({ preventScroll: true });
+}
+
+function setupSpotlight() {
+    const dock = desk('spotlightDock');
+    const bar = document.querySelector('.spotlight-bar');
+    const header = document.querySelector('.app-header');
+    const picker = desk('spotlightPicker');
+    const popup = desk('moveDialog');
+    const slot = desk('moveSlot');
+    let pinnedHeight = 0;
+    const updateDock = () => {
+        const rect = bar.getBoundingClientRect();
+        const panelOpen = document.querySelector('.side-panel:not(.hidden)');
+        // A large group may occupy more than one row. Expose the picker
+        // as soon as any names disappear under the header.
+        const hidden = !panelOpen && rect.top >= pinnedHeight - 1 && rect.bottom <= innerHeight;
+        if (dock.hidden !== hidden) dock.hidden = hidden;
+    };
+    function measure() {
+        pinnedHeight = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+        document.documentElement.style.setProperty('--mc-header', pinnedHeight + 'px');
+        updateDock();
+    }
+    const size = new ResizeObserver(measure);
+    size.observe(bar);
+    size.observe(header);
+    const panels = new MutationObserver(updateDock);
+    document.querySelectorAll('.side-panel').forEach(panel =>
+        panels.observe(panel, { attributes: true, attributeFilter: ['class'] }));
+    let frame = 0;
+    window.addEventListener('scroll', () => {
+        if (!frame) frame = requestAnimationFrame(() => { frame = 0; updateDock(); });
+    }, { passive: true });
+    window.addEventListener('resize', measure);
+    measure();
+
+    picker.addEventListener('change', () => {
+        if (picker.value === 'add') {
+            syncSpotlight();
+            desk('addPlayerBtn').click();
+            desk('playerNameInput').focus({ preventScroll: true });
+            return;
+        }
+        const index = picker.value === '' ? -1 : Number(picker.value);
+        if (index === -1 || players[index]) setActivePlayer(index);
+    });
+    document.querySelectorAll('[data-clear-spotlight]').forEach(button => {
+        button.onclick = () => setActivePlayer(-1);
+    });
+
+    for (const button of document.querySelectorAll('[data-open-moves]')) {
+        button.onclick = () => {
+            openMoveDialog();
+            // On a short screen the result would otherwise be below the fold.
+            if (desk('moveQueue').childElementCount) {
+                desk('moveQueue').focus({ preventScroll: true });
+                popup.scrollTop = desk('moveQueue').offsetTop - popup.querySelector('.move-return').offsetHeight;
+            }
+        };
+    }
+    desk('backToTable').onclick = () => popup.close();
+    // Native dialog close events can be delayed in a background tab.
+    // Restore the inline controls as soon as the dialog leaves the top layer.
+    const restore = new MutationObserver(() => {
+        if (popup.open) return;
+        slot.append(desk('moveDesk'));
+        slot.style.minHeight = '';
+        desk('moveFeedback').textContent = '';
+    });
+    restore.observe(popup, { attributes: true, attributeFilter: ['open'] });
+    popup.addEventListener('click', event => {
+        if (event.target !== popup) return;
+        const rect = popup.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) popup.close();
+    });
+}
+
+// Match the roll to what the hero describes. These examples are MC hints,
+// never prefilled dialogue or additional effects sent to the player.
+const moveHints = {
+    'get-a-clue': 'They want to uncover something hidden. Why is the guard stalling? If the guard answers freely, just tell them.',
+    'strike-a-pose': 'They set up an advantage. A hero rallies a nervous friend before they face the crowd.',
+    'talk-it-out': 'They want to reach an agreement. A hero asks the guards to let the crowd leave peacefully.',
+    'slay': 'They want to impose a status or break through resistance. A speech can shake a crowd’s confidence.',
+    'care': 'They help someone recover. A hero calms a frightened friend so they can act again.',
+    'be-vulnerable': 'They take a risk. A hero crosses the collapsing stage to reach a trapped performer.',
+    'resist': 'A warning alone needs no roll. When a Pawn would actually give someone Shaken-2, enter Shaken and tier 2 before applying it.'
+};
+
+
 function renderPlayers() {
     window.players = players;
+    syncSpotlight();
     const spotlightPlayers = document.getElementById('spotlightPlayers');
     if (!spotlightPlayers) return;
 
@@ -1765,6 +1947,7 @@ function renderPlayers() {
     players.forEach((player, index) => {
         const playerBtn = document.createElement('button');
         playerBtn.className = 'player-btn';
+        playerBtn.setAttribute('aria-pressed', String(index === activePlayerIndex));
         if (index === activePlayerIndex) {
             playerBtn.classList.add('active');
         }
@@ -1802,7 +1985,7 @@ function addPlayer(name) {
 
     players.push(newPlayer);
     renderPlayers();
-    broadcastToPlayers();
+    if (activeTable) broadcastToPlayers();
 }
 
 function removePlayer(index) {
@@ -1814,14 +1997,13 @@ function removePlayer(index) {
             activePlayerIndex--;
         }
         renderPlayers();
-        broadcastToPlayers();
+        if (activeTable) broadcastToPlayers();
     }
 }
 
 function setActivePlayer(index) {
     activePlayerIndex = index;
     renderPlayers();
-    updatePlayerTagsDisplay();
     // Broadcast spotlight change to Player App
     broadcastTagsOnly();
 }
@@ -1830,7 +2012,50 @@ function setActivePlayer(index) {
 // TAG MANAGEMENT
 // ===================================
 
+function costSheet(player) {
+    return {name:playerLabel(player), themes:player.themes, storyTags:player.playerTags?.story || []};
+}
+
+function costButton(player, roll) {
+    const table = activeTable;
+    const target = {uid:player.sessionId, characterId:player.characterId};
+    const key = 'burnout_' + target.uid;
+    const button = document.createElement('button');
+    button.className = 'burn-cost';
+    button.type = 'button';
+    button.textContent = 'Burn a tag · Soft move';
+    button.onclick = () => {
+        const current = seatFor(target);
+        if (!table || table !== activeTable || !current || !promptsReady)
+            return showNotification('Check that this player is still connected.');
+        if (prompts[key]?.state === 'issued') return showNotification('Waiting for this sheet to confirm the previous burn.');
+        pickBurnout(costSheet(current), roll || current.rolls?.findLast(r => !r.automatic), async (tag, reason) => {
+            const live = seatFor(target);
+            if (activeTable !== table || !live || !eligible(costSheet(live), tag))
+                throw new Error('The sheet changed. Close and choose again.');
+            await broadcast({tagsOnly:true, ['prompts/' + key]:{
+                ...target, tag, reason, state:'issued', id:crypto.randomUUID()
+            }});
+        }, true);
+    };
+    return button;
+}
+
+function costStatus() {
+    const player = getSelectedPlayer();
+    const status = document.getElementById('costStatus');
+    if (!player || !status) return;
+    const q = prompts['burnout_' + player.sessionId];
+    status.textContent = '';
+    if (!q || q.characterId !== player.characterId) return;
+    status.textContent = q.tag.name + ' · ' + (q.state === 'issued' ? 'Waiting for sheet' :
+        q.state === 'applied' ? 'Last burnout confirmed · ' + q.reason : 'Tag unavailable. Choose again.');
+}
+
 function updatePlayerTagsDisplay() {
+    syncSceneTags();
+    showInbox(players,prompts,playerLabel);
+    renderRequests();
     const container = document.getElementById('playerTagsContainer');
     if (!container) return;
 
@@ -1844,7 +2069,8 @@ function updatePlayerTagsDisplay() {
         <h4 style="color: #F4D35E; margin-bottom: 15px;">Tags for ${escapeHtml(playerLabel(player))}</h4>
 
         <div class="tag-section">
-            <h4>Story Tags</h4>
+            <h4>Story tags · What can they use?</h4>
+            <p>Give an ongoing tag for something in play, like a backstage pass. The player chooses +1 or −1 when it matters. Remove it when it leaves the story.</p>
             <div class="tags-display" id="storyTagsDisplay">
                 ${renderTags(player, 'story')}
                 <button class="add-tag-btn" onclick="showAddTagDialog('story')">+ Add Story Tag</button>
@@ -1854,43 +2080,56 @@ function updatePlayerTagsDisplay() {
         </div>
 
         <div class="tag-section">
-            <h4>Status Tags <span style="font-size: 0.8em; color: #E89B9B; font-weight: normal;">(Ongoing Penalties - Click × to Remove)</span></h4>
+            <h4>Statuses · How are they doing?</h4>
             <div class="tags-display" id="statusTagsDisplay">
                 ${renderTags(player, 'status')}
-                <button class="add-tag-btn" onclick="showAddTagDialog('status')">+ Add Status Tag</button>
-                <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" style="background: rgba(232, 155, 155, 0.3); margin-left: 5px;" title="Apply tag to all players">📢 Broadcast Tag</button>
+                <button class="add-tag-btn" onclick="showAddTagDialog('status')">Apply directly · No Resist</button>
+                <button class="add-tag-btn" onclick="showBroadcastTagDialog('status')" title="Apply without rolling">All players · No Resist</button>
             </div>
             <p style="font-size: 0.85em; color: #888; font-style: italic; margin-top: 8px;">
-                ℹ️ Status tags are ongoing effects that apply penalties to player rolls until you remove them.
+                Use automatic Resist above for incoming harm. Apply directly only for unavoidable effects, corrections or a roll already resolved.
             </p>
         </div>
     `;
 
     container.innerHTML = html;
+    if (activeTable && player.sessionId && player.characterId) {
+        const status = document.createElement('p');
+        status.id = 'costStatus';
+        status.className = 'burn-status';
+        status.setAttribute('role','status');
+        container.querySelector('h4').after(correctionControl(player),weaknessPanel(player,playerLabel(player),prompts),costButton(player), status);
+        costStatus();
+    }
 }
 
 // Render quick story tag award buttons
 function renderQuickStoryTagButtons() {
-    const commonTags = [
-        "Mama Jay's Blessing",
-        "Community Concern",
-        "Former Best Friend's Testimony",
-        "Childhood Trauma Insight",
-        "The Lighthouse Saved Her Once",
-        "Mutual Aid Philosophy Corrupted",
-        "She's Acting From Pain, Not Malice",
-        "The Real Kaylin Is Still In There"
-    ];
-
+    const campaign = campaigns[currentCampaignId];
+    const groups = awardGroups(campaign);
+    if (!groups.length) return '';
+    const selected = groups[awardGroup] ? awardGroup : 0;
+    const title = campaign.name || campaign.metadata?.name || 'Campaign';
     return `
         <div class="story-tag-buttons">
-            <h5>Quick Award Story Tags</h5>
+            <h5>Quick Award Story Tags · ${escapeHtml(title)}</h5>
+            <div class="award-categories" role="group" aria-label="Story tag categories">
+                ${groups.map(({title, tags}, i) => `<button type="button" aria-pressed="${i === selected}" onclick="chooseAwardGroup(${i}, this)">${escapeHtml(title)} (${tags.length})</button>`).join('')}
+            </div>
             <div class="quick-tags-grid">
-                ${commonTags.map(tag => `<button class="award-tag-btn" onclick="awardStoryTag('${tag.replace(/'/g, "\\'")}')">${tag}</button>`).join('')}
+                ${groups[selected].tags.map(tag => `<button type="button" class="award-tag-btn" onclick="awardStoryTag(this.textContent)">${escapeHtml(tag)}</button>`).join('')}
             </div>
         </div>
     `;
 }
+
+window.chooseAwardGroup = function(index, button) {
+    awardGroup = index;
+    const section = button.closest('.story-tag-buttons');
+    const parent = section.parentElement;
+    section.outerHTML = renderQuickStoryTagButtons();
+    parent.querySelector('.award-categories [aria-pressed="true"]')?.focus({preventScroll: true});
+};
 
 function renderTags(player, type, editable = true) {
     const fromMC = player.tags[type] || [];
@@ -1900,10 +2139,15 @@ function renderTags(player, type, editable = true) {
         const name = typeof tag === 'string' ? tag : tag.name || tag.rawString || 'Unnamed tag';
         const modifier = Number(tag.modifier) || (tag.positive ? 1 : -1) * Number(tag.tier);
         const tier = type === 'status' && modifier ? ' (' + (modifier > 0 ? '+' : '') + modifier + ')' : '';
+        const effect = owned ? (type === 'story' ? ' · Ongoing' : '') : [
+            tag.isPermanent ? 'Permanent' : tag.isTemporary ? 'Temporary' : tag.isOngoing ? 'Ongoing' : '',
+            tag.scale === 'any' ? 'Any size' : Number(tag.scale) > 0 ? 'Scale +' + Number(tag.scale) : '',
+            tag.flashy === 'city' ? 'City spotlight' : tag.flashy ? 'Flashy' : ''
+        ].filter(Boolean).map(detail => ' · ' + detail).join('');
         const remove = owned && editable
             ? `<button type="button" class="remove-tag" aria-label="Remove tag" onclick="removeTagAt('${type}', ${index})">×</button>` : '';
         return `<div class="tag-badge neutral ${tag.burnt ? 'burnt-tag' : ''}">
-            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${owned ? '' : ' · Player'}${remove}</div>`;
+            ${tag.burnt ? '🔥 ' : ''}${escapeHtml(name)}${tier}${effect}${owned ? '' : ' · Player'}${remove}</div>`;
     }
     return [...fromMC, ...fromPlayer].map(badge).join('') || '<span class="placeholder-text">No tags</span>';
 }
@@ -1926,7 +2170,7 @@ window.showAddTagDialog = function(tagType) {
 
     const dialogHTML = `
         <div style="max-height: 400px; overflow-y: auto;">
-            <p style="margin-bottom: 15px; color: #E89B9B;">Enter a script-specific tag for the current scene:</p>
+            <p style="margin-bottom: 15px; color: #E89B9B;">${tagType === 'status' ? 'Apply immediately without Resist. Include the tier, e.g. Tired-1.' : 'Name something this character can use in the story.'}</p>
             <input type="text" id="customTagInput" class="text-input" placeholder="Custom tag name" autofocus>
             <button class="header-btn" style="margin-top: 10px; width: 100%;" onclick="addCustomTag('${tagType}')">Add Tag</button>
         </div>
@@ -1980,7 +2224,7 @@ window.addTag = function(type, tag) {
         saveToLocalStorage();
         // Automatically broadcast just tags without resetting layout/audio
         broadcastTagsOnly();
-        showNotification(`${type === 'story' ? 'Story' : 'Status'} tag awarded: ${cleanTag}`);
+        showNotification(`${type === 'story' ? 'Story' : 'Status'} tag awarded: ${cleanTag.name || cleanTag}`);
     }
 };
 
@@ -1995,6 +2239,14 @@ window.awardStoryTag = function(tagName) {
 
 // Show notification toast
 function showNotification(message) {
+    if(desk('mcDashboard')?.open){
+        desk('mcDashboard').querySelector('.qa-receipt').textContent=message;
+        return;
+    }
+    if (desk('moveDialog').open) {
+        desk('moveFeedback').textContent = message;
+        return;
+    }
     const existing = document.querySelector('.notification-toast');
     if (existing) existing.remove();
 
@@ -2029,7 +2281,7 @@ window.showBroadcastTagDialog = function(tagType) {
             <p style="margin-bottom: 15px; color: #E89B9B;">
                 This tag will be added to <strong>ALL ${players.length} player(s)</strong> in the session.
                 <br><br>
-                Use this for group-wide effects like Justice Knight debuffs or environmental tags.
+                ${tagType === 'status' ? 'No Resist will be rolled. Use Request a move for incoming harm.' : 'Use this for scene features the whole group can invoke.'}
             </p>
             <input type="text" id="broadcastTagInput" class="text-input" placeholder="Tag name (e.g., 'Keeper's Judgment')" autofocus>
             <button class="header-btn" style="margin-top: 10px; width: 100%;" onclick="addBroadcastTag('${tagType}')">📢 Add to All Players</button>
@@ -2196,62 +2448,21 @@ window.resetCounter = function(type) {
 
 // Load encounter from scene data
 function loadEncounter(scene, campaignId) {
-    if (!scene || !scene.encounter || !scene.encounter.enemies || scene.encounter.enemies.length === 0) {
-        // No encounter in this scene - deactivate
-        deactivateEncounter();
+    if(inArc()&&currentChapter>1){
+        const saved=currentScriptState.fights??={};
+        const key=String(scene.number);
+        const prior=saved[key]||encounterState;
+        encounterState=changeEncounter(prior,scene,campaignId,currentChapter);
+        renderEncounterPanel();
         return;
     }
-
-    const encounter = scene.encounter;
-    const sceneIdentifier = `${campaignId}-scene-${scene.number}`;
-
-    // Check if we're loading the same encounter (preserve state)
-    const isSameEncounter = encounterState.active &&
-                           encounterState.sceneId === sceneIdentifier &&
-                           encounterState.campaignId === campaignId;
-
-    if (!isSameEncounter) {
-        // Fresh encounter - initialize state
-        encounterState = {
-            active: true,
-            sceneId: sceneIdentifier,
-            campaignId: campaignId,
-            enemies: encounter.enemies,
-            selectedEnemyIndex: 0,
-            enemyTrackers: {}
-        };
-
-        // Initialize ignorance trackers for each enemy
-        encounter.enemies.forEach(enemy => {
-            const enemyKey = getEnemyKey(enemy);
-            encounterState.enemyTrackers[enemyKey] = {
-                ignorance: 0
-            };
-        });
-    } else {
-        // Same encounter - just update enemies array (in case JSON changed)
-        encounterState.enemies = encounter.enemies;
-    }
-
+    encounterState = changeEncounter(encounterState, scene, campaignId, currentChapter);
     renderEncounterPanel();
-    saveToLocalStorage();
 }
 
-// Deactivate encounter
 function deactivateEncounter() {
-    encounterState.active = false;
-    encounterState.sceneId = null;
-    encounterState.enemies = [];
+    encounterState = changeEncounter(encounterState, null);
     renderEncounterPanel();
-    saveToLocalStorage();
-}
-
-// Generate unique key for enemy (handles pawns with count)
-function getEnemyKey(enemy) {
-    if (enemy.count && enemy.count > 1) {
-        return `${enemy.name}-collective`;
-    }
-    return enemy.name;
 }
 
 // Get display name for enemy
@@ -2313,6 +2524,16 @@ function renderEncounterPanel() {
     const container = document.getElementById('encounterCountersContent');
     if (!container) return;
 
+    if (currentScriptState.tab === 'innerSpace') {
+        container.innerHTML = inArc()&&currentChapter>1?'<p>Scene counters paused. Use the two chapter clocks for changes to the core. Confirm the ending in Aftermath.</p>':'<p>Inner Space is active. Scene counters are paused. These moves target heroes. Rejection on a hero does not advance the scene clock.</p>';
+        for (const [name, status] of innerSpaceClocks.data?.threats || []) {
+            const line = document.createElement('p');
+            line.textContent = name;
+            addThreats(line, {statusApplied:[status]});
+            container.append(line);
+        }
+        return;
+    }
     // If no active encounter, show placeholder
     if (!encounterState.active || encounterState.enemies.length === 0) {
         container.innerHTML = `
@@ -2330,6 +2551,9 @@ function renderEncounterPanel() {
         return;
     }
 
+    for (const enemy of encounterState.enemies) {
+        updateIgnoranceTracker(enemy.name, encounterState.enemyTrackers[getEnemyKey(enemy)].ignorance, enemy.ignoranceLimit);
+    }
     // Build enemy dropdown
     let dropdownHTML = '<select id="enemySelect" class="enemy-dropdown" onchange="selectEnemy(this.value)">';
     encounterState.enemies.forEach((enemy, index) => {
@@ -2370,9 +2594,6 @@ function renderEncounterPanel() {
         moves.forEach(move => {
             detailsHTML += `<li class="enemy-move">`;
             detailsHTML += `<strong>${move.name}</strong>: ${move.effect}`;
-            if (move.statusApplied && move.statusApplied.length > 0) {
-                detailsHTML += `<div class="move-status">→ ${move.statusApplied.join(', ')}</div>`;
-            }
             detailsHTML += '</li>';
         });
         detailsHTML += '</ul>';
@@ -2408,6 +2629,7 @@ function renderEncounterPanel() {
             ${detailsHTML}
         </div>
     `;
+    container.querySelectorAll('.enemy-move').forEach((li, i) => addThreats(li, moves[i]));
 }
 
 // Set enemy ignorance to specific value (for clicking segments)
@@ -2528,108 +2750,274 @@ function rollDice() {
 }
 
 // ===================================
-// MUSIC PLAYER
+// BROADCAST FUNCTIONALITY
 // ===================================
 
-function setupMusicPlayer() {
-    const audioPlayer = document.getElementById('audioPlayer');
-    const playBtn = document.getElementById('playMusicBtn');
-    const pauseBtn = document.getElementById('pauseMusicBtn');
-    const stopBtn = document.getElementById('stopMusicBtn');
-    const loopBtn = document.getElementById('loopMusicBtn');
-    const addPlaylistBtn = document.getElementById('addPlaylistBtn');
-    const musicSelect = document.getElementById('musicSelect');
-    const nowPlaying = document.getElementById('nowPlaying');
+// Each player can have a regular move and a reflex in flight independently.
+// The MC owns the prompt. Only the target's app can create its matching roll.
+const desk = id => document.getElementById(id);
+let prompts = {};
+let pendingSend = false;
+let promptsReady = false;
+const replies = new Map();
+const liveSeats = () => players.filter(p => p.sessionId && p.characterId);
+const seatFor = q => liveSeats().find(p => p.sessionId === q.uid && p.characterId === q.characterId);
+const reactionKey = (move, uid) => (move === 'resist' ? 'reaction_' : 'action_') + uid;
 
-    playBtn?.addEventListener('click', () => {
-        if (audioPlayer.src) {
-            audioPlayer.play();
-            const selectedOption = musicSelect.options[musicSelect.selectedIndex];
-            nowPlaying.textContent = `Now Playing: ${selectedOption.textContent}`;
+function startRequests(table) {
+    prompts = {};
+    promptsReady = pendingSend = false;
+    replies.clear(); // Admission teardown detaches its listeners.
+    for (const id of ['incomingStatus', 'moveContext', 'sceneChange', 'heartChange', 'resistReason']) desk(id).value = '';
+    desk('moveTarget').replaceChildren();
+    desk('requestMove').value = 'resist';
+    desk('resistPower').value = '0';desk('reflexDrive').checked=false;
+    desk('incomingTier').value = '2';
+    desk('outcomeEditor').open = desk('powerDetails').open = false;
+    renderRequests();
+    if (!table) return;
+    watchDesk(table);
+    listenDesk(table, snapshot => {
+        const previous = prompts;
+        prompts = snapshot.val() || {};
+        updatePlayerTagsDisplay();
+        costStatus();
+        for (const [key, q] of Object.entries(prompts)) {
+            if (!key.startsWith('burnout_') || q?.state === 'issued' || previous[key]?.state !== 'issued') continue;
+            const player = seatFor(q);
+            if (player) showNotification(playerLabel(player) + ' · ' + q.tag.name +
+                (q.state === 'applied' ? ' · Burn confirmed' : ' · Tag unavailable'));
         }
-    });
-
-    pauseBtn?.addEventListener('click', () => audioPlayer.pause());
-
-    stopBtn?.addEventListener('click', () => {
-        audioPlayer.pause();
-        audioPlayer.currentTime = 0;
-        nowPlaying.textContent = 'No track playing';
-    });
-
-    loopBtn?.addEventListener('click', () => {
-        isLooping = !isLooping;
-        audioPlayer.loop = isLooping;
-        loopBtn.classList.toggle('active');
-    });
-
-    addPlaylistBtn?.addEventListener('click', () => {
-        const selected = musicSelect.options[musicSelect.selectedIndex];
-        if (selected && selected.value) {
-            playlist.push({
-                name: selected.textContent,
-                url: selected.value
-            });
-            renderPlaylist();
+        promptsReady = true;
+        const active = Object.values(prompts).filter(q => q?.state === 'pending');
+        for (const [id, reply] of replies) {
+            if (!active.some(q => q.id === id)) {
+                reply.stop();
+                replies.delete(id);
+            }
         }
-    });
-
-    musicSelect?.addEventListener('change', (e) => {
-        const selected = e.target.options[e.target.selectedIndex];
-        if (selected && selected.value) {
-            audioPlayer.src = selected.value;
+        // Watch by key so clearing the ten most recent rolls never loses a decision.
+        for (const q of active) {
+            if (replies.has(q.id)) continue;
+            const reply = {};
+            replies.set(q.id, reply);
+            reply.stop = table.listen(table.ref('playerRolls/' + q.uid + '/' + q.id), snap => {
+                const r = snap.val();
+                reply.roll = r && r.requestId === q.id && r.id === q.id && r.sessionId === q.uid &&
+                    r.characterId === q.characterId && r.move === q.move && Number.isInteger(r.total) ? r : null;
+                renderRequests();
+            }, () => showNotification('Could not read the requested roll. Check the table connection.'));
         }
-    });
-
-    audioPlayer?.addEventListener('ended', () => {
-        if (!isLooping && playlist.length > 0) {
-            playNextInPlaylist();
-        }
-    });
+        renderRequests();
+    }, () => showNotification('Could not read move requests. Rejoin the table.'));
 }
 
-function renderPlaylist() {
-    const container = document.getElementById('playlistContainer');
-    const tracksDiv = document.getElementById('playlistTracks');
+function requestTargets() {
+    const value = desk('moveTarget').value;
+    if (value === 'all') return liveSeats().length > 1 ? liveSeats() : [];
+    if (!value) return liveSeats().filter(p => p === getSelectedPlayer());
+    return liveSeats().filter(p => p.sessionId === value);
+}
 
-    if (playlist.length > 0) {
-        container.classList.remove('hidden');
-        tracksDiv.innerHTML = playlist.map((track, index) => `
-            <div class="playlist-item" onclick="playFromPlaylist(${index})">
-                <span>${track.name}</span>
-                <span style="cursor: pointer;" onclick="event.stopPropagation(); removeFromPlaylist(${index})">🗑️</span>
-            </div>
-        `).join('');
-    } else {
-        container.classList.add('hidden');
+function resistResult(q, total) {
+    const tier = total >= 10 ? 0 : total >= 7 ? q.tier - 1 : q.tier;
+    const outcome = total >= 10 ? 'Avoided' : total >= 7 ? 'Reduced by one tier' : 'Full effect';
+    return { tier, outcome: outcome + ' · ' + (tier ? q.status + '-' + tier : 'no status') };
+}
+
+function renderRequests() {
+    refreshDashboard?.();
+    const target = desk('moveTarget');
+    const old = target.value;
+    const selected = getSelectedPlayer();
+    const linked = liveSeats();
+    const options = [[linked.includes(selected) ? 'Spotlight · ' + playerLabel(selected) : 'Choose a linked player', '']];
+    for (const p of linked) options.push([playerLabel(p), p.sessionId]);
+    if (linked.length > 1) options.push(['All linked players', 'all']);
+    if (old && !options.some(([, value]) => value === old)) {
+        options.push(['Target unavailable · choose again', old, true]);
+    }
+    // A roll or a sheet refresh should not close an open chooser.
+    if (target.options.length !== options.length || options.some(([label, value, disabled = false], i) => {
+        const o = target.options[i];
+        return o.text !== label || o.value !== value || o.disabled !== disabled;
+    })) {
+        target.replaceChildren(...options.map(([label, value, disabled = false]) =>
+            Object.assign(new Option(label, value), { disabled })));
+        target.value = old;
+    }
+    const move = desk('requestMove').value;
+    const reflex = move === 'resist';
+    const targets = requestTargets();
+    const busy = targets.some(p => prompts[reactionKey(move, p.sessionId)]?.state === 'pending');
+    desk('moveHint').textContent = moveHints[move] || '';
+    desk('resistInputs').hidden = !reflex;
+    desk('requestContext').hidden = reflex;
+    desk('resistPowerValue').textContent = desk('resistPower').value || '0';
+    const who = targets.length > 1 ? 'All linked players' : targets[0] ? playerLabel(targets[0]) : '';
+    desk('requestHelp').textContent = !activeTable ? 'Host a table to send requests.' :
+        !linked.length ? 'Have a player join the table with a named character. Manual entries cannot receive requests.' :
+        !targets.length ? 'Choose a linked player. You can keep the spotlight where it is.' :
+        busy ? 'Check the request below. Finish or cancel it before sending another of this kind.' :
+        reflex ? who + ' · Automatic roll. Confirm the result below to apply any remaining status.' :
+        who + ' · The player selects the move and tags, then rolls. Review the result below and choose Done.';
+    desk('sendMove').textContent = reflex ? 'Trigger automatic Resist' : 'Request ' + CORE_MOVES_REFERENCE[move]?.name;
+    desk('sendMove').disabled = !promptsReady || pendingSend || busy || !targets.length;
+    const count = Object.values(prompts).filter(q => q?.state === 'pending').length;
+    for (const open of document.querySelectorAll('[data-open-moves]')) {
+        open.textContent = count ? 'Requests (' + count + ')' : 'Request a move';
+    }
+    const list = desk('moveQueue');
+    list.replaceChildren();
+    for (const [key, q] of Object.entries(prompts)) {
+        if (q?.state !== 'pending') continue;
+        const player = seatFor(q);
+        const roll = replies.get(q.id)?.roll;
+        const resist = q.move === 'resist';
+        const item = document.createElement('article');
+        const title = document.createElement('strong');
+        title.textContent = (player ? playerLabel(player) : q.name + ' (away)') + ' · ' +
+            (resist ? q.status + '-' + q.tier : CORE_MOVES_REFERENCE[q.move]?.name);
+        const status = document.createElement('p');
+        status.textContent = !roll ? (resist ? 'Waiting for the automatic roll…' : 'Waiting for the player to select tags and roll…') :
+            formatRoll(roll) + ' = ' + roll.total + ' · ' +
+            (resist ? resistResult(q, roll.total).outcome : roll.resultText);
+        item.dataset.requestId=q.id;
+        item.append(title, status);
+        const action = (label, confirm) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.dataset.action = confirm ? 'confirm' : 'close';
+            button.disabled = pendingSend;
+            button.onclick = () => finishRequest(key, q, confirm);
+            item.append(button);
+        };
+        if (resist && roll && player) action('Confirm result', true);
+        action(!resist && roll ? 'Done' : 'Cancel', false);
+        list.append(item);
     }
 }
 
-window.playFromPlaylist = function(index) {
-    const track = playlist[index];
-    const audioPlayer = document.getElementById('audioPlayer');
-    const nowPlaying = document.getElementById('nowPlaying');
-
-    audioPlayer.src = track.url;
-    audioPlayer.play();
-    nowPlaying.textContent = `Now Playing: ${track.name}`;
-    currentPlaylistIndex = index;
-};
-
-window.removeFromPlaylist = function(index) {
-    playlist.splice(index, 1);
-    renderPlaylist();
-};
-
-function playNextInPlaylist() {
-    if (playlist.length === 0) return;
-    currentPlaylistIndex = (currentPlaylistIndex + 1) % playlist.length;
-    playFromPlaylist(currentPlaylistIndex);
+async function sendRequest() {
+    const table = activeTable;
+    const targets = requestTargets();
+    const move = desk('requestMove').value;
+    if (!table || !targets.length || desk('sendMove').disabled) return;
+    desk('moveFeedback').textContent = '';
+    const fields = {};
+    if (move === 'resist') {
+        const status = desk('incomingStatus').value.trim().replace(/-[1-6]$/, '').trim();
+        if (!status) return showNotification('Name the incoming status first.');
+        const tier = Number(desk('incomingTier').value);
+        if (!Number.isInteger(tier) || tier < 1 || tier > 6) return showNotification('Choose a tier from 1 to 6.');
+        const power = Number(desk('resistPower').value);
+        if (!Number.isSafeInteger(power)) return showNotification('Enter whole points of Power.');
+        const reason = desk('resistReason').value.trim();
+        if (power && !reason) return showNotification('Tell the player which tags or statuses count.');
+        Object.assign(fields, { status, tier, power, reason, overdrive:desk('reflexDrive').checked });
+    } else fields.context = desk('moveContext').value.trim();
+    const patch = { tagsOnly: true };
+    for (const player of targets) {
+        const uid = player.sessionId;
+        const key = reactionKey(move, uid);
+        if (prompts[key]?.state === 'pending') return;
+        patch['prompts/' + key] = {
+            id: push(table.ref('playerRolls/' + uid)).key, uid, characterId: player.characterId,
+            name: player.name, move, state: 'pending', ...fields
+        };
+    }
+    pendingSend = true;
+    renderRequests();
+    try {
+        await broadcast(patch);
+        if (activeTable !== table) return;
+        if (desk('moveDialog').open && !desk('moveFeedback').textContent) {
+            desk('moveFeedback').textContent = move === 'resist' ? 'Resist triggered. Check the result below.' :
+                'Sent. You can return to the table while you wait.';
+        }
+        desk('moveContext').value = desk('incomingStatus').value = desk('resistReason').value = '';
+        desk('resistPower').value = '0';desk('reflexDrive').checked=false;
+    } catch {
+        showNotification('Move request failed. Check the table and try again.');
+    } finally {
+        if (activeTable === table) { pendingSend = false; renderRequests(); }
+    }
 }
 
-// ===================================
-// BROADCAST FUNCTIONALITY
-// ===================================
+async function finishRequest(key, q, confirm) {
+    const table = activeTable;
+    if (!table || pendingSend || prompts[key]?.id !== q.id || prompts[key].state !== 'pending') return;
+    desk('moveFeedback').textContent = '';
+    const patch = { tagsOnly: true, ['prompts/' + key]: null };
+    const player = seatFor(q);
+    let added;
+    if (confirm) {
+        const roll = replies.get(q.id)?.roll;
+        if (!roll || !player || q.move !== 'resist') return;
+        const result = resistResult(q, roll.total);
+        patch['prompts/' + key] = { ...q, state: 'confirmed', outcome: result.outcome,
+            finalTier: result.tier, total: roll.total };
+        if (result.tier) {
+            const tag = { name: q.status, tier: result.tier, modifier: -result.tier, isOngoing: true };
+            if (player.tags.status.some(t => !(t.modifier > 0) && formatStatusForBroadcast(t) === formatStatusForBroadcast(tag))) {
+                showNotification('That condition is already on the sheet. Resolve stacking at the table.');
+            } else {
+                player.tags.status.push(tag);
+                added = tag;
+            }
+            Object.assign(patch, rosterPayload());
+        }
+    }
+    pendingSend = true;
+    renderRequests();
+    try {
+        // The resulting status and receipt travel in one database update.
+        await broadcast(patch);
+        if (activeTable === table && desk('moveDialog').open && !desk('moveFeedback').textContent) {
+            desk('moveFeedback').textContent = confirm ? 'Result confirmed.' : 'Request closed.';
+        }
+        if (activeTable === table && added) {
+            updatePlayerTagsDisplay();
+            renderPlayerOverview();
+            saveToLocalStorage();
+        }
+    } catch {
+        if (added) player.tags.status = player.tags.status.filter(t => t !== added);
+        updatePlayerTagsDisplay();
+        showNotification('Could not resolve this request. Try again.');
+    } finally {
+        if (activeTable === table) { pendingSend = false; renderRequests(); }
+    }
+}
+
+function setupRequests() {
+    for (const [key, spec] of Object.entries(CORE_MOVES_REFERENCE)) {
+        desk('requestMove').add(new Option(key === 'resist' ? 'Resist · automatic' : spec.name, key));
+    }
+    desk('requestMove').value = 'resist';
+    desk('requestMove').onchange = desk('moveTarget').onchange = () => {
+        desk('moveFeedback').textContent = '';
+        renderRequests();
+    };
+    desk('resistPower').oninput = () => { desk('resistPowerValue').textContent = desk('resistPower').value || '0'; };
+    desk('sendMove').onclick = sendRequest;
+    async function share(clear) {
+        const table = activeTable;
+        if (!table) return showNotification('Host a table first.');
+        const scene = desk('sceneChange').value.trim();
+        const shift = desk('heartChange').value.trim();
+        if (!clear && !scene) return showNotification('Describe what happened in the scene.');
+        try {
+            await broadcast({ tagsOnly: true, sceneOutcome: clear ? null : { scene, shift } });
+            if (table !== activeTable) return;
+            desk('sceneChange').value = desk('heartChange').value = '';
+            showNotification(clear ? 'Outcome cleared.' : 'Outcome shared with the table.');
+        } catch { showNotification('Could not change the shared outcome.'); }
+    }
+    desk('shareChange').onclick = () => share(false);
+    desk('clearChange').onclick = () => share(true);
+}
 
 function rosterPayload() {
     return {
@@ -2639,7 +3027,7 @@ function rosterPayload() {
             characterId: player.characterId || null,
             storyTags: (player.tags.story || []).filter(tag => !tag?.playerCreated),
             currentStatuses: (player.tags.status || []).filter(tag => !tag?.playerCreated)
-                .map(formatStatusForBroadcast).filter(Boolean)
+                .map(tag => typeof tag === 'object' && Number.isInteger(tag.modifier) ? tag : formatStatusForBroadcast(tag)).filter(Boolean)
         })),
         spotlightedPlayer: getSelectedPlayer()?.name || null,
         spotlightedSessionId: getSelectedPlayer()?.sessionId || null,
@@ -2649,6 +3037,7 @@ function rosterPayload() {
 
 async function broadcastTagsOnly() {
     renderPlayerOverview();
+    if (!activeTable) return;
     try {
         await broadcast({ ...rosterPayload(), tagsOnly: true });
     } catch (error) {
@@ -2657,32 +3046,18 @@ async function broadcastTagsOnly() {
 }
 
 async function broadcastToPlayers() {
+    const table = activeTable;
     try {
-        const environmentSelect = document.getElementById('environmentSelect');
-        const npcSelect = document.getElementById('npcSelect');
-        const musicSelect = document.getElementById('musicSelect');
-
         const payload = {
-            environment: {
-                name: environmentSelect?.options[environmentSelect.selectedIndex]?.textContent || '',
-                imageUrl: environmentSelect?.options[environmentSelect.selectedIndex]?.dataset?.img || ''
-            },
-            npc: {
-                name: npcSelect?.options[npcSelect.selectedIndex]?.textContent || '',
-                imageUrl: npcSelect?.options[npcSelect.selectedIndex]?.dataset?.img || ''
-            },
-            music: {
-                name: musicSelect?.options[musicSelect.selectedIndex]?.textContent || '',
-                url: musicSelect?.value || '',
-                isLooping: isLooping,
-                playlist: playlist
-            },
-            ...rosterPayload(),
-            downtimeUnlocked: isDowntimeActive
+            ...scenePayload(true),
+            ...rosterPayload()
         };
 
         await broadcast(payload);
+        if (table !== activeTable) return;
+        saveToLocalStorage();
 
+        announceScene(payload);
         showExportIndicator('Broadcast sent to players!');
         console.log('✅ Broadcast successful');
     } catch (error) {
@@ -2731,6 +3106,7 @@ function showExportIndicator(message) {
  * Import campaign progress from a JSON file
  */
 function importCampaignProgress() {
+    const table = activeTable;
     // Create hidden file input
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -2742,6 +3118,7 @@ function importCampaignProgress() {
         
         const reader = new FileReader();
         reader.onload = (event) => {
+            if (table !== activeTable) return;
             try {
                 const importData = JSON.parse(event.target.result);
                 
@@ -2793,29 +3170,14 @@ function importCampaignProgress() {
 
 let isDowntimeActive = false;
 
-function renderDowntime() {
-    const btn = document.getElementById('downtimeBtn');
-    btn.textContent = isDowntimeActive ? '🔒 End Downtime' : '🌙 Start Downtime';
-    btn.classList.toggle('active', isDowntimeActive);
-    window.isDowntimeActive = isDowntimeActive;
-}
-
-async function toggleDowntime() {
-    const btn = document.getElementById('downtimeBtn');
-    const next = !isDowntimeActive;
-    btn.disabled = true;
-    try {
-        await broadcast({ downtimeUnlocked: next, tagsOnly: true });
-        isDowntimeActive = next;
-        renderDowntime();
-        saveToLocalStorage();
-        showNotification(next ? '🌙 Downtime started' : '🔒 Downtime ended');
-    } catch (error) {
-        showNotification('Downtime change failed. ' + error.message);
-    } finally {
-        btn.disabled = false;
-    }
-}
+const breaks=hostDowntime({
+    changed:()=>refreshDashboard?.(),
+    players:()=>players,roster:rosterPayload,notify:showNotification,
+    local:open=>{isDowntimeActive=window.isDowntimeActive=open;},
+    save:()=>{renderPlayerOverview();updatePlayerTagsDisplay();saveToLocalStorage();}
+});
+function renderDowntime(){breaks.render();}
+function toggleDowntime(){breaks.show();}
 
 // ===================================
 // SESSION MANAGEMENT
@@ -2834,7 +3196,7 @@ window.saveCurrentSession = function() {
         savedSessions.push(copy(captureSession()));
     }
 
-    saveToLocalStorage();
+    if (!saveToLocalStorage(true)) return;
     renderSessionList();
     alert(`Session "${name}" saved!`);
 };
@@ -2846,7 +3208,7 @@ window.saveSessionAs = function() {
     const newSession = copy(captureSession(name));
     savedSessions.push(newSession);
 
-    saveToLocalStorage();
+    if (!saveToLocalStorage(true)) return;
     renderSessionList();
     alert(`Session "${name}" created!`);
 };
@@ -2892,7 +3254,7 @@ window.deleteSession = function(index) {
     if (!confirm(`Delete session "${savedSessions[index].name}"?`)) return;
 
     savedSessions.splice(index, 1);
-    saveToLocalStorage();
+    if (!saveToLocalStorage(true)) return;
     renderSessionList();
 };
 
@@ -2944,7 +3306,15 @@ function setupEventListeners() {
     const campaignSelect = document.getElementById('campaignSelect');
     campaignSelect?.addEventListener('change', (e) => {
         if (currentCampaignId === e.target.value) return;
+        rememberPage();
+        if(e.target.value===rootId && first){
+            visitChapter(book?arc.last:1,true);
+            return;
+        }
         currentCampaignId = e.target.value;
+        renderBook();
+        awardGroup = 0;
+        updatePlayerTagsDisplay();
         currentChapter = 1;
         currentScriptState = { branchChoices: {}, counterStates: {} };
         usedTags = {};
@@ -2952,12 +3322,19 @@ function setupEventListeners() {
         updateInnerSpaceDisplay();
         encounterState = { active: false, enemies: [], enemyTrackers: {} };
         renderEncounterPanel();
+        if (!currentCampaignId) {
+            desk('scriptContent').textContent = 'Select a campaign to load its script.';
+            desk('scriptTabs').replaceChildren();
+            desk('scriptPanelTitle').textContent = 'Campaign Script';
+        }
         if (currentCampaignId && campaigns[currentCampaignId]) {
             loadCampaignScript(currentCampaignId);
             // Populate asset dropdowns with campaign-specific assets
             populateEnvironmentSelect(currentCampaignId);
             populateNpcSelect(currentCampaignId);
             populateMusicSelect(currentCampaignId);
+            clearQueue();
+            preview();
         }
         saveToLocalStorage();
     });
@@ -3067,11 +3444,11 @@ function setupEventListeners() {
     closePlayerOverviewBtn?.addEventListener('click', () => playerOverviewModal?.classList.add('hidden'));
 
     // Music player
-    setupMusicPlayer();
+    setupStage();
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (document.querySelector('dialog[open]') || e.target.matches('input, textarea, select, [contenteditable]')) return;
 
         if (e.key === 's' || e.key === 'S') {
             e.preventDefault();
@@ -3088,6 +3465,7 @@ function setupEventListeners() {
 // ===================================
 
 function renderPlayerOverview() {
+    if (desk('playerOverviewModal')?.classList.contains('hidden')) return;
     const container = document.getElementById('playerOverviewContent');
     if (!container) return;
 
@@ -3281,6 +3659,7 @@ function renderInnerSpaceClocks() {
 
 function syncClocks() {
     updateInnerSpaceDisplay();
+    renderDecision(innerSpaceClocks.data);
     document.querySelectorAll('.counter-bubble[data-scene="innerspace"]').forEach(bubble => {
         bubble.classList.toggle('filled', Number(bubble.dataset.index) < innerSpaceClocks[bubble.dataset.counter]);
     });
@@ -3300,7 +3679,7 @@ window.activateInnerSpace = function() {
 };
 
 window.deactivateInnerSpace = function() {
-    if (confirm('Close Inner Space and reset both clocks?')) {
+    if (confirm('Close Inner Space and reset all clocks and scene reminders?')) {
         innerSpaceClocks.active = false;
         window.resetInnerSpace();
     }
@@ -3320,20 +3699,66 @@ function renderClockBoxes(filled, total, type) {
     return boxes;
 }
 
-function checkInnerSpaceOutcome() {
-    for (const [key, spec] of Object.entries(clockSpecs())) {
-        if (innerSpaceClocks[key] < spec.max) continue;
-        const title = spec.outcome === 'redeemed' ? 'SUCCESS!' :
-            spec.outcome === 'partial' ? 'PARTIAL SUCCESS' : 'LOST TO IGNORANCE';
-        return `
-            <div class="outcome ${spec.outcome === 'redeemed' ? 'success' : 'failure'}">
-                <div class="outcome-title">${title}</div>
-                <p>${spec.label} reached ${spec.max}. Confirm the outcome in Aftermath or adjust the clock.</p>
-                <button onclick="resetInnerSpace()" class="outcome-btn">Reset clocks</button>
+const endings = {
+    redeemed: 'Redeemed · Danny accepts himself. The Tough Crowd goes free.',
+    partial: 'Partial · Danny escapes. The Tough Crowd goes free.',
+    lost: 'Lost · The team is ejected. The Tough Crowd remains under Danny’s influence.',
+    review: 'Multiple limits reached. Use the first one reached, or resolve a simultaneous finish as MC.'
+};
+function renderDecision(data, recap = false) {
+    const box = document.getElementById('innerDecision');
+    if (!box || !data?.ejection) return;
+    const {max, moments, beats} = data.ejection;
+    const state = currentScriptState;
+    const value = state.ejection || 0;
+    const result = resolution(data, innerSpaceClocks, state);
+    const confirmed = state.branchChoices.aftermath;
+    const seen = state.moments || [];
+    const clocks = Object.values(data.counters);
+    box.className = 'inner-decision';
+    box.innerHTML = `
+        <strong>Accept Himself ${innerSpaceClocks.youAreEnough}/${clocks[0].max} · Rejection ${innerSpaceClocks.proveYourWorth}/${clocks[1].max} · Ejection ${value}/${max}</strong>
+        ${recap ? '' : `
+            <div class="pressure-controls">
+                <button type="button" data-shift="-1" ${!value?'disabled':''}>Undo step</button>
+                <button type="button" data-shift="1" ${value>=max?'disabled':''}>Advance ejection</button>
             </div>
-        `;
+            <p>${value ? escapeHtml(beats[value-1]) : 'Warn the players when the apartment starts to close in.'}</p>
+            <p>Optional MC clock. Advance once when a Hard Move cuts the team off from Danny. A missed roll alone costs nothing. Use Rejection for hurtful choices. Avoid counting the same consequence twice.</p>
+            <fieldset><legend>Moments to remember · no points added</legend>
+            ${moments.map((label,i)=>`<label><input type="checkbox" data-moment="${i}" ${seen.includes(i)?'checked':''}> ${escapeHtml(label)}</label>`).join('')}
+            </fieldset>
+            <p>Use the clock triggers to award progress once per breakthrough. Any approach that reaches Danny counts.</p>`}
+        ${recap && seen.length ? `<p>${moments.filter((_,i)=>seen.includes(i)).map(escapeHtml).join(' · ')}</p>` : ''}
+        <p role="status">${result ? endings[result] : 'First limit wins. Acceptance leads to Redeemed, Rejection to Partial, and Ejection to Lost.'}</p>
+        <p>${confirmed ? 'Saved outcome · ' + escapeHtml(confirmed) + '. ' : ''}${recap?'Choose the final outcome below.':'Confirm or change the ending in Aftermath.'}</p>`;
+    for (const btn of box.querySelectorAll('[data-shift]')) btn.onclick = () => {
+        shiftPressure(state, max, Number(btn.dataset.shift));
+        innerSpaceClocks.active = true;
+        syncClocks();
+        box.querySelector('[data-shift="'+btn.dataset.shift+'"]:enabled')?.focus({preventScroll:true});
+    };
+    for (const input of box.querySelectorAll('[data-moment]')) input.onchange = () => {
+        state.moments = Array.from(box.querySelectorAll('[data-moment]:checked'), item=>Number(item.dataset.moment));
+        saveToLocalStorage();
+    };
+}
+
+function checkInnerSpaceOutcome() {
+    if(inArc()&&currentChapter===5){
+        if(innerSpaceClocks.youAreEnough>=7 || innerSpaceClocks.proveYourWorth>=9)
+            return '<p class="arc-action">Check the Fanatic intervention. Ejection does not settle the ending. Choose the result in Aftermath.</p>';
+        return '';
     }
-    return '';
+    const data = innerSpaceClocks.data;
+    const result = resolution(data, innerSpaceClocks, currentScriptState);
+    if (!result) return '';
+    const title = data.ejection ? endings[result] : result === 'review' ? 'Review both limits with the MC' : labels[result] || 'Review the outcome';
+    return `<div class="outcome ${result === 'redeemed' ? 'success' : 'failure'}">
+        <strong>${title}</strong>
+        <p>Confirm the outcome in Aftermath or adjust the clock.</p>
+        <button onclick="resetInnerSpace()" class="outcome-btn">Reset clocks and reminders</button>
+        </div>`;
 }
 
 // Load Inner Space data from chapter
@@ -3354,6 +3779,8 @@ function unloadInnerSpaceData() {
 }
 
 window.resetInnerSpace = function() {
+    currentScriptState.ejection = 0;
+    currentScriptState.moments = [];
     innerSpaceClocks.youAreEnough = 0;
     innerSpaceClocks.proveYourWorth = 0;
     syncClocks();
@@ -3409,3 +3836,413 @@ console.log('   🎲 Roll notifications persist until dismissed');
 console.log('   🌙 Downtime toggle: toggleDowntime()');
 console.log('   📥 Campaign import: importCampaignProgress()');
 console.log('   📤 Campaign export: exportCampaignProgress()');
+
+// The matching Player site can also be hosted on another domain.
+const playerLink = location.hostname==='127.0.0.1' && location.pathname.startsWith('/mc/')
+    ? new URL('../player/creator.html?play=1', location.href).href
+    : document.getElementById('copyCreator').dataset.playerUrl;
+document.getElementById('copyCreator').onclick=async()=>{
+    try {await navigator.clipboard.writeText(playerLink);showFeedback('Player link copied. Share the table code separately.','success');}
+    catch {prompt('Copy the player link',playerLink);}
+};
+
+// The bundled scripts are shared by local MC workspaces. Progress is never shared across saves.
+let arc=restoreArc({}), book=null, first=null;
+const arcEl=id=>document.getElementById(id);
+const inArc=()=>currentCampaignId===rootId;
+const arcNode=(tag,text,cls)=>{
+    const node=document.createElement(tag);
+    if(text)node.textContent=text;
+    if(cls)node.className=cls;
+    return node;
+};
+function pageState(){
+    const {active,youAreEnough,proveYourWorth}=innerSpaceClocks;
+    const {enemies,...tracker}=encounterState;
+    return copy({script:currentScriptState,checkpoints,counters,usedTags,encounterState:{...tracker,enemies:[],active:false},
+        clocks:{active,youAreEnough,proveYourWorth},
+        media:['environmentSelect','npcSelect','musicSelect'].map(id=>arcEl(id)?.value||'')});
+}
+function rememberPage(){
+    if(!inArc()||!canOpen(arc,currentChapter)||(!book&&currentChapter!==1))return;
+    rememberFight();
+    arc.last=currentChapter;
+    arc.pages[currentChapter]=pageState();
+}
+async function prepareArc(){
+    first=campaigns[rootId];
+    if(!first)return;
+    try{
+        book=await Promise.all(chapterFiles.map(async(filename,index)=>{
+            const response=await fetch('./campaigns/'+filename,{cache:'no-cache'});
+            if(!response.ok)throw Error(filename);
+            const data=await response.json();
+            if(data.chapters?.[0]?.number!==index+2||!data.continuity)throw Error(filename);
+            return data;
+        }));
+    }catch(error){console.warn('Chapter library unavailable',error);}
+    const chapters=arcEl('chapterSelect');
+    chapters.onchange=()=>visitChapter(Number(chapters.value));
+    const box=arcNode('section',null,'arc-tools');box.id='arcTools';
+    box.hidden=true;arcEl('scriptTabs').before(box);
+    renderBook();
+}
+function renderBook(){
+    if(!first)return;
+    const select=arcEl('chapterSelect'),box=arcEl('arcTools');
+    if(!box)return;
+    select.replaceChildren(new Option('Chapter 1','1'));
+    box.hidden=!inArc();
+    arcEl('arcSelect').disabled=inArc();
+    box.replaceChildren();
+    if(!inArc())return;
+    const n=currentChapter;
+    const ok=canOpen(arc,n)&&(book||n===1);
+    if(ok)campaigns[rootId]=resolveCampaign(first,book,arc,n,currentScriptState.flags);
+    else campaigns[rootId]={...first,chapters:[],storyTags:{},npcs:[],music:[],locations:[],checkpoints:[]};
+    select.replaceChildren();
+    [first,...(book||[])].forEach((c,i)=>{
+        const opt=new Option((i+1)+' · '+c.name,String(i+1));
+        opt.disabled=!canOpen(arc,i+1);
+        select.add(opt);
+    });
+    select.value=n;
+    const line=arcNode('div',null,'arc-line');
+    line.append(arcNode('strong','The Fallen Icons · '+n+' / 5'));
+    if(ok&&n>1){
+        const l=route(arc,n).letter;
+        if(l)line.append(arcNode('span','Opening '+l));
+    }
+    const next=arcNode('button',null,'arc-go');
+    if(n<5&&book&&ok){
+        next.textContent='Continue to Chapter '+(n+1);
+        next.disabled=!arc.results[n];
+        next.onclick=()=>visitChapter(n+1);
+        line.append(next);
+    }
+    box.append(line);
+    const notes=arcNode('details');notes.open=!book||!ok;
+    const summary=icons.map((v,i)=>arc.results[i+1]?v+' · '+labels[arc.results[i+1]]:'').filter(Boolean).join('   /   ');
+    notes.append(arcNode('summary',summary||'Chapter history & setup'));
+    notes.append(arcNode('p',book?'Confirm each ending in Aftermath, then continue. The Chapter menu takes you back to earlier chapters. Export progress to back up your session.':'Some chapters could not load. Refresh to try again. Your previous results are kept.'));
+    box.append(notes);
+    if(!ok)box.append(arcNode('p',book?'Missing history. Open the last available chapter and confirm its outcome.':'Refresh to load this saved chapter.'));
+}
+function refreshArcMenus(){
+    const values=['environmentSelect','npcSelect','musicSelect'].map(id=>arcEl(id).value);
+    populateEnvironmentSelect(rootId);populateNpcSelect(rootId);populateMusicSelect(rootId);
+    ['environmentSelect','npcSelect','musicSelect'].forEach((id,i)=>{
+        const select=arcEl(id);select.value=values[i];if(select.selectedIndex<0)select.selectedIndex=0;
+    });
+    updatePlayerTagsDisplay();
+    preview();
+}
+function visitChapter(n,enter=false){
+    const select=arcEl('chapterSelect');
+    if(!canOpen(arc,n)||(!book&&n!==1)){select.value=currentChapter;return;}
+    if(!enter&&n===currentChapter)return;
+    if(inArc()&&!enter){
+        if(!saveToLocalStorage()){select.value=currentChapter;return;}
+    }
+    const saved=copy(arc.pages[n]||{});
+    const chapterState={};
+    for(const key of ['checkpoints','counters','encounterState','script','usedTags','clocks','media']){
+        if(saved[key]!=null)chapterState[key]=saved[key];
+    }
+    const active=resolveCampaign(first,book,arc,n,saved.script?.flags);
+    const fresh=active.checkpoints.map(c=>({description:c.description,completed:false,optional:!!c.optional,timestamp:Date.now()}));
+    const prior=copy(captureSession());
+    arc.last=n;
+    const state={name:currentSession.name,players,activePlayerIndex,recentRolls,downtime:isDowntimeActive,
+      campaign:{id:rootId,arc:currentArc,chapter:n},fallenIcons:arc,checkpoints:fresh,...chapterState};
+    try {
+        clearQueue();
+        restoreSession(state);
+        if(!saveToLocalStorage())restoreSession(prior);
+    }catch(e){restoreSession(prior);throw e;}
+    arcEl('scriptContent').scrollTop=0;
+    arcEl('scriptPanel').scrollTop=0;
+}
+function selectEnding(outcome){
+    const n=currentChapter;
+    if(!valid(n,outcome)||!canOpen(arc,n))return;
+    const previous=arc.results[n];
+    if(previous&&previous!==outcome&&arc.pages[n+1]){
+        if(!confirm('Change this ending? This resets later chapters in this session. A named copy of the previous path will be saved first.')){
+            loadCampaignScript(rootId,true);return;
+        }
+        const old=copy(captureSession());
+        old.name=(old.name||'Session')+' · prior path '+new Date().toISOString();
+        savedSessions.push(old);
+        if(!saveToLocalStorage(true)){savedSessions.pop();loadCampaignScript(rootId,true);return;}
+        renderSessionList();
+    }
+    record(arc,n,outcome);
+    currentScriptState.branchChoices.aftermath=outcome;
+    currentScriptState.nextVariation=n===1?'ABC'[results.indexOf(outcome)]:null;
+    rememberPage();renderBook();updatePlayerTagsDisplay();
+    loadCampaignScript(rootId,true);
+    if(saveToLocalStorage())showNotification(icons[n-1]+' · '+labels[outcome]+(n<5?' · Chapter '+(n+1)+' unlocked':' · Campaign complete'));
+}
+function arcContent(chapter,tab){
+    if(!inArc())return;
+    const n=currentChapter,container=arcEl('scriptContent');
+    if(n>1){
+        for(const section of container.querySelectorAll('.script-text,.arc-copy')){
+            const lines=section.textContent.trim().split('\n');
+            section.replaceChildren();
+            for(const line of lines){
+                const split=line.match(/^((?:Read to Players|[A-Z][A-Za-z ’'-]{1,35}):) (.+)/);
+                if(split){
+                    const bold=arcNode('strong',split[1]);bold.style.color='#ffdc70';
+                    section.append(bold,' '+split[2]);
+                }else if(line.length<90&&(/:$/.test(line)||/^(Environment|Location|Scene |If |[A-Z ]{5,}|The [A-Z])/.test(line)&&!/[.!?"]$/.test(line))){
+                    section.append(arcNode('strong',line,'arc-section'));
+                }else section.append(line);
+                section.append('\n');
+            }
+        }
+    }
+    if(tab==='aftermath'){
+        container.querySelector('.arc-action')?.remove();
+        const result=arc.results[n], choice=chapter.aftermath.outcomes.find(v=>v.condition===result);
+        const line=arcNode('div',null,'arc-action');
+        if(!choice)line.append(arcNode('p','Choose the ending that happened at your table. The clocks are guidance.'));
+        else{
+            line.append(arcNode('strong',icons[n-1]+' · '+labels[result]));
+            if(choice.followUp){
+                const read=arcNode('details');read.open=true;
+                read.append(arcNode('summary',n===5?'One month later':'One week later'),arcNode('div',choice.followUp,'arc-copy'));
+                line.append(read);
+            }
+            if(n<5&&book){
+                const next=arcNode('button','Open '+book[n-1].name,'arc-go');
+                next.onclick=()=>visitChapter(n+1);line.append(next);
+            }else if(!book)line.append(arcNode('p','Refresh to load the next chapter.'));
+        }
+        container.querySelector('.outcome-branches')?.after(line);
+    }
+    if(n<2)return;
+    if(tab==='scaling')container.append(arcNode('div',chapter.scalingAndPacing.content,'arc-copy'));
+    if(tab==='innerSpace'||tab==='overview')container.querySelector('.script-text')?.classList.add('arc-copy');
+    if(n===2)return;
+    const {allies,foes,letter}=route(arc,n);
+    const f=currentScriptState.flags??={};
+    const pane=arcNode('details',null,'arc-notes');
+    pane.open=!!currentScriptState.notesOpen;
+    pane.ontoggle=()=>{if(pane.isConnected)currentScriptState.notesOpen=pane.open;};
+    pane.append(arcNode('summary','MC chapter notes · '+['','','','Anchor tags and allies','Gala and warning','Investigation and support'][n]));
+    const tick=(key,caption,initial=false)=>{
+        const row=arcNode('label'),cb=arcNode('input');
+        cb.type='checkbox';cb.checked=f[key]??initial;
+        cb.onchange=()=>{
+            f[key]=cb.checked;currentScriptState.notesOpen=true;
+            const top=container.scrollTop;
+            rememberPage();renderBook();refreshArcMenus();loadCampaignScript(rootId,true);saveToLocalStorage();
+            container.scrollTop=top;
+            container.querySelectorAll('.arc-notes input')[Number(cb.dataset.i)]?.focus({preventScroll:true});
+        };
+        cb.dataset.i=pane.querySelectorAll('input').length;row.append(cb,document.createTextNode(caption));pane.append(row);
+    };
+    if(n===3){
+        const m=book[1].continuity,o=m.openings[letter];
+        const {count,message,reverts}=preparation(o,letter,f);
+        if('ACDG'.includes(letter))tick('shortcut','Party chose the speedrun');
+        if('BCD'.includes(letter))tick('advisor','Leave the ally out of the fight');
+        if(letter==='B'){tick('care','Cared for Danny');tick('proof','Sent proof to Pierce');}
+        if(letter==='E'){
+            tick('recruit0','Recruited Danny');tick('recruit1','Recruited Pierce');
+            if(!f.recruit0)tick('check0','Checked in with Danny after Scene 3');
+            if(!f.recruit1)tick('check1','Checked in with Pierce after Scene 3');
+        }
+        if(letter==='F')tick('callback','Called back and cared for Danny');
+        if(letter==='G'){
+            for(let i=1;i<=3;i++)tick('rescue'+i,'Rescue Danny · success '+i);
+        }
+        if(letter==='H')tick('absent','Persuaded Pierce to stay away');
+        if(letter==='I'){
+            tick('noDanny','Show cancelled · 100 more children');
+            tick('noPierce','Research discredited · 100 more children');
+        }
+        if(o.anchorIds.length)pane.append(arcNode('p',count+' / '+o.anchorIds.length+' anchors · '+message));
+        o.anchorIds.forEach(i=>tick('anchor'+i,(i<10?i+1:'ABCD'[i-10])+' · '+m.anchors[i]));
+        if('ADG'.includes(letter)||letter==='E'&&f.recruit1)tick('reverted','Pierce reverted in play');
+        if(reverts)tick('phase2','Pierce subdued · increase Rex’s limit by 2');
+    }
+    if(n===4){
+        pane.append(arcNode('p','Mark only Icons still working with Victoria at the gala. Each adds 2 to her base limit.'));
+        foes.forEach(i=>tick('gala'+i,icons[i]+' supports Victoria',true));
+        tick('files','Executive files discovered');
+        tick('warning','Party received the Fanatic warning');
+        if(typeof f.warning!=='boolean'){
+            const no=arcNode('button','Record missed warning','arc-go');
+            no.onclick=()=>{f.warning=false;rememberPage();saveToLocalStorage();loadCampaignScript(rootId,true);};pane.append(no);
+        }else pane.append(arcNode('p',f.warning?'Prepared for Chapter 5.':'Warning missed. Keep the transformation a surprise.'));
+    }
+    if(n===5){
+        if(foes.length)tick('wave7','Use limit 7 for Wave 3 (default 6)');
+        ['Media headquarters','Business holdings','Residences','Past contacts'].forEach((v,i)=>tick('lead'+i,v));
+        tick('truth','True Fanatic uncovered after investigation');
+        for(const i of allies)tick('used'+i,icons[i]+' support spent');
+        if(allies.length===4)tick('united','United Rainbow spent');
+    }
+    container.prepend(pane);
+}
+
+function finishReader(chapter,tab,scene){
+    const body=desk('scriptContent'), search=desk('scriptSearch'), row=search.parentElement;
+    const memo=arcNode('section',null,'reader-notes');
+    const field=arcNode('textarea');
+    field.setAttribute('aria-label','Private notes for this tab');
+    field.placeholder='What happened here? Saved in this MC session.';
+    field.value=currentScriptState.memos?.[tab]||'';
+    field.oninput=()=>{
+        (currentScriptState.memos??={})[tab]=field.value;
+        saveToLocalStorage();
+    };
+    memo.append(arcNode('h3','MC notes'),field);
+    if(chapter.mcNotes)memo.append(arcNode('div',chapter.mcNotes,'arc-copy'));
+    body.append(memo);
+    const clean=t=>t.toLowerCase().replaceAll('’',"'");
+    const awards=new Map((scene.tags||[]).map(t=>[clean(formatTagName(t)),t]));
+    const statuses=new Map();
+    for(const kind of ['helpful','harmful']){
+        for(const status of (scene.encounter||scene).quickStatusEffects?.[kind]||[])statuses.set(clean(status),kind);
+    }
+    const names=[...awards.keys(),...statuses.keys()].filter(Boolean).sort((a,b)=>b.length-a.length);
+    if(names.length){
+        const pattern=new RegExp('(?<![\\w-])(?:'+names.map(s=>s.replace(/[.*+?^$()|{}[\]\\]/g,'\\$&')).join('|')+')(?![\\w])','gi');
+        for(const area of body.querySelectorAll('.script-text,.arc-action .arc-copy')){
+            const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT),texts=[];
+            while(walker.nextNode())texts.push(walker.currentNode);
+            for(const node of texts){
+                if(node.parentElement.closest('button,a,summary'))continue;
+                const text=node.data,fragment=document.createDocumentFragment();
+                let last=0;
+                for(const match of clean(text).matchAll(pattern)){
+                    const key=match[0],word=text.slice(match.index,match.index+key.length);
+                    const b=statuses.has(key)?createQuickStatusButton(word,statuses.get(key)):createTagButton(awards.get(key),tab);
+                    if(!statuses.has(key))b.dataset.award=b.textContent;
+                    b.textContent=word;
+                    fragment.append(text.slice(last,match.index),b);
+                    last=match.index+word.length;
+                }
+                if(last){fragment.append(text.slice(last));node.replaceWith(fragment);}
+            }
+        }
+    }
+    const target=arcNode('select');target.id='scriptTarget';
+    target.setAttribute('aria-label','Spotlight player');
+    target.onchange=()=>setActivePlayer(target.value===''?-1:Number(target.value));
+    const nav=arcNode('div',null,'reader-nav');
+    const jump=(label,node)=>{
+        if(!node)return;
+        const b=arcNode('button',label);
+        b.onclick=()=>{
+            if(node.id==='encounter-container'&&desk('encounter-content').style.display==='none')desk('encounter-toggle').click();
+            if(node.id==='mc-guide-container'&&desk('mc-guide-content').style.display==='none')desk('mc-guide-toggle').click();
+            if(node.tagName==='DETAILS')node.open=true;
+            body.scrollTop=node===body?0:body.scrollTop+node.getBoundingClientRect().top-body.getBoundingClientRect().top-8;
+        };
+        nav.append(b);
+    };
+    jump('Top',body);
+    jump('Tags',desk('scene-tags-container'));
+    jump('Guide',desk('mc-guide-container'));
+    jump('Encounter',desk('encounter-container'));
+    jump('Trackers',body.querySelector('.arc-notes'));
+    jump('MC notes',memo);
+    const find=arcNode('button','Find');
+    let pos=0;
+    search.value='';search.placeholder='Find in this tab';
+    search.oninput=()=>{pos=0;find.textContent='Find';};
+    search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click();}};
+    find.onclick=()=>{
+        const needle=search.value.trim().toLowerCase();
+        if(!needle)return search.focus();
+        const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),hits=[];
+        while(walker.nextNode()){
+            const node=walker.currentNode;
+            if(!node.parentElement.getClientRects().length)continue;
+            const t=node.data.toLowerCase();
+            for(let i=t.indexOf(needle);i!==-1;i=t.indexOf(needle,i+needle.length))hits.push([node,i]);
+        }
+        if(!hits.length){find.textContent='No hits';return;}
+        pos%=hits.length;
+        const [node,i]=hits[pos++],r=document.createRange();
+        r.setStart(node,i);r.setEnd(node,i+needle.length);
+        getSelection().removeAllRanges();getSelection().addRange(r);
+        body.scrollTop+=r.getBoundingClientRect().top-body.getBoundingClientRect().top-40;
+        find.textContent=pos+'/'+hits.length;
+    };
+    row.replaceChildren(target,search,find);
+    desk('readerNav')?.remove();nav.id='readerNav';body.before(nav);
+    syncSceneTags();
+    body.scrollTop=0;desk('scriptPanel').scrollTop=0;
+}
+
+function correctionControl(player){
+    const box=arcNode('section',null,'correction-box');
+    box.id='correctionBox';
+    const uid=player.sessionId,hero=player.characterId,item=player.correction;
+    const prior=prompts['undo_'+uid];
+    const status=arcNode('p',item?'Latest change · '+item.label:'No earlier change available for this sheet.');
+    status.setAttribute('role','status');
+    const undo=arcNode('button','Undo last change','table-btn');
+    undo.disabled=!item||prior?.state==='issued';
+    undo.onclick=async()=>{
+        if(!confirm('Undo for '+playerLabel(player)+'?\n\n'+item.label+'\n\nThis restores the previous sheet values. Roll history stays visible.'))return;
+        undo.disabled=true;
+        try{
+            await broadcast({tagsOnly:true,['prompts/undo_'+uid]:{
+                uid,characterId:hero,id:crypto.randomUUID(),key:item.key,state:'issued'
+            }});
+        }catch(error){undo.disabled=false;showFeedback(error.message,'warning');}
+    };
+    box.append(status,undo);
+    if(prior?.characterId===hero){
+        const text={issued:'Waiting for player sync',applied:'Undone',stale:'Sheet changed · review again'}[prior.state];
+        box.append(arcNode('p',text+' · '+prior.label));
+    }
+    return box;
+}
+
+import {navigatorFor} from './shared/jump.js';
+navigatorFor(true);
+
+// The reader, spotlight bar and floating dock all launch the same dashboard.
+import {setupDashboard} from './dashboard.js';
+let refreshDashboard;
+function bindDashboard(){
+    refreshDashboard=setupDashboard({
+        state:()=>({players,selected:getSelectedPlayer(),prompts,replies,round:breaks.current(),table:activeTable}),
+        label:playerLabel,moveName:id=>CORE_MOVES_REFERENCE[id]?.name||'Move',
+        spotlight:setActivePlayer,award:window.addTag,
+        request:(p,kind)=>{
+            const move=desk('requestMove'),target=desk('moveTarget');
+            if(!liveSeats().includes(p))return;
+            target.value=p.sessionId;
+            if(kind==='resist'){
+                move.value='resist';
+                desk('incomingStatus').value=desk('resistReason').value='';
+                desk('incomingTier').value='2';
+                desk('resistPower').value='0';desk('reflexDrive').checked=false;
+            }else if(move.value==='resist')move.value='strike-a-pose';
+            desk('moveFeedback').textContent='';
+            renderRequests();openMoveDialog();
+            (kind==='resist'?desk('incomingStatus'):move).focus();
+        },
+        review:id=>{
+            openMoveDialog();
+            const row=Array.from(desk('moveQueue').children).find(el=>el.dataset.requestId===id);
+            if(row){row.scrollIntoView({block:'center'});row.querySelector('button')?.focus({preventScroll:true});}
+        },
+        burn:p=>costButton(p).click(),
+        undo:p=>{if(p===getSelectedPlayer())desk('correctionBox')?.querySelector('button')?.click();},
+        weakness:(uid,hero)=>{
+            const p=seatFor({uid,characterId:hero});
+            if(p?.weaknessRequest)weaknessPanel(p,playerLabel(p),prompts).querySelector('button')?.click();
+        },
+        downtime:breaks.show
+    });
+}

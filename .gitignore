@@ -17,3 +17,7 @@ yarn.lock
 # OS files
 .DS_Store
 Thumbs.db
+
+# Firebase emulator files
+.firebase/
+*-debug.log*

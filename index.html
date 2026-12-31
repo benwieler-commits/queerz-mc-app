@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>QUEERZ! MC Companion - Redesigned</title>
+    <title>QUEERZ! MC Companion v2.2.0</title>
 
     <!-- PWA Meta Tags -->
     <meta name="description" content="Master of Ceremonies companion app for the QUEERZ! tabletop RPG - manage campaigns, broadcast to players, and run sessions">
@@ -21,14 +21,14 @@
     <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512x512.png">
     <link rel="apple-touch-icon" href="./icons/icon-192x192.png">
 
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shared/online.css"><meta name="referrer" content="no-referrer"></head>
+<body class="host">
     <!-- APP HEADER -->
     <header class="app-header">
         <div class="header-top">
-            <h1>QUEERZ! MC Companion</h1>
-            <div class="header-controls">
+            <h1>QUEERZ! <small>MC DESK</small></h1>
+            <div class="header-controls"><button id="copyCreator" data-player-url="https://benwieler-commits.github.io/queerz-player-app/creator.html" class="header-btn">Copy player link</button>
                 <button class="header-btn" id="toggleScriptBtn" title="Toggle Script Panel (S)">📖 Script</button>
                 <button class="header-btn" id="toggleMcMovesBtn" title="Toggle MC Moves (M)">🎲 MC Moves</button>
                 <button class="header-btn" id="campaignSettingsBtn" title="Campaign Settings">⚙️ Settings</button>
@@ -37,6 +37,24 @@
                 <button id="importCampaignBtn" class="btn-import" onclick="importCampaignProgress()">📥 Import Campaign</button>
             </div>
         </div>
+        <form id="tableForm" aria-label="Multiplayer table">
+            <fieldset id="tableEntry" disabled>
+                <button type="button" id="createTable">Create table</button>
+                <label for="tableInput">Table code</label>
+                <input id="tableInput" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false"
+                    autocapitalize="characters" autocomplete="off" aria-describedby="tableMessage" list="recentTables">
+                <button type="submit" id="joinTable">Resume table</button>
+                <datalist id="recentTables"></datalist>
+            </fieldset>
+            <div id="tableConnected" hidden>
+                <strong>Hosting</strong>
+                <output id="tableCode"></output>
+                <button id="copyTable" type="button">Copy code</button>
+                <button id="leaveTable" type="button">Leave table</button>
+                <button id="pauseTable" type="button">Pause for everyone</button>
+            </div>
+            <span id="tableMessage" role="status">Create a table, then send your players the link and code. Resume here in the same browser.</span>
+        </form>
         <div class="campaign-info">
             <label for="campaignSelect">Campaign:</label>
             <select class="styled-select" id="campaignSelect">
@@ -59,11 +77,32 @@
 
     <!-- SPOTLIGHT BAR -->
     <section class="spotlight-bar">
-        <div class="spotlight-label">SPOTLIGHT:</div>
+        <div class="spotlight-label">Spotlight</div>
         <div class="spotlight-players" id="spotlightPlayers">
             <button class="player-btn add-btn" id="addPlayerBtn">+ Add Player</button>
         </div>
+        <div class="spotlight-actions">
+            <button type="button" data-clear-spotlight aria-label="Clear spotlight" disabled>Clear</button>
+            <button type="button" data-open-moves aria-haspopup="dialog">Request a move</button>
+        <button type="button" class="grow-button" data-rest aria-haspopup="dialog">Downtime</button>
+        </div>
     </section>
+
+    <section id="spotlightDock" aria-label="Quick spotlight controls" hidden>
+        <div class="dock-picker">
+            <label for="spotlightPicker"><span aria-hidden="true">★</span> Spotlight</label>
+            <select id="spotlightPicker"></select>
+        </div>
+        <button type="button" data-clear-spotlight aria-label="Clear spotlight" disabled>Clear</button>
+        <button type="button" data-open-moves id="dockMove" aria-haspopup="dialog">Request a move</button>
+        <button type="button" class="grow-button" data-rest aria-haspopup="dialog">Downtime</button>
+    </section>
+    <dialog id="moveDialog" aria-labelledby="requestHeading">
+        <div class="move-return">
+            <button id="backToTable" type="button">← Back to table</button>
+            <span id="moveFeedback" role="status"></span>
+        </div>
+    </dialog>
 
     <!-- MAIN CONTENT AREA -->
     <main class="main-content">
@@ -74,24 +113,25 @@
                 <span id="connBadge" role="status">Connecting…</span>
                 <button class="header-btn broadcast-btn" id="broadcastAllBtn">📡 Broadcast All</button>
             </div>
+            <div class="send-note" id="sendNote" role="status">Choose an environment or a character to preview. Broadcast All sends the scene and selected music to joined players.</div>
             <div class="broadcast-grid">
                 <!-- Scene (Environment + NPC Overlay) -->
                 <div class="broadcast-section scene-section">
-                    <h4>🎬 Scene</h4>
+                    <div class="stage-bar"><h4>Scene preview</h4><button id="sendScene" class="table-btn">Send scene only</button></div>
                     <div class="scene-controls">
                         <div class="control-group">
-                            <label>🌆 Environment</label>
+                            <label for="environmentSelect">🌆 Environment</label>
                             <select class="styled-select" id="environmentSelect">
-                                <option value="">Select Environment...</option>
+                                <option value="">No environment</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/cafe-greenwich.jpg" value="cafe-greenwich">Cafe Greenwich</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/theater-district.jpg" value="theater-district">Theater District</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/morettis-comedy-cellar.webp" value="morettis">Moretti's Comedy Cellar</option>
                             </select>
                         </div>
                         <div class="control-group">
-                            <label>👤 NPC</label>
+                            <label for="npcSelect">👤 NPC</label>
                             <select class="styled-select" id="npcSelect">
-                                <option value="">Select NPC...</option>
+                                <option value="">No NPC</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/mama-jay-portrait.png" value="mama-jay">Mama Jay Rainbow</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/danny-civilian.png" value="danny-civilian">Danny Carbone</option>
                                 <option data-img="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/danny-justice-knight.png" value="danny-justice">Danny "The Jester"</option>
@@ -99,7 +139,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="scene-display" id="sceneDisplay">
+                    <div id="artNote" role="status" hidden></div><div class="scene-display" id="sceneDisplay">
                         <div class="scene-background" id="environmentDisplay">
                             <div class="placeholder-text">Select an environment</div>
                         </div>
@@ -108,11 +148,10 @@
                     </div>
                 </div>
 
-                <!-- Music Player -->
-                <div class="broadcast-section">
-                    <h4>🎵 Music</h4>
+                <div class="broadcast-section console-music">
+                    <h4><label for="musicSelect">Table music</label></h4>
                     <select class="styled-select" id="musicSelect">
-                        <option value="">Select Music...</option>
+                        <option value="">Choose a track</option>
                         <optgroup label="Locations">
                             <option value="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/cafe-greenwich-1.mp3">Cafe Greenwich 1</option>
                             <option value="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/cafe-greenwich-2.mp3">Cafe Greenwich 2</option>
@@ -128,19 +167,25 @@
                             <option value="https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-2.mp3">Inner Space 2</option>
                         </optgroup>
                     </select>
-                    <div class="player-controls">
-                        <button class="control-btn" id="playMusicBtn">▶️</button>
-                        <button class="control-btn" id="pauseMusicBtn">⏸️</button>
-                        <button class="control-btn" id="stopMusicBtn">⏹️</button>
-                        <button class="control-btn" id="loopMusicBtn" title="Loop">🔁</button>
-                        <button class="control-btn" id="addPlaylistBtn" title="Add to Playlist">➕</button>
+                    <div class="table-controls">
+                        <button class="table-btn primary" id="playMusicBtn">Play for table</button>
+                        <button class="table-btn" id="pauseMusicBtn" disabled>Pause</button>
+                        <button class="table-btn" id="stopMusicBtn" disabled>Stop</button>
+                        <button class="table-btn" id="loopMusicBtn" aria-pressed="false">Loop off</button>
                     </div>
-                    <div class="now-playing" id="nowPlaying">No track playing</div>
-                    <div class="playlist hidden" id="playlistContainer">
-                        <h4>Playlist</h4>
-                        <div id="playlistTracks"></div>
+                    <p class="sound-hint">Play, pause and stop affect everyone. Scene only keeps the music as it is.</p>
+                    <div class="on-air" aria-live="polite">
+                        <strong id="nowPlaying">No track playing</strong>
+                        <span id="hostAudioStatus"></span>
                     </div>
-                    <audio id="audioPlayer"></audio>
+                    <button class="table-btn primary" id="hostHear" hidden>Play on this device</button>
+                    <button class="table-btn" id="hostMute" aria-pressed="false">Mute this device</button>
+                    <label class="volume-row">My volume <input type="range" id="hostVolume" min="0" max="100" value="50"></label>
+                    <audio id="audioPlayer" preload="none"></audio>
+                    <details class="playlist-tools"><summary>Playlist</summary>
+                      <button class="table-btn" id="addPlaylistBtn">Add selected track</button>
+                      <div id="playlistContainer" hidden><div id="playlistTracks"></div></div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -160,9 +205,58 @@
         <section class="panel">
             <div class="panel-header">
                 <h3>🏷️ Player Tags</h3>
-                <button id="downtimeBtn" class="downtime-btn" onclick="toggleDowntime()">🌙 Start Downtime</button>
+                <button id="downtimeBtn" class="downtime-btn" type="button" aria-haspopup="dialog">🌙 Start Downtime</button>
                 <button class="header-btn" id="playerOverviewBtn">👥 All Players</button>
             </div>
+            <div id="moveSlot">
+                <section class="move-desk" id="moveDesk" aria-labelledby="requestHeading">
+                    <h4 id="requestHeading">Request a move</h4>
+                    <details id="moveGuide">
+                        <summary>When should I ask for a roll?</summary>
+                        <p>Spotlight a hero and ask what they do. If the outcome is clear, narrate it. If a move fits and the outcome is uncertain, ask for that roll once.</p>
+                        <p>Check <b>Who rolls?</b> The Spotlight option follows the current hero. Pick a name to ask someone else without passing the spotlight.</p>
+                        <p>For a regular move, the player chooses <b>Select this move</b> under <b>MC Broadcast</b>, picks tags and rolls. Skip the request if they already rolled from their sheet.</p>
+                        <p>For an incoming status, trigger <b>Resist</b> first. The player app rolls automatically, even out of the spotlight. Confirm the result once.</p>
+                    </details>
+                    <div class="desk-row">
+                        <label>Who rolls?<select id="moveTarget"></select></label>
+                        <label>Move<select id="requestMove"></select></label>
+                    </div>
+                    <p id="moveHint"></p>
+                    <div id="resistInputs">
+                        <div class="desk-row">
+                            <label>Incoming status<input id="incomingStatus" maxlength="80" placeholder="e.g. Cornered"></label>
+                            <label>Tier<select id="incomingTier">
+                                <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+                            </select></label>
+                        </div>
+                        <details id="powerDetails">
+                            <summary>Resist Power · <span id="resistPowerValue">0</span></summary>
+                            <p>Count only tags and existing statuses relevant to this reaction. Include the strongest help and hindrance from statuses. Leave out the incoming effect.</p>
+                            <div class="desk-row">
+                                <label>Net Power<input id="resistPower" type="number" step="1" value="0"></label>
+                                <label>What counts?<input id="resistReason" maxlength="140" placeholder="e.g. Cover +1"></label>
+                            </div>
+                        </details>
+                    <label class="reflex-drive"><input type="checkbox" id="reflexDrive"> Resist has Overdrive for this roll</label>
+                    </div>
+                    <label id="requestContext" hidden>What’s happening?<input id="moveContext" maxlength="220" placeholder="Optional prompt for the player"></label>
+                    <p id="requestHelp" role="status"></p>
+                    <button type="button" id="sendMove">Trigger automatic Resist</button>
+                    <div id="moveQueue" tabindex="-1" role="region" aria-label="Pending requests" aria-live="polite"></div>
+                </section>
+            </div>
+            <details class="move-desk" id="outcomeEditor">
+                <summary>Share what changed</summary>
+                <p>Everyone at the table will see these lines. Share only what the heroes can tell.</p>
+                <label>In the scene<input id="sceneChange" maxlength="260" placeholder="The crowd gets out safely."></label>
+                <label>What they notice about the other side <small>(optional)</small><input id="heartChange" maxlength="260" placeholder="One Pawn lowers their shield."></label>
+                <div class="desk-row">
+                    <button type="button" id="shareChange">Share with table</button>
+                    <button type="button" id="clearChange">Clear for everyone</button>
+                </div>
+                <p>Did this open up a new possibility? Give a story tag below. A condition like shaken takes a tier instead.</p>
+            </details>
             <div id="playerTagsContainer">
                 <p class="placeholder-text">Select a player from the spotlight to manage tags</p>
             </div>
@@ -404,50 +498,10 @@
     </div>
 
     <!-- Firebase Config & Broadcast -->
-    <script type="module" src="firebase-config.js"></script>
-    <script type="module" src="firebase-broadcast.js"></script>
-    <script type="module" src="campaign-manager-mc.js"></script>
 
     <!-- Main App Script -->
     <script type="module" src="app.js"></script>
 
-    <!-- Image Display Handlers -->
-    <script>
-        // Handle image display for scene overlay (environment + NPC)
-        document.addEventListener('DOMContentLoaded', function() {
-            const environmentSelect = document.getElementById('environmentSelect');
-            const npcSelect = document.getElementById('npcSelect');
-            const environmentDisplay = document.getElementById('environmentDisplay');
-            const npcDisplay = document.getElementById('npcDisplay');
-
-            function displayEnvironment() {
-                const selected = environmentSelect.options[environmentSelect.selectedIndex];
-                const imgUrl = selected.dataset.img;
-
-                if (imgUrl) {
-                    environmentDisplay.innerHTML = `<img src="${imgUrl}" alt="${selected.textContent}">`;
-                } else {
-                    environmentDisplay.innerHTML = `<div class="placeholder-text">Select an environment</div>`;
-                }
-            }
-
-            function displayNPC() {
-                const selected = npcSelect.options[npcSelect.selectedIndex];
-                const imgUrl = selected.dataset.img;
-
-                if (imgUrl) {
-                    npcDisplay.innerHTML = `<img src="${imgUrl}" alt="${selected.textContent}">`;
-                } else {
-                    npcDisplay.innerHTML = ''; // Empty for no NPC selected (transparent overlay)
-                }
-            }
-
-            environmentSelect?.addEventListener('change', displayEnvironment);
-            npcSelect?.addEventListener('change', displayNPC);
-        });
-    </script>
-
-    <!-- PWA Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -461,5 +515,4 @@
             });
         }
     </script>
-</body>
-</html>
+</body></html>
