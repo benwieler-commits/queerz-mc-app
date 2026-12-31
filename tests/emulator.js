@@ -62,14 +62,16 @@ async function run() {
     check(a.w.players[0].sessionId === x.w.currentUserId && b.w.players[0].sessionId === y.w.currentUserId &&
         a.w.players[0].themes[0].name === 'Stations' && b.w.players[0].themes[0].name === 'Moonlight',
         'Two original characters with the same name appear only at their own tables');
-    await a.w.broadcast({location:{name:'Harbour'},downtimeUnlocked:true});
+    await a.w.broadcast({location:{name:'Harbour'}});
+    a.click('#downtimeBtn');
+    await until(()=>x.w.characterData.downtimeUnlocked,'Open a private round');
     await b.w.broadcast({location:{name:'Desert'},downtimeUnlocked:false});
     await until(() => x.el('#sceneInfo').textContent === 'Harbour' && y.el('#sceneInfo').textContent === 'Desert', 'Scenes');
     check(x.w.characterData.downtimeUnlocked && !y.w.characterData.downtimeUnlocked,
         'Scene and downtime updates reach the right table');
     a.click('#spotlightPlayers .player-btn');
     a.w.addTag('status','Shaken-2');
-    await until(() => x.w.characterData.currentStatuses.length === 1, 'Target status');
+    await until(() => x.w.characterData.currentStatuses.length === 1 && x.el('#playerSpotlight').textContent.includes('(you)'), 'Target status');
     check(!y.w.characterData.currentStatuses.length && x.el('#playerSpotlight').textContent.includes('(you)'),
         'Only the selected player gets the MC status and spotlight');
     x.click('[data-move="resist"]');
@@ -116,9 +118,11 @@ async function run() {
         'A preview and reset send no draft tags or charges to the MC');
     y.click('#closeJuiceModalBtn');
     await until(() => hero()?.juice === 0 && hero().playerTags.story.length === 1, 'Spend Juice');
+    b.click('#playerOverviewBtn');
     check(hero().playerTags.story[0].isOngoing && !hero().playerTags.story[0].flashy &&
         b.el('#playerOverviewContent').textContent.includes('Moonlit path · Ongoing') && b.w.recentRolls.length === 1,
         'The MC sees the confirmed upgrade and cost exactly once');
+    b.click('#closePlayerOverviewBtn');
     y.click('#storyTagList button');
     y.click('[data-move="resist"]');
     y.click('#rollBtn');
@@ -214,7 +218,7 @@ async function run() {
     choose('#requestMove', 'get-a-clue');
     b.edit('#moveContext', 'How did the guards get inside?');
     b.click('#sendMove');
-    await until(() => !y.el('#requestedMove').hidden, 'An ordinary prompt');
+    await until(() => !y.el('#requestedMove').hidden && b.el('#dockMove').textContent==='Requests (1)', 'An ordinary prompt');
     check(b.el('#moveDialog').open && x.el('#playerSpotlight').textContent.includes('(you)') &&
         !y.el('#playerSpotlight').textContent.includes('(you)') && b.el('#dockMove').textContent === 'Requests (1)',
         'The MC can ask a different hero to roll without moving the spotlight');
@@ -259,6 +263,27 @@ async function run() {
     await until(() => x.el('#reflexResult').hidden && y.el('#reflexResult').hidden, 'Cancel both');
     check(!sheet.currentStatuses.length && !x.w.characterData.currentStatuses.length && !errors.length,
         'Cancellation does not apply a status to either hero');
+
+    b.click('#downtimeBtn');
+    await until(()=>sheet.downtimeUnlocked && x.w.characterData.downtimeUnlocked, 'Open shared downtime');
+    const train = c => {
+        c.click('#restOpen');
+        c.click('dialog[open] [data-kind="train"]');
+        const confirm = [...c.w.document.querySelectorAll('dialog[open] button')].find(btn=>btn.textContent==='Confirm activity');
+        confirm.click();
+    };
+    train(x); train(y);
+    await until(()=>[x,y].every(c=>c.el('#restStatus').textContent.includes('Done')), 'Two independent downtime replies');
+    check(sheet.themes[0].growth===1 && x.w.characterData.themes[0].growth===1,
+        'Concurrent training awards one Growth per seat');
+    const uid=y.w.currentUserId;
+    await until(()=>hero().correction?.rest, 'Undo history received');
+    const undo = {id:crypto.randomUUID(), key:hero().correction.key, uid, characterId:sheet.characterId, state:'issued'};
+    await b.w.broadcast({tagsOnly:true,['prompts/undo_'+uid]:undo});
+    await until(()=>sheet.themes[0].growth===0 && y.el('#restOpen').textContent==='Choose activity', 'MC reopens only the corrected activity');
+    check(x.w.characterData.themes[0].growth===1 && x.el('#restStatus').textContent.includes('Done'),
+        'An MC correction preserves the other player’s result');
+
 }
 
 (async () => {

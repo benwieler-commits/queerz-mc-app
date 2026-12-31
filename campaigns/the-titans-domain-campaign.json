@@ -1,0 +1,917 @@
+{
+  "id": "the-titans-domain-ch5",
+  "name": "The Titan's Domain",
+  "description": "After downtime, face Marcus Goldstein and the system built on the earlier Icons. Watch for the force behind him and the moment the team must choose.",
+  "theme": "Perfection and self-worth",
+  "arc": "The Fallen Icons",
+  "currentChapter": 5,
+  "chapters": [
+    {
+      "number": 5,
+      "name": "The Titan's Domain",
+      "overview": "After downtime, face Marcus Goldstein and the system built on the earlier Icons. Watch for the force behind him and the moment the team must choose.",
+      "scenes": [
+        {
+          "number": 1,
+          "name": "The Media Blitz",
+          "location": "citywide-broadcast",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "marcus-goldstein"
+          ],
+          "content": "Location: Everywhere - The Message Is Inescapable\nYou can't escape it. Marcus Goldstein's face is on every screen, every billboard, every platform. Not advertising —evangelizing. His message has shifted from business success tips to something more fundamental, more totalizing.\n\nRead to Players:\n\n\"The morning started normally enough. But by noon, something has changed in the city's atmosphere. Every digital display, from Times Square-sized screens to phone notifications, carries the same message:\n\n'THE PERFECTION INITIATIVE'\n\nMarcus appears, but he's different from his usual polished businessman persona. His eyes have a strange quality —not quite the crystalline blackness of full Ignorance, but getting there. Dark cracks spider from his pupils like shattered glass. His smile is perfect, too perfect, like a mask that's forgotten it's supposed to be covering something.\n\n'My friends, I've spent my life teaching people how to succeed. But I've realized—I was thinking too small.\nWhy help individuals win when we could remake the rules of the game itself? Why settle for personal excellence when we could achieve SYSTEMATIC PERFECTION?\n\nFor too long, we've celebrated chaos. Called it diversity. Called it freedom. But what if chaos is the enemy?\nWhat if the path to true human flourishing is singular, clear, and achievable? What if everything different, everything \"unique,\" is just... noise obscuring the signal of perfect order?\n\nI've gathered the greatest minds, the most successful systems, the proven methodologies. Together, they form a blueprint for reality itself. And starting today, we implement that blueprint. Not through force—through inevitability. Through making any other choice simply... impossible.'\n\nThe broadcast cuts to images: Sterling Wellness Centers integrated with Goldstein Media facilities. If Danny failed—his comedy reinforcing traditional values. If Pierce failed—his academic programs legitimizing the ideology. If Rex failed—his Hero Training creating youth soldiers for conformity. All woven together into a seamless system.\n\n'Join me. Not because you have to. Because once you see the perfection, you'll want to. Because chaos is exhausting, and I'm offering rest. Join me, and together we'll build a world where everything and everyone has its perfect place. Where nothing is uncertain. Where nothing is wrong.' His eyes go completely black for just a moment.\n\n'Starting with those who spread the most chaos. The so-called Queerz who fight against order itself. They think they're heroes. But heroes don't champion confusion. Heroes bring clarity. And I will show them what true heroism looks like.'\"\n\nThe City Transformed\nEnvironmental Shift: Within 24 hours, the city begins changing visibly:\n\nGoldstein Media Networks broadcasting constant messages about \"voluntary optimization\"\n\nPublic Spaces being redesigned with \"perfection architecture\"—geometric, cold, controlled Businesses displaying \"Perfection Initiative Compliance\" certificates\n\nCitizens beginning to self-police, reporting \"chaotic behavior\"\n\nInfrastructure being \"upgraded\" to collect more data, enable more control\n\nGET A CLUE Opportunities:\n\n1. Media Analysis\nClue 1: \"Every major platform is carrying his message. The few that refused lost advertising revenue, investor support, or suffered mysterious technical failures.\"\nClue 2: \"The message isn't technically saying anything illegal. It's all framed as voluntary improvement, personal growth, choosing excellence.\"\n\nClue 3: \"But the subtext is clear—conform or be labeled as promoting chaos. And once you're labeled, your life becomes very difficult.\"\n\n2. Infrastructure Changes\nClue 1: \"Security cameras are being 'upgraded' to monitor behavior patterns, flag 'non-optimal' activity.\"\n\nClue 2: \"Public spaces are being redesigned to discourage gathering, expression, spontaneity.\nEverything calculated for maximum control.\"\n\nClue 3: \"It's happening too fast to be normal construction. There's something else—Ignorance Constructs integrating with physical infrastructure.\"\n\n3. Population Response\nClue 1: \"Some people love it. They're tired of uncertainty, struggle, having to figure things out. Marcus is offering clear answers.\"\n\nClue 2: \"Others are terrified but silent. Speaking out gets you labeled 'chaos promoter' and suddenly nothing works—your job, your housing, your services.\"\nClue 3: \"The queer community, communities of color, disabled folks, artists—anyone 'different'—are being pressured most intensely to 'optimize' themselves into conformity.\"",
+          "tags": [
+            "The Perfection Initiative"
+          ],
+          "mcGuide": {
+            "pacingTips": "Listen for what each player notices first.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask whose voice is missing from every report."
+              }
+            ],
+            "importantNPCNotes": "Let a witness recall a detail the broadcast erased."
+          }
+        },
+        {
+          "number": 2,
+          "name": "Goldstein Tower",
+          "location": "goldstein-tower",
+          "music": [
+            "ominous-quiet-1"
+          ],
+          "npcs": [
+            "success-disciples"
+          ],
+          "content": "Environment: The Perfect Edifice\nGoldstein Tower makes Sterling Tower look modest. This is a 75-story monument to ego and control, dominating the skyline like a dark monolith. The building is simultaneously ultra-modern and classically imposing, as if Marcus couldn't decide between intimidating through innovation or tradition, so chose both.\n\nBut there's something wrong with it. The windows reflect light oddly, like crystalline Ignorance is woven into the structure itself. The angles are too perfect, mathematically precise in ways that hurt to look at. Reality seems to bend slightly around it, as if the building is imposing its order on the space around it.\n\nEnvironmental Tags:\n\n\"Reality Distortion\"-4 (ongoing) - Physics works differently here\n\n\"Overwhelming Presence\"-3 (ongoing) - Building itself feels sentient\n\n\"Perfect Architecture\" (ongoing) - Geometry that shouldn't be possible\n\n\"Marcus's Will Made Manifest\" (ongoing) - The structure IS his Ignorance\n\nThe Pawns: Success Disciples\nBefore reaching Marcus, PCs encounter multiple waves of his most devoted followers—people who embody\n\"perfect success\" as Marcus defines it.\n\nSUCCESS DISCIPLES (Wave 1) - Corporate Pawns\n\nSize Factor: 2-3 Ignorance Profile: \"Dominating\" (same as Marcus) Ignorance Limit: 5 (collective), 2 (individual)\n\nCustom Moves:\n\nPROOF OF SUCCESS: All visibly wealthy, powerful, connected—harder to dismiss\n\nSYSTEMATIC SUPPORT: Connected to infrastructure—can call security, freeze assets, trigger consequences\n\nWINNING JUSTIFIES: Believe their success proves Marcus right\n\nSoft Moves:\n\n\"You're fighting against people's choice to improve themselves\"\nDemonstrate their own achievements as proof\nOffer one last chance to join the winning side\n\nReference PCs' struggles vs their success\n\nHard Moves:\n\nEconomic Warfare: Use connections to damage PCs' Realness (blocked-opportunities-3)\n\nSocial Exclusion: Turn communities against PCs through influence (isolated-by-successful-people-2)\n\nLegal Pressure: Threaten with lawsuits, regulations, compliance issues (legally-threatened-3)\n\nMedia Smear: Use Goldstein networks to paint PCs as dangerous radicals (public-enemy-status-4)\n\nSUCCESS DISCIPLES (Wave 2) - Media Pawns\n\nSize Factor: 2-3 Ignorance Limit: 5 (collective), 2 (individual)\n\nCustom Moves:\n\nNARRATIVE CONTROL: Can reframe anything PCs do negatively\nDOCUMENTATION: Recording everything for propaganda purposes\n\nPUBLIC OPINION: Can shift crowd sentiment in real-time\n\nSoft Moves:\n\nFrame PCs' actions as violent/chaotic even when they're not\n\nInterview \"concerned citizens\" who fear the Queerz\n\nPresent Marcus's vision as reasonable, PCs as extremists\nCreate false equivalency between structure and oppression\n\nHard Moves:\n\nPropaganda Broadcast: City-wide messaging painting PCs as villains (infamous-3)\n\nFootage Manipulation: Edit recordings to make PCs look bad (reputation-destroyed-4)\n\nExpert Testimony: Parade \"authorities\" condemning PCs' methods (discredited-2)\n\nCrowd Turn: Make civilians actively oppose PCs (surrounded-by-hostile-crowd-3)",
+          "tags": [
+            "Reality Distortion",
+            "Overwhelming Presence",
+            "Perfect Architecture",
+            "Marcus's Will Made Manifest"
+          ],
+          "mcGuide": {
+            "pacingTips": "Use the waves in order and bring in only applicable students.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask what remains familiar as the building shifts."
+              }
+            ],
+            "importantNPCNotes": "Use a familiar face to show the cost of Marcus’s control."
+          },
+          "encounter": {
+            "name": "Goldstein Tower",
+            "enemies": [
+              {
+                "name": "Corporate Success Disciples",
+                "type": "Pawn collective",
+                "ignoranceLimit": 5,
+                "moves": [
+                  {
+                    "name": "Economic Warfare",
+                    "effect": "Use connections to damage PCs' Realness (blocked-opportunities-3)",
+                    "statusApplied": [
+                      "blocked-opportunities-3"
+                    ]
+                  },
+                  {
+                    "name": "Social Exclusion",
+                    "effect": "Turn communities against PCs through influence (isolated-by-successful-people-2)",
+                    "statusApplied": [
+                      "isolated-by-successful-people-2"
+                    ]
+                  },
+                  {
+                    "name": "Legal Pressure",
+                    "effect": "Threaten with lawsuits, regulations, compliance issues (legally-threatened-3)",
+                    "statusApplied": [
+                      "legally-threatened-3"
+                    ]
+                  },
+                  {
+                    "name": "Media Smear",
+                    "effect": "Use Goldstein networks to paint PCs as dangerous radicals (public-enemy-status-4)",
+                    "statusApplied": [
+                      "public-enemy-status-4"
+                    ]
+                  }
+                ],
+                "notes": "Individual limit 2.",
+                "weaknesses": ""
+              },
+              {
+                "name": "Media Success Disciples",
+                "type": "Pawn collective",
+                "ignoranceLimit": 5,
+                "moves": [
+                  {
+                    "name": "Propaganda Broadcast",
+                    "effect": "City-wide messaging painting PCs as villains (infamous-3)",
+                    "statusApplied": [
+                      "infamous-3"
+                    ]
+                  },
+                  {
+                    "name": "Footage Manipulation",
+                    "effect": "Edit recordings to make PCs look bad (reputation-destroyed-4)",
+                    "statusApplied": [
+                      "reputation-destroyed-4"
+                    ]
+                  },
+                  {
+                    "name": "Expert Testimony",
+                    "effect": "Parade \"authorities\" condemning PCs' methods (discredited-2)",
+                    "statusApplied": [
+                      "discredited-2"
+                    ]
+                  },
+                  {
+                    "name": "Crowd Turn",
+                    "effect": "Make civilians actively oppose PCs (surrounded-by-hostile-crowd-3)",
+                    "statusApplied": [
+                      "surrounded-by-hostile-crowd-3"
+                    ]
+                  }
+                ],
+                "notes": "Individual limit 2.",
+                "weaknesses": ""
+              }
+            ],
+            "environmentalTags": [
+              "Reality Distortion",
+              "Overwhelming Presence",
+              "Perfect Architecture",
+              "Marcus's Will Made Manifest"
+            ],
+            "quickStatusEffects": {
+              "helpful": [],
+              "harmful": [
+                "blocked-opportunities-3",
+                "isolated-by-successful-people-2",
+                "legally-threatened-3",
+                "public-enemy-status-4",
+                "infamous-3",
+                "reputation-destroyed-4",
+                "discredited-2",
+                "surrounded-by-hostile-crowd-3"
+              ]
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "The Redeemed Icons’ Last Stand",
+          "location": "cafe-greenwich",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [],
+          "content": "Location: Café Greenwich - The Gathering",
+          "tags": [
+            "Community Chaos Network",
+            "Systematic Analysis",
+            "Heroic Testimony",
+            "Corporate Sabotage",
+            "Four Icons United"
+          ],
+          "mcGuide": {
+            "pacingTips": "Let allies offer help. Save each one-use intervention for the right moment.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Have each arriving ally ask what the team needs from them."
+              }
+            ],
+            "importantNPCNotes": "Name the ally offering help and keep their one-use action visible for the ascent."
+          }
+        },
+        {
+          "number": 4,
+          "name": "The Depths of Control",
+          "location": "goldstein-media-headquarters",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "marcus-goldstein"
+          ],
+          "content": "Investigating Goldstein's Network\nPCs have opportunity to gather powerful (temporary) story tags by investigating Marcus's operations. These tags will be crucial in the final fight.\n\nInvestigation Location 1: Goldstein Media Headquarters\n\nGET A CLUE Discoveries:\n\nThe building is a maze of studios, servers, and control rooms. Everything is monitored, everything is calculated.\n\nClue 1 - The Message Algorithms: \"Marcus doesn't just broadcast propaganda—he's perfected algorithmic manipulation. Every person sees messages tailored to their vulnerabilities, their fears, their desires. It's not brainwashing; it's surgical psychological targeting.\"\n\nStory Tag Opportunity: \"Understanding His Methods\"-2 (bonus to resisting Marcus's ideological attacks)\n\nClue 2 - The Feedback Loops: \"He's created self-reinforcing systems. People who comply get positive reinforcement—better content, better opportunities, better life. People who resist get negative feedback—worse content, blocked opportunities, degraded services. It's operant conditioning at city scale.\"\n\nStory Tag Opportunity: \"Breaking the Loops\" (can disrupt his reinforcement systems during fight)\n\nClue 3 - The Editor's Confession: If PCs Talk it Out with a senior editor who's having doubts:\n\n\"Marcus used to want success. Now he wants... purity. He's editing reality itself. News that doesn't fit his narrative gets buried. Art that doesn't promote his vision gets suppressed. People who can't be optimized get...\nremoved from the feed. Like they don't exist.\nAnd he's not satisfied with the city anymore. He talks about expansion. National. Global. Perfect order everywhere. No chaos. No difference. Just his vision, perfectly implemented.\"\n\nStory Tag Opportunity: \"Reality Editor Exposed\"-3 (can counter his narrative manipulation)\n\nInvestigation Location 2: Goldstein Business Holdings\n\nGET A CLUE Discoveries:\n\nMarcus owns significant portions of the city's infrastructure—utilities, housing, transportation, retail. And he's using it all for control.\n\nClue 1 - Economic Coercion: \"If you're not 'Perfection Initiative' compliant, your electricity gets 'glitches.' Your rent increases. Your commute becomes impossible. It's never overt—just a thousand tiny pressures that make resistance exhausting.\"\n\nStory Tag Opportunity: \"Infrastructure Weaknesses\"-2 (can exploit dependencies in his systems)\n\nClue 2 - The Success Hierarchy: \"He's created tiers of access. 'Optimized' people get Platinum status— everything works perfectly, everything is easy. 'Resistant' people get relegated to Bronze—everything is harder, slower, more expensive. It's apartheid by compliance.\"\n\nStory Tag Opportunity: \"Exposing the Tiers\"-3 (can reveal the coercion to public)\n\nClue 3 - The Fanatic Trigger: In executive documents, carefully hidden:\n\n\"There are references to 'Phase 3: Purification Protocol.' It's not clear what this means, but the language has shifted from 'optimization' to 'elimination.' Mentions of 'transcending material limitations' and 'achieving pure form.'\n\nMarcus is planning something beyond just social control. Something that requires him to... transform.\"\n\nStory Tag Opportunity: \"Fanatic Transformation Warning\"-4 (critical info about his near-Fanatic state)\n\nInvestigation Location 3: The Goldstein Residences\n\nGET A CLUE Discoveries:\n\nMarcus maintains multiple properties, but his primary penthouse reveals his obsession.\n\nClue 1 - The Shrine to Father: Marcus's penthouse is dominated by photos, awards, and memorabilia of his father—a stern businessman who never smiled in any photo.\n\"Every surface celebrates his father's achievements. But there's not a single photo of them together. Not one image of his father showing affection or approval. Just demands met, expectations exceeded, and still...\nnothing.\"\n\nStory Tag Opportunity: \"Father's Ghost\"-3 (understanding Marcus's core wound)\n\nClue 2 - The Rejection Wall: A private room filled with framed rejection letters, failed deals, business losses, personal scandals—all his failures, preserved like trophies of inadequacy.\n\n\"He's kept every failure. Every loss. Every time someone said no, every time something didn't work perfectly.\nThere are thousands of them. And in the center, a mirror covered in cracks—Ignorance cracks—with one phrase etched into it: 'Never Enough.'\"\n\nStory Tag Opportunity: \"Never Enough\"-4 (his deepest vulnerability)\n\nClue 3 - The Blueprint: Hidden in a safe: Plans for the Perfection Initiative's ultimate goal.\n\n\"This isn't about controlling the city. It's about remaking reality itself. Marcus believes if he can achieve perfect order, if he can eliminate all chaos, all difference, all uncertainty—he'll finally be 'enough.' He'll finally earn love.\n\nBut the plan doesn't stop at social control. There are references to 'physical manifestation,' 'crystalline integration,' 'becoming the order.' He's not just spreading Ignorance. He's trying to BECOME it. To transform into a Fanatic—pure Ignorance incarnate.\"\n\nStory Tag Opportunity: \"Blueprint for Transformation\"-5 (reveals his plan to ascend to Fanatic status)\n\nInvestigation Location 4: Interviewing Marcus's Past\n\nGET A CLUE Opportunities:\n\nTracking down people from Marcus's history—ex-wives, former business partners, childhood friends.\n\nClue 1 - The Ex-Wife: \"Marcus was... desperate. For approval, for validation, for someone to tell him he was enough. He'd achieve incredible things and then ask me—practically begging—'Was that good? Am I successful now? Do I matter?'\n\nAnd when I told him yes, he'd ask again an hour later. There was a hole in him nothing could fill. Not success, not money, not love. He needed something I couldn't give him: his father's approval. And his father died without ever giving it.\"\n\nStory Tag Opportunity: \"Unfillable Void\"-3 (his emotional core)\nClue 2 - The Business Partner: \"Marcus was brilliant but ruthless. He'd make deals that destroyed people's livelihoods if it meant profit. And he'd justify it as 'business reality'—if they couldn't compete, they deserved to fail.\n\nBut I noticed something: He only targeted people who reminded him of himself. People who were struggling, uncertain, still finding their way. Like he was punishing everyone who hadn't achieved 'perfection' yet. Like he was punishing his younger self over and over.\"\n\nStory Tag Opportunity: \"Punishing His Past\"-3 (understanding his cruelty)\n\nClue 3 - The Childhood Friend: \"Marcus was different as a kid. Creative, playful, emotional. But his father...\nhis father demanded perfection. Every grade, every achievement, every social interaction had to be optimal.\nAnd when Marcus failed—even small failures—his father would just go silent. Withdraw all affection until Marcus 'corrected' himself.\n\nMarcus learned to preemptively control everything so he'd never face that silence again. He became his own father—demanding, controlling, never satisfied. And now he's trying to become that to everyone.\"\n\nStory Tag Opportunity: \"Became His Father\"-4 (the cycle of trauma)\n\nSpecial Investigation: The True Fanatic\nThis is the major secret. Finding this requires:\n\nInvestigating ALL four locations above\n\nRolling 10+ on a final Get a Clue check with all discovered tags applied\n\nPCs must explicitly state they're looking for \"what's really behind Marcus\"\n\nIf PCs Find This:\n\nIn the deepest part of Goldstein Tower's subbasement, there's a room that shouldn't exist. It's not on blueprints.\nSecurity doesn't acknowledge it. But if you're clever and thorough, you can find it.\n\nThe room is crystalline. Pure Ignorance, shaped into walls, floor, ceiling. At its center is a throne of black glass, and on that throne sits... not Marcus. Not exactly.\n\nIt's a figure made of crystalline Ignorance—humanoid but wrong, with too many angles, eyes that are windows into void, and a presence that makes reality feel thin. This is what a true Fanatic looks like: Ignorance made manifest, no longer human but the embodiment of its own philosophy.\n\nAnd on the wall behind the throne, written in languages that hurt to read:\n\"THE FIRST SEVEN FAILED. THE ARCHITECT NEARS COMPLETION. WHEN HE\nTRANSCENDS, I SHALL HAVE MY GATEWAY.\"\n\nDiscovery:\n\nMarcus isn't acting alone—he's being guided by an actual Fanatic\n\nThe Ignorant Seven was this entity's first attempt to create servants Marcus is being groomed to become the Fanatic's \"gateway\"—a perfected vessel\n\nIf Marcus completes his transformation, something worse will enter reality\n\nIf PCs Make This Discovery:\n\n\"TRUE ENEMY REVEALED\"-5 (understanding the real threat)\n\nEach PC gains 2 Growth in their Primary Runway\n\nUnlocks special Inner Space mechanic (the Fanatic intervention)\nChanges final battle's stakes: must prevent Marcus's full transformation\n\nIf PCs Miss This:\n\nThe Fanatic remains mysterious\n\nInner Space expulsion happens but PCs don't understand why\nSets up potential second campaign against the true Fanatic\n\nMarcus's defeat is satisfying but incomplete",
+          "tags": [
+            "Goldstein Media",
+            "Business Holdings",
+            "Never Enough",
+            "Marcus’s Past",
+            "Understanding His Methods",
+            "Breaking the Loops",
+            "Reality Editor Exposed",
+            "Infrastructure Weaknesses",
+            "Exposing the Tiers",
+            "Fanatic Transformation Warning",
+            "Father's Ghost",
+            "Blueprint for Transformation",
+            "Unfillable Void",
+            "Punishing His Past",
+            "Became His Father"
+          ],
+          "mcGuide": {
+            "pacingTips": "Track each of the four leads separately. The special investigation requires more than visiting a location.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Choose one lead and ask what it reveals about Marcus’s idea of success."
+              }
+            ],
+            "importantNPCNotes": "Let the players connect the evidence before revealing who benefits."
+          }
+        },
+        {
+          "number": 5,
+          "name": "The Tower Ascent",
+          "location": "floor-60",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "success-disciples"
+          ],
+          "content": "The Journey to Marcus\nThe Long Climb: Goldstein Tower has 75 floors, but PCs don't fight through all of them. Instead, key floors represent thematic challenges:\n\nFloor 15 - Corporate Success: Battle Success Disciples (Wave 1) Floor 30 - Media Control: Battle Success Disciples (Wave 2)\nFloor 45 - Failed Icons (if applicable): Battle Icon lieutenants Floor 60 - The Perfect Order: Environmental challenge, reality itself resists chaos Floor 75 - Marcus's Domain: Final confrontation\n\nFloor 60: The Perfect Order (Special Challenge)\nThis floor is different. It doesn't look like an office or apartment. It looks like... geometry. Pure mathematical perfection made physical. Angles that shouldn't exist. Space that folds incorrectly. Colors that hurt to name.\nMarcus's will has warped reality here, imposing his vision of perfect order onto the physical world. Walking through it feels wrong—like moving through someone else's dream of what reality should be.\n\nEnvironmental Challenge:\n\n\"Reality Rejection\"-5 (ongoing) - The space actively resists imperfection\n\n\"Perfect Geometry\" (ongoing) - Moving chaotically is difficult\n\"Imposed Order\"-4 (ongoing) - Must move in precise, controlled ways or take damage\n\nTo Progress: PCs must embrace the chaos of who they are. Use weakness tags. Act imperfectly. Be vulnerable, messy, authentically themselves. The floor tries to reject them, giving them reality-rejection-3 status, but pushing through proves their authenticity is stronger than his imposed perfection.\n\nThis is the thematic test before the final fight: Can you remain yourselves even when reality itself demands you be something else?",
+          "tags": [
+            "Reality Rejection",
+            "Perfect Geometry",
+            "Imposed Order"
+          ],
+          "mcGuide": {
+            "pacingTips": "Return to Scene 2 for the wave trackers. Check the party-size guidance for shorter routes.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask what an imperfect step would look like here."
+              }
+            ],
+            "importantNPCNotes": "Describe how the tower responds when the heroes break formation."
+          },
+          "quickStatusEffects": {
+            "harmful": [
+              "reality-rejection-3"
+            ]
+          }
+        },
+        {
+          "number": 6,
+          "name": "The Near-Fanatic",
+          "location": "the-perfect-office",
+          "music": [
+            "ominous-quiet-1"
+          ],
+          "npcs": [
+            "marcus-goldstein"
+          ],
+          "content": "Environment: The Perfect Office\nThe 75th floor is Marcus's inner sanctum. It's not an office—it's a temple to his vision. Everything is crystalline Ignorance shaped into furniture, walls, windows. The space is simultaneously opulent and terrifying, beautiful and wrong.\n\nAnd at its center, behind a desk made of black glass, sits Marcus Goldstein.\n\nHe looks... almost right. Almost human. But there's something off. His eyes are completely black, crystalline windows to nothing. His skin has a faintly translucent quality, like he's slowly becoming glass. When he moves, reality seems to adjust around him rather than him moving through it.\n\nHe's not fully a Fanatic. Not yet. But he's close. Dangerously close. And the air itself feels like it's holding its breath, waiting to see if he'll complete the transformation.\n\nEnvironmental Tags:\n\n\"Near-Fanatic Presence\"-5 (ongoing) - Reality warps around him\n\"Crystalline Architecture\"-4 (ongoing) - Everything is Ignorance-made\n\n\"Perfect Control\" (ongoing) - He commands this space absolutely\n\"Transformation Imminent\" (ongoing) - He's on the edge of becoming something worse Marcus's Opening\n\nMarcus doesn't stand. He doesn't need to. His presence fills the room without movement.\n\n\"Welcome to perfection. I'm glad you made it. Truly. Because you need to see what I've accomplished. What I'm building. What I'm BECOMING.\n\nYou fought Danny's emotional chaos. Pierce's intellectual control. Rex's heroic perfectionism. Victoria's corporate optimization. But they were just... pieces. Prototypes. I gave them the framework they needed to scale their trauma into systems. I created the Ignorant Seven, found people whose pain could be weaponized, and showed them how.\n\nBut they were always going to fail. Because they were still human. Still flawed. Still capable of doubt, of change, of being... reached.\n\nI won't make that mistake.\n\nHe stands, and reality adjusts—the room reorganizes itself around his movement\n\nI'm shedding humanity. Becoming the order itself. Pure perfection, pure control, pure SUCCESS. My father wanted me to be enough? I'll become EVERYTHING. I'll remake reality according to the perfect order it should have been all along.\n\nAnd you? You represent everything I'm eliminating. Chaos. Difference. Imperfection. You're beautiful in your way, I suppose. Like a messy child's painting. Charming in its disorder.\n\nBut childhood ends. And perfection doesn't have room for charming disorder.\n\nJoin me. Optimize yourselves. Let me remake you into your best possible selves—the versions that win, that succeed, that matter. Or...\n\nHis eyes go completely black\n\nContinue to be examples of what happens to chaos in the face of perfect order.\"\n\nCombat Encounter: The Architect Ascendant\nMARCUS \"THE BRAND\" GOLDSTEIN - NEAR-FANATIC\n\nCustom Moves (Justice Knight+):\n\nREALITY CONTROL: Marcus can alter the environment as a free action\n\nNEAR-FANATIC POWER: His Ignorance Limit regenerates 2 points per round unless PCs use specific counters\n\nMEDIA OMNIPRESENCE: Everything is being broadcast—city watches the battle\nECONOMIC LEVERAGE: Can inflict Realness damage through his infrastructure\nTRANSFORMATION THRESHOLD: If battle goes too long, he begins changing into true Fanatic\n\nSoft Moves:\n\n\"Success proves worth. I've succeeded beyond measure. What does that make you?\"\n\nReality warps slightly, making the space disorienting\n\nBroadcast feeds show edited version of fight painting PCs as villains\n\"Your allies betrayed you. They know I'm right. Why don't you?\"\n\nDemonstrate casual control over physical space\n\nHard Moves:\n\nReality Edit: Change environment to disadvantage PCs (terrain-hostile-3)\nSuccess Comparison: Show PCs their failures vs his achievements (inadequate-4)\nEconomic Devastation: Destroy PCs' Realness with his infrastructure (career-ended-3, home-lost-2)\n\nMedia Manipulation: Turn city against PCs in real-time (hunted-by-everyone-4)\n\nCrystalline Prison: Trap PC in Ignorance construct (encased-5, can't act until freed)\n\nFather's Voice: Channel his father's criticism directly at PC's weaknesses (emotionally-devastated-3)\nThe Offer: Make personalized proposal to each PC—everything they want for their Runway compliance (tempted-beyond-reason-5)\n\nNear-Fanatic Special Abilities:\n\nPhase Shift: Once per combat, Marcus can become temporarily intangible (all attacks miss for 1 round)\n\nCrystalline Regeneration: Heals 2 Ignorance tiers per round unless countered with special tags\n\nReality Anchor: Can pin PCs in place by imposing \"perfect order\" on their location (movement-impossible-4)\nPerfection Aura: All PCs start combat with seeking-approval-1 status (his presence makes them doubt)\n\n\"DOMINATING\" IGNORANCE PROFILE:\n\nImmune to: Being told he's wrong, accusations of harm, appeals to empathy\nResistant to (-2 tiers): Complex emotions, being made vulnerable, admitting failure\n\nShattered by (Normal): Rainbow Flash energy attacks, demonstrating authentic joy/connection\nVulnerable to (+2 tiers): Being shown he can't control everything, proof that success ≠ worth, revealing his father will never approve\nIgnorance Limit: 10 (Near-Fanatic durability) Regeneration: Restores 2 tiers per round Can be prevented by: Using discovered story tags, Icon support abilities, proving imperfection's value\n\nThe Transformation Threat\nIf battle lasts more than 10 rounds OR Marcus takes critical damage, he begins forced transformation:\n\nMarcus's form starts breaking apart—not dying, but changing. His body becomes more crystalline, more geometrical, less human. His voice multiplies, echoing with harmonics that sound like broken glass.\n\nMarcus (transforming): \"You're forcing me to evolve ahead of schedule. Fine. I'll show you what PERFECT ORDER really looks like. I'll become the Fanatic. I'll transcend humanity entirely. And then—\"\n\nSuddenly, he stops. His eyes go wide—not with fear, but with recognition. He's hearing something the PCs can't hear yet.\n\"Yes... yes, I understand. The gateway. I am the gateway. Come through me. Come through—\"\n\nThis is the critical moment. If PCs don't stop his transformation NOW, he completes it and becomes exponentially more dangerous.",
+          "tags": [
+            "Near-Fanatic Presence",
+            "Crystalline Architecture",
+            "Perfect Control",
+            "Transformation Imminent"
+          ],
+          "mcGuide": {
+            "pacingTips": "Watch for the transformation threshold. Having allies does not guarantee a rescue.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask which demand the heroes refuse to meet."
+              }
+            ],
+            "importantNPCNotes": "Let Marcus answer the refusal. Give allies a chance to spend their support."
+          },
+          "encounter": {
+            "name": "The Near-Fanatic",
+            "enemies": [
+              {
+                "name": "Marcus Goldstein",
+                "type": "Near-Fanatic",
+                "ignoranceLimit": 10,
+                "moves": [
+                  {
+                    "name": "Reality Edit",
+                    "effect": "Change environment to disadvantage PCs (terrain-hostile-3)",
+                    "statusApplied": [
+                      "terrain-hostile-3"
+                    ]
+                  },
+                  {
+                    "name": "Success Comparison",
+                    "effect": "Show PCs their failures vs his achievements (inadequate-4)",
+                    "statusApplied": [
+                      "inadequate-4"
+                    ]
+                  },
+                  {
+                    "name": "Economic Devastation",
+                    "effect": "Destroy PCs' Realness with his infrastructure (career-ended-3, home-lost-2)",
+                    "statusApplied": [
+                      "career-ended-3",
+                      "home-lost-2"
+                    ]
+                  },
+                  {
+                    "name": "Media Manipulation",
+                    "effect": "Turn city against PCs in real-time (hunted-by-everyone-4)",
+                    "statusApplied": [
+                      "hunted-by-everyone-4"
+                    ]
+                  },
+                  {
+                    "name": "Crystalline Prison",
+                    "effect": "Trap PC in Ignorance construct (encased-5, can't act until freed)",
+                    "statusApplied": [
+                      "encased-5"
+                    ]
+                  },
+                  {
+                    "name": "Father's Voice",
+                    "effect": "Channel his father's criticism directly at PC's weaknesses (emotionally-devastated-3)",
+                    "statusApplied": [
+                      "emotionally-devastated-3"
+                    ]
+                  },
+                  {
+                    "name": "The Offer",
+                    "effect": "Make personalized proposal to each PC—everything they want for their Runway compliance (tempted-beyond-reason-5)",
+                    "statusApplied": [
+                      "tempted-beyond-reason-5"
+                    ]
+                  }
+                ],
+                "notes": "Check regeneration and transformation every round.",
+                "weaknesses": "Immune to: Being told he's wrong, accusations of harm, appeals to empathy\nResistant to (-2 tiers): Complex emotions, being made vulnerable, admitting failure\n\nShattered by (Normal): Rainbow Flash energy attacks, demonstrating authentic joy/connection\nVulnerable to (+2 tiers): Being shown he can't control everything, proof that success ≠ worth, revealing his father will never approve"
+              }
+            ],
+            "environmentalTags": [
+              "Near-Fanatic Presence",
+              "Crystalline Architecture",
+              "Perfect Control",
+              "Transformation Imminent"
+            ],
+            "quickStatusEffects": {
+              "helpful": [],
+              "harmful": [
+                "terrain-hostile-3",
+                "inadequate-4",
+                "career-ended-3",
+                "home-lost-2",
+                "hunted-by-everyone-4",
+                "encased-5",
+                "emotionally-devastated-3",
+                "tempted-beyond-reason-5",
+                "movement-impossible-4",
+                "seeking-approval-1"
+              ]
+            }
+          }
+        }
+      ],
+      "innerSpace": {
+        "title": "Never Enough",
+        "description": "Entering Marcus's Inner Space\nWhen Marcus's Ignorance finally cracks—whether through damage or interrupting his transformation—reality SHATTERS. Not gradually, but violently. The perfect office explodes into crystalline shards, and underneath is something much darker.\n\nEnvironment: The Father's Office (Eternal Judgment)\nYou're in a corporate office from the 1980s—mahogany desk, leather chairs, wall of achievements. But everything is oversized, towering, designed to make anyone in it feel small. And behind the massive desk sits a man who can only be Marcus's father—older, stern, radiating disapproval like a physical force.\n\nYoung Marcus (maybe 10 years old) stands in front of the desk, holding a report card. All A's. Perfect scores.\nAny other parent would be proud.\n\nBut his father doesn't even look up.\n\nEnvironmental Tags:\n\n\"Impossible Standards\"-5 (ongoing) - Nothing is ever good enough\n\n\"Withheld Love\" (ongoing) - Affection used as weapon through its absence\n\"Performance Required\" (ongoing) - Must constantly prove worth\n\n\"Silence as Punishment\"-3 (ongoing) - Disapproval through withdrawal\n\nThe Ignorance Core Scene\nYoung Marcus: \"Father, I got perfect scores again. And I was elected class president. And I won the business competition. Does that—does that make you proud?\"\n\nHis father finally looks up. His expression is... nothing. Not anger, not disappointment, not pride. Just... nothing.\n\nFather: \"These are expectations, Marcus. Not achievements. This is what you're SUPPOSED to do. Do you want praise for breathing? For eating? For existing as you should?\n\nYou want me to be proud? Show me something EXCEPTIONAL. Show me you're not just another mediocre person pretending to be special. Show me you're worth the name you carry.\"\nThe scene shifts. Teenage Marcus, presenting a successful business he started. His father reviews the financials.\n\nFather: \"Adequate. But your competitor made more. Second place is first loser, Marcus. Try again.\"\n\nShift again. Adult Marcus, having just closed a massive deal. His father is older now, but still unmoved.\n\nMarcus (desperate): \"This is it, father. This proves I'm—\"\n\nFather: \"No. It proves you can follow a playbook. When will you show me something truly original? When will you be MORE?\"\n\nFinal shift. The hospital. His father is dying. Marcus sits beside him, holding a folder of his achievements— billions earned, empires built, Marcus Goldstein a household name.\n\nMarcus (crying): \"Father, please. I've spent my whole life trying to be enough for you. To earn your approval.\nPlease, just once, tell me I made you proud. Tell me I'm enough.\"\n\nHis father looks at him. For a moment, something softens in his eyes. Marcus leans in, desperate.\n\nFather (final words): \"You tried, Marcus. I'll give you that. You tried.\"\n\nAnd then he dies. Not telling Marcus he succeeded. Just that he tried. Tried and apparently failed to be enough.\n\nThe Ignorance Core crystallizes: Marcus standing in that hospital room, holding his dying father's hand, realizing he will NEVER get the words he needs. Can NEVER be enough. Because the person who could validate him is gone.\n\nAdult Marcus (appearing in the Inner Space): \"So I became everything. If I couldn't be enough for him, I'd be enough for EVERYONE. I'd remake the world so that success—measurable, objective, undeniable success— was the only definition of worth that mattered.\n\nBecause if worth comes from success, and I'm the most successful, then I must be worth something. I must FINALLY be enough.\n\nBut it's not working. No matter how much I achieve, how much I control, how much I WIN—I still feel that ten-year-old boy holding his report card, waiting for approval that never comes.\n\nSo I'll keep going. I'll become perfect. I'll become the perfection itself. And then—THEN—I'll finally be enough. Even if I have to destroy everyone who represents the chaos I couldn't escape.\"\n\nThe Queerz' Options in Inner Space\nTALK IT OUT Opportunities:\n\nHelp young Marcus understand his father's love was conditional and that wasn't his fault Show adult Marcus that external success can never fill internal voids Demonstrate that worth isn't earned through achievement but inherent in existence\n\nHelp him see that becoming \"perfect\" means becoming nothing—losing himself entirely\n\nSLAY Options (Status-giving approaches):\n\nShow Marcus that his father was wrong about worth (inherent-value-3) Demonstrate people love him despite achievements, not because of them (loved-as-human-4) Help him see that imperfection is what makes someone real (authenticity-matters-3)\n\nProve that his transformation into Fanatic would mean losing the last chance at real connection (choose-humanity-5)\n\nCARE Opportunities:\n\nHeal young Marcus's never-enough-5 trauma\nRemove the worth-requires-achievement-5 belief system\n\nAddress adult Marcus's desperate-for-validation-5 driving force\nComfort the if-I-stop-trying-I-disappear-5 existential terror\n\nInner Space Challenge Stats\nTHE IGNORANCE CORE Accept-Imperfect-Self Limit: 10 Achieve-Perfection Limit: 9\n\nSoft Moves:\n\nYoung Marcus tries harder to please father, getting nothing\n\nFather's impossible standards raise every time Marcus meets them\nAdult Marcus lists his achievements desperately\n\nThe corporate office grows larger, making Marcus smaller\nFather's silence becomes physically oppressive\n\nHard Moves:\n\nNever Enough: No matter what PCs say, Marcus can cite how it's insufficient (achieve-perfection-1)\nSuccess as Evidence: Marcus's actual achievements prove his methodology works (achieve-perfection-2)\n\nFather's Ghost: The internalized criticism attacks PCs too (you're-also-not-enough-3)\nTransformation Temptation: Becoming Fanatic would end the pain permanently (achieve-perfection-2)\n\nThe Gateway Opens: If Marcus fully commits to transformation, something else begins entering (achieve-perfection-3)\nSpecial Mechanic: The Fanatic Intervention\nThis occurs at a specific trigger point in the Inner Space sequence:\n\nTrigger 1: PCs are making significant progress (Accept-Imperfect-Self at 7+) OR Trigger 2: PCs discovered the True Fanatic during investigation and are about to succeed\n\nWhen Triggered:\n\nThe Inner Space begins vibrating. Reality cracks—not Marcus's cracks, but something FROM OUTSIDE. A presence pushes through, and for a moment you see it:\n\nThe True Fanatic. Pure Ignorance incarnate. Not humanoid anymore—a geometric impossibility of black crystal and void, angles that shouldn't exist, a presence that makes reality scream.\n\nIt speaks without words, directly into minds:\n\n\"THE GATEWAY IS NOT READY. THE ARCHITECT MUST NOT BE FREED FROM MY GRASP.\nHIS SUFFERING SUSTAINS THE FOUNDATION. HIS TRANSFORMATION MUST BE\nCOMPLETED, NOT PREVENTED.\"\n\nThe Inner Space EXPLODES. You're forcibly ejected—not by Marcus, but by something that sees Marcus as a tool, not a person. By something that doesn't want him healed because his trauma is useful.\n\nAUTOMATIC EJECTION - NO SAVING THROW\n\nThe PCs are thrown back into reality. Marcus is there, collapsed, his Star of Ignorance cracked but not destroyed. He's confused, disoriented—for a moment, he almost looked relieved to see them winning. And then that relief turned to terror as something else took control.\n\nThe Choice: Finish or Save?\nThe PCs return to find Marcus in a vulnerable state:\n\nHe's on his knees, crystal form flickering between human and Fanatic. The Star of Ignorance over his eyes is shattered but reforms, shatters again, reforms. He's fighting something—not the PCs, but the force trying to complete his transformation against his will.\n\nMarcus (barely human voice): \"I... I almost... you almost reached me. I felt it. The possibility that I could be enough without being perfect. That I could be REAL instead of successful.\nBut it won't let me. It needs me. Needs my pain, my drive, my desperation. I'm not becoming a Fanatic for power. I'm being FORCED to become the gateway for something worse.\n\nPlease. Either finish me now while I'm still partly me. Or save me—but saving me means fighting IT. And I don't know if you can win that fight.\"\n\nThe PCs must choose:\n\nOption 1: Finish Him\n\nFinal battle to shatter his remaining Ignorance\n\nPrevents his transformation completely\nMarcus dies/is permanently removed from story\n\nBut the True Fanatic remains free, will find another gateway\nEasier immediate victory, harder long-term problem\n\nOption 2: Save Him\n\nMust drive off the True Fanatic's influence\nRequires using ALL gathered story tags and Icon support\n\nMuch harder fight (the Fanatic's presence creates additional combat phase)\n\nBut if successful: Marcus is freed, transformation prevented, AND Fanatic is temporarily banished\n\nHarder immediate battle, better long-term outcome\nUnlocks Marcus as potential ally against the True Fanatic in future campaign\n\nOption 3: Seal Him\n\nUse Rainbow Empathy to trap Marcus in stasis\nPrevents transformation but doesn't free or kill him\n\nBuys time to figure out how to help him later\nMiddle difficulty, postpones the problem\nMarcus becomes a \"frozen\" plot element for potential sequel",
+        "content": "Entering Marcus's Inner Space\nWhen Marcus's Ignorance finally cracks—whether through damage or interrupting his transformation—reality SHATTERS. Not gradually, but violently. The perfect office explodes into crystalline shards, and underneath is something much darker.\n\nEnvironment: The Father's Office (Eternal Judgment)\nYou're in a corporate office from the 1980s—mahogany desk, leather chairs, wall of achievements. But everything is oversized, towering, designed to make anyone in it feel small. And behind the massive desk sits a man who can only be Marcus's father—older, stern, radiating disapproval like a physical force.\n\nYoung Marcus (maybe 10 years old) stands in front of the desk, holding a report card. All A's. Perfect scores.\nAny other parent would be proud.\n\nBut his father doesn't even look up.\n\nEnvironmental Tags:\n\n\"Impossible Standards\"-5 (ongoing) - Nothing is ever good enough\n\n\"Withheld Love\" (ongoing) - Affection used as weapon through its absence\n\"Performance Required\" (ongoing) - Must constantly prove worth\n\n\"Silence as Punishment\"-3 (ongoing) - Disapproval through withdrawal\n\nThe Ignorance Core Scene\nYoung Marcus: \"Father, I got perfect scores again. And I was elected class president. And I won the business competition. Does that—does that make you proud?\"\n\nHis father finally looks up. His expression is... nothing. Not anger, not disappointment, not pride. Just... nothing.\n\nFather: \"These are expectations, Marcus. Not achievements. This is what you're SUPPOSED to do. Do you want praise for breathing? For eating? For existing as you should?\n\nYou want me to be proud? Show me something EXCEPTIONAL. Show me you're not just another mediocre person pretending to be special. Show me you're worth the name you carry.\"\nThe scene shifts. Teenage Marcus, presenting a successful business he started. His father reviews the financials.\n\nFather: \"Adequate. But your competitor made more. Second place is first loser, Marcus. Try again.\"\n\nShift again. Adult Marcus, having just closed a massive deal. His father is older now, but still unmoved.\n\nMarcus (desperate): \"This is it, father. This proves I'm—\"\n\nFather: \"No. It proves you can follow a playbook. When will you show me something truly original? When will you be MORE?\"\n\nFinal shift. The hospital. His father is dying. Marcus sits beside him, holding a folder of his achievements— billions earned, empires built, Marcus Goldstein a household name.\n\nMarcus (crying): \"Father, please. I've spent my whole life trying to be enough for you. To earn your approval.\nPlease, just once, tell me I made you proud. Tell me I'm enough.\"\n\nHis father looks at him. For a moment, something softens in his eyes. Marcus leans in, desperate.\n\nFather (final words): \"You tried, Marcus. I'll give you that. You tried.\"\n\nAnd then he dies. Not telling Marcus he succeeded. Just that he tried. Tried and apparently failed to be enough.\n\nThe Ignorance Core crystallizes: Marcus standing in that hospital room, holding his dying father's hand, realizing he will NEVER get the words he needs. Can NEVER be enough. Because the person who could validate him is gone.\n\nAdult Marcus (appearing in the Inner Space): \"So I became everything. If I couldn't be enough for him, I'd be enough for EVERYONE. I'd remake the world so that success—measurable, objective, undeniable success— was the only definition of worth that mattered.\n\nBecause if worth comes from success, and I'm the most successful, then I must be worth something. I must FINALLY be enough.\n\nBut it's not working. No matter how much I achieve, how much I control, how much I WIN—I still feel that ten-year-old boy holding his report card, waiting for approval that never comes.\n\nSo I'll keep going. I'll become perfect. I'll become the perfection itself. And then—THEN—I'll finally be enough. Even if I have to destroy everyone who represents the chaos I couldn't escape.\"\n\nThe Queerz' Options in Inner Space\nTALK IT OUT Opportunities:\n\nHelp young Marcus understand his father's love was conditional and that wasn't his fault Show adult Marcus that external success can never fill internal voids Demonstrate that worth isn't earned through achievement but inherent in existence\n\nHelp him see that becoming \"perfect\" means becoming nothing—losing himself entirely\n\nSLAY Options (Status-giving approaches):\n\nShow Marcus that his father was wrong about worth (inherent-value-3) Demonstrate people love him despite achievements, not because of them (loved-as-human-4) Help him see that imperfection is what makes someone real (authenticity-matters-3)\n\nProve that his transformation into Fanatic would mean losing the last chance at real connection (choose-humanity-5)\n\nCARE Opportunities:\n\nHeal young Marcus's never-enough-5 trauma\nRemove the worth-requires-achievement-5 belief system\n\nAddress adult Marcus's desperate-for-validation-5 driving force\nComfort the if-I-stop-trying-I-disappear-5 existential terror\n\nInner Space Challenge Stats\nTHE IGNORANCE CORE Accept-Imperfect-Self Limit: 10 Achieve-Perfection Limit: 9\n\nSoft Moves:\n\nYoung Marcus tries harder to please father, getting nothing\n\nFather's impossible standards raise every time Marcus meets them\nAdult Marcus lists his achievements desperately\n\nThe corporate office grows larger, making Marcus smaller\nFather's silence becomes physically oppressive\n\nHard Moves:\n\nNever Enough: No matter what PCs say, Marcus can cite how it's insufficient (achieve-perfection-1)\nSuccess as Evidence: Marcus's actual achievements prove his methodology works (achieve-perfection-2)\n\nFather's Ghost: The internalized criticism attacks PCs too (you're-also-not-enough-3)\nTransformation Temptation: Becoming Fanatic would end the pain permanently (achieve-perfection-2)\n\nThe Gateway Opens: If Marcus fully commits to transformation, something else begins entering (achieve-perfection-3)\nSpecial Mechanic: The Fanatic Intervention\nThis occurs at a specific trigger point in the Inner Space sequence:\n\nTrigger 1: PCs are making significant progress (Accept-Imperfect-Self at 7+) OR Trigger 2: PCs discovered the True Fanatic during investigation and are about to succeed\n\nWhen Triggered:\n\nThe Inner Space begins vibrating. Reality cracks—not Marcus's cracks, but something FROM OUTSIDE. A presence pushes through, and for a moment you see it:\n\nThe True Fanatic. Pure Ignorance incarnate. Not humanoid anymore—a geometric impossibility of black crystal and void, angles that shouldn't exist, a presence that makes reality scream.\n\nIt speaks without words, directly into minds:\n\n\"THE GATEWAY IS NOT READY. THE ARCHITECT MUST NOT BE FREED FROM MY GRASP.\nHIS SUFFERING SUSTAINS THE FOUNDATION. HIS TRANSFORMATION MUST BE\nCOMPLETED, NOT PREVENTED.\"\n\nThe Inner Space EXPLODES. You're forcibly ejected—not by Marcus, but by something that sees Marcus as a tool, not a person. By something that doesn't want him healed because his trauma is useful.\n\nAUTOMATIC EJECTION - NO SAVING THROW\n\nThe PCs are thrown back into reality. Marcus is there, collapsed, his Star of Ignorance cracked but not destroyed. He's confused, disoriented—for a moment, he almost looked relieved to see them winning. And then that relief turned to terror as something else took control.\n\nThe Choice: Finish or Save?\nThe PCs return to find Marcus in a vulnerable state:\n\nHe's on his knees, crystal form flickering between human and Fanatic. The Star of Ignorance over his eyes is shattered but reforms, shatters again, reforms. He's fighting something—not the PCs, but the force trying to complete his transformation against his will.\n\nMarcus (barely human voice): \"I... I almost... you almost reached me. I felt it. The possibility that I could be enough without being perfect. That I could be REAL instead of successful.\nBut it won't let me. It needs me. Needs my pain, my drive, my desperation. I'm not becoming a Fanatic for power. I'm being FORCED to become the gateway for something worse.\n\nPlease. Either finish me now while I'm still partly me. Or save me—but saving me means fighting IT. And I don't know if you can win that fight.\"\n\nThe PCs must choose:\n\nOption 1: Finish Him\n\nFinal battle to shatter his remaining Ignorance\n\nPrevents his transformation completely\nMarcus dies/is permanently removed from story\n\nBut the True Fanatic remains free, will find another gateway\nEasier immediate victory, harder long-term problem\n\nOption 2: Save Him\n\nMust drive off the True Fanatic's influence\nRequires using ALL gathered story tags and Icon support\n\nMuch harder fight (the Fanatic's presence creates additional combat phase)\n\nBut if successful: Marcus is freed, transformation prevented, AND Fanatic is temporarily banished\n\nHarder immediate battle, better long-term outcome\nUnlocks Marcus as potential ally against the True Fanatic in future campaign\n\nOption 3: Seal Him\n\nUse Rainbow Empathy to trap Marcus in stasis\nPrevents transformation but doesn't free or kill him\n\nBuys time to figure out how to help him later\nMiddle difficulty, postpones the problem\nMarcus becomes a \"frozen\" plot element for potential sequel",
+        "coreWounds": [],
+        "counters": {
+          "acceptance": {
+            "label": "Accept Imperfect Self",
+            "outcome": "review",
+            "max": 10,
+            "triggers": [
+              "At 7 or more, check the intervention and automatic ejection before choosing an ending."
+            ]
+          },
+          "opposition": {
+            "label": "Achieve Perfection",
+            "outcome": "review",
+            "max": 9,
+            "triggers": [
+              "The transformation threat requires an MC decision. Ejection alone does not end this chapter."
+            ]
+          }
+        },
+        "mcGuide": {
+          "pacingTips": "Resolve the breakthrough in the fiction. Confirm the result in Aftermath.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask what the child still wants after he has done everything asked of him."
+            }
+          ],
+          "importantNPCNotes": "Leave the silence after his answer intact. Wait for the team to respond."
+        },
+        "threats": [
+          [
+            "Father’s Ghost",
+            "youre-also-not-enough-3"
+          ]
+        ],
+        "tags": [
+          "Impossible Standards",
+          "Withheld Love",
+          "Performance Required",
+          "Silence as Punishment"
+        ],
+        "quickStatusEffects": {
+          "harmful": [
+            "you're-also-not-enough-3"
+          ]
+        }
+      },
+      "aftermath": {
+        "title": "Aftermath",
+        "outcomes": [
+          {
+            "condition": "save",
+            "label": "Save Marcus",
+            "description": "Success: Save Marcus (Accept-Imperfect-Self Reaches 10 + Drive Off Fanatic) The True Fanatic's presence is driven back by combined force of PCs, Icons, and Marcus's own desperate resistance. The crystalline corruption shatters completely, and Marcus collapses—human again, exhausted, broken, but ALIVE.\n\nMarcus (human, crying): \"I spent my whole life trying to be enough for a dead man. And almost became a monster doing it. Almost became a tool for something even worse.\n\nThank you. Thank you for not giving up on me even when I'd given up on myself.\"\n\nHe looks at his hands—no longer crystalline\n\n\"I have so much to make right. The people I hurt, the systems I built, the pain I caused trying to fill a hole that could never be filled from outside.\n\nAnd there's something worse out there. Something that creates people like me—finds the broken ones and weaponizes them. We stopped me. But it's still out there, looking for its next gateway.\"\n\nCampaign Ending - Best Case:\n\nAll five Icons redeemed (if achieved)\nMarcus begins dismantling his empire and making amends\n\nThe True Fanatic is revealed as ongoing threat (sequel hook)\nCity begins healing from systematic oppression\n\nPCs celebrated as heroes who chose redemption over revenge\nFinal Scene: House Rainbow expanded, all former Icons as honorary members, planning how to face the TRUE enemy\n\nEpilogue Tags:\n\n\"Five Icons Redeemed\" - unprecedented achievement\n\n\"Fanatic Threat Understood\" - knowledge of true enemy\n\n\"City Liberation\" - infrastructure freed from control\n\n\"Found Family Complete\" - all former enemies now allies",
+            "followUp": "Aftermath: The True Threat Revealed\n\nPost-Campaign Scene (All Endings Except Total Failure)\nLocation: House Rainbow - One Month Later\n\nMama Jay gathers everyone—PCs, any redeemed Icons, allies made throughout campaign.\n\n\"Babies, we won. Or at least, we survived. But we all know the truth now, don't we? Marcus wasn't the real enemy. He was a symptom. A tool.\n\nOut there, somewhere, is something that CREATES Ignorance. That finds broken people and turns them into weapons. That tried to turn Marcus into a gateway for something even worse.\n\nWe stopped one gateway. But it's patient. It's powerful. And it will try again.\n\nShe looks at each person in turn\n\nSo the question isn't whether we're done. The question is: are we ready for what comes next? Because next time, we won't be fighting a person corrupted by Ignorance.\n\nWe'll be fighting Ignorance itself.\"\nThe camera pulls back, showing the city healing but with cracks still visible. And in those cracks, crystalline Ignorance glimmers—waiting, watching, patient.\n\nTO BE CONTINUED...",
+            "tags": [
+              "Five Icons Redeemed",
+              "Fanatic Threat Understood",
+              "City Liberation",
+              "Found Family Complete"
+            ],
+            "consequences": [
+              "Save Marcus"
+            ]
+          },
+          {
+            "condition": "finish",
+            "label": "Finish Marcus",
+            "description": "Success: Finish Marcus (Shatter His Ignorance Completely)\nMarcus's Ignorance shatters completely. But unlike the others, he doesn't have a moment of recognition or redemption. The True Fanatic's influence was too deep. As his Ignorance breaks, so does he.\n\nMarcus (fading): \"I... I almost... was I ever real? Or just his tool all along?\"\n\nHe dissolves into crystalline dust. Gone. The first Icon the PCs couldn't save.\nCampaign Ending - Pyrrhic Victory:\n\nMarcus defeated but not redeemed\n\nTrue Fanatic escapes to find new gateway\nCity freed but at cost of Marcus's potential redemption\n\nPCs must grapple with whether they could have done more\nFinal Scene: House Rainbow mourning what could have been, knowing harder fight lies ahead\n\nEpilogue Tags:\n\n\"Marcus's Sacrifice\" - he's gone but threat remains\n\"Incomplete Victory\" - won battle, not war\n\n\"Fanatic Still Free\" - bigger threat unresolved\n\n\"Heavy Price Paid\" - success that feels like failure",
+            "followUp": "Aftermath: The True Threat Revealed\n\nPost-Campaign Scene (All Endings Except Total Failure)\nLocation: House Rainbow - One Month Later\n\nMama Jay gathers everyone—PCs, any redeemed Icons, allies made throughout campaign.\n\n\"Babies, we won. Or at least, we survived. But we all know the truth now, don't we? Marcus wasn't the real enemy. He was a symptom. A tool.\n\nOut there, somewhere, is something that CREATES Ignorance. That finds broken people and turns them into weapons. That tried to turn Marcus into a gateway for something even worse.\n\nWe stopped one gateway. But it's patient. It's powerful. And it will try again.\n\nShe looks at each person in turn\n\nSo the question isn't whether we're done. The question is: are we ready for what comes next? Because next time, we won't be fighting a person corrupted by Ignorance.\n\nWe'll be fighting Ignorance itself.\"\nThe camera pulls back, showing the city healing but with cracks still visible. And in those cracks, crystalline Ignorance glimmers—waiting, watching, patient.\n\nTO BE CONTINUED...",
+            "tags": [
+              "Marcus's Sacrifice",
+              "Incomplete Victory",
+              "Fanatic Still Free",
+              "Heavy Price Paid"
+            ],
+            "consequences": [
+              "Finish Marcus"
+            ]
+          },
+          {
+            "condition": "seal",
+            "label": "Seal Marcus",
+            "description": "Partial Success: Seal Marcus\nMarcus is trapped in crystalline stasis—neither alive nor dead, neither human nor Fanatic. Frozen in the moment of transformation.\n\nCampaign Ending - Unresolved:\n\nMarcus preserved for future confrontation\nTrue Fanatic's gateway blocked but not destroyed\n\nCity freed but Marcus's fate uncertain\nPCs bought time but didn't solve the problem\nFinal Scene: The crystal containing Marcus in House Rainbow's care, everyone wondering if he can still be saved\n\nEpilogue Tags:\n\n\"Marcus Frozen\" - problem postponed\n\n\"Temporary Solution\" - not sustainable long-term\n\"Future Confrontation Inevitable\" - sequel mandatory\n\n\"Unfinished Business\" - narrative tension remains",
+            "followUp": "Aftermath: The True Threat Revealed\n\nPost-Campaign Scene (All Endings Except Total Failure)\nLocation: House Rainbow - One Month Later\n\nMama Jay gathers everyone—PCs, any redeemed Icons, allies made throughout campaign.\n\n\"Babies, we won. Or at least, we survived. But we all know the truth now, don't we? Marcus wasn't the real enemy. He was a symptom. A tool.\n\nOut there, somewhere, is something that CREATES Ignorance. That finds broken people and turns them into weapons. That tried to turn Marcus into a gateway for something even worse.\n\nWe stopped one gateway. But it's patient. It's powerful. And it will try again.\n\nShe looks at each person in turn\n\nSo the question isn't whether we're done. The question is: are we ready for what comes next? Because next time, we won't be fighting a person corrupted by Ignorance.\n\nWe'll be fighting Ignorance itself.\"\nThe camera pulls back, showing the city healing but with cracks still visible. And in those cracks, crystalline Ignorance glimmers—waiting, watching, patient.\n\nTO BE CONTINUED...",
+            "tags": [
+              "Marcus Frozen",
+              "Temporary Solution",
+              "Future Confrontation Inevitable",
+              "Unfinished Business"
+            ],
+            "consequences": [
+              "Seal Marcus"
+            ]
+          },
+          {
+            "condition": "transformed",
+            "label": "Transformation",
+            "description": "Failure: Marcus Completes Transformation\nThe True Fanatic's will proves too strong. Marcus's humanity shatters, and he becomes what he was being groomed to be—a gateway. Pure Ignorance floods through him, and the True Fanatic begins manifesting physically in reality.\n\nCampaign Ending - Desperate Escape:\n\nPCs must flee as Fanatic enters reality\nCity falls under complete Ignorance control\n\nAll victories undone as systematic perfection is enforced\nPCs become resistance fighters rather than celebrated heroes\nFinal Scene: House Rainbow in hiding, planning long-term resistance against Fanatic-controlled world\n\nEpilogue Tags:\n\n\"Marcus Lost\" - became what he feared\n\n\"Fanatic Victorious\" - worst outcome achieved\n\"City Fallen\" - systematic oppression complete\n\"Resistance Begins\" - new campaign as underdogs",
+            "followUp": "",
+            "tags": [
+              "Marcus Lost",
+              "Fanatic Victorious",
+              "City Fallen",
+              "Resistance Begins"
+            ],
+            "consequences": [
+              "Transformation"
+            ]
+          }
+        ]
+      },
+      "scalingAndPacing": {
+        "title": "Scaling & MC notes",
+        "content": "Chapter 5 Scaling Guidelines\n\n1-3 Players\nFocus: Personal confrontation with Marcus, intimate Inner Space\n\nCombat Adjustments:\nSuccess Disciples size factor 1\nMarcus's Ignorance limit drops to 8\n\nRemove multi-floor ascent, go straight to top\n\nEmphasis: Psychological battle, Marcus's personal tragedy\n\nIcon Support: If any redeemed, they provide more direct assistance\n\n4-5 Players\nStandard Encounters: As written\nBalance: Investigation (30%), combat ascent (40%), Inner Space/resolution (30%)\n\nFull Tower Experience: All themed floors and challenges\nIcon Coordination: If multiple redeemed, coordinated support abilities\n\n6-7 Players\nEnhanced Encounters:\nAll Disciple waves size factor 4-5\n\nMarcus's Ignorance limit 12\n\nAdd True Fanatic presence in final battle (environmental hazard creating additional challenges) Extended tower ascent with more themed floors\n\nEpic Scale:\nCity-wide effects during battle\n\nMultiple simultaneous objectives\nIcon support becomes full combat assistance\nFanatic intervention is full combat phase not just ejection",
+        "partySize": {
+          "1–3": {
+            "ignoranceLimit": 8,
+            "pawns": "Size 1",
+            "difficulty": "Skip the full ascent"
+          },
+          "4–5": {
+            "ignoranceLimit": 10,
+            "pawns": "Standard",
+            "difficulty": "Full tower"
+          },
+          "6–7": {
+            "ignoranceLimit": 12,
+            "pawns": "Size 4–5",
+            "difficulty": "Extended ascent"
+          }
+        }
+      },
+      "combatEncounters": [
+        {
+          "name": "Goldstein Tower",
+          "enemies": [
+            {
+              "name": "Corporate Success Disciples",
+              "type": "Pawn collective",
+              "ignoranceLimit": 5,
+              "moves": [
+                {
+                  "name": "Economic Warfare",
+                  "effect": "Use connections to damage PCs' Realness (blocked-opportunities-3)",
+                  "statusApplied": [
+                    "blocked-opportunities-3"
+                  ]
+                },
+                {
+                  "name": "Social Exclusion",
+                  "effect": "Turn communities against PCs through influence (isolated-by-successful-people-2)",
+                  "statusApplied": [
+                    "isolated-by-successful-people-2"
+                  ]
+                },
+                {
+                  "name": "Legal Pressure",
+                  "effect": "Threaten with lawsuits, regulations, compliance issues (legally-threatened-3)",
+                  "statusApplied": [
+                    "legally-threatened-3"
+                  ]
+                },
+                {
+                  "name": "Media Smear",
+                  "effect": "Use Goldstein networks to paint PCs as dangerous radicals (public-enemy-status-4)",
+                  "statusApplied": [
+                    "public-enemy-status-4"
+                  ]
+                }
+              ],
+              "notes": "Individual limit 2.",
+              "weaknesses": ""
+            },
+            {
+              "name": "Media Success Disciples",
+              "type": "Pawn collective",
+              "ignoranceLimit": 5,
+              "moves": [
+                {
+                  "name": "Propaganda Broadcast",
+                  "effect": "City-wide messaging painting PCs as villains (infamous-3)",
+                  "statusApplied": [
+                    "infamous-3"
+                  ]
+                },
+                {
+                  "name": "Footage Manipulation",
+                  "effect": "Edit recordings to make PCs look bad (reputation-destroyed-4)",
+                  "statusApplied": [
+                    "reputation-destroyed-4"
+                  ]
+                },
+                {
+                  "name": "Expert Testimony",
+                  "effect": "Parade \"authorities\" condemning PCs' methods (discredited-2)",
+                  "statusApplied": [
+                    "discredited-2"
+                  ]
+                },
+                {
+                  "name": "Crowd Turn",
+                  "effect": "Make civilians actively oppose PCs (surrounded-by-hostile-crowd-3)",
+                  "statusApplied": [
+                    "surrounded-by-hostile-crowd-3"
+                  ]
+                }
+              ],
+              "notes": "Individual limit 2.",
+              "weaknesses": ""
+            }
+          ],
+          "environmentalTags": [
+            "Reality Distortion",
+            "Overwhelming Presence",
+            "Perfect Architecture",
+            "Marcus's Will Made Manifest"
+          ]
+        },
+        {
+          "name": "The Near-Fanatic",
+          "enemies": [
+            {
+              "name": "Marcus Goldstein",
+              "type": "Near-Fanatic",
+              "ignoranceLimit": 10,
+              "moves": [
+                {
+                  "name": "Reality Edit",
+                  "effect": "Change environment to disadvantage PCs (terrain-hostile-3)",
+                  "statusApplied": [
+                    "terrain-hostile-3"
+                  ]
+                },
+                {
+                  "name": "Success Comparison",
+                  "effect": "Show PCs their failures vs his achievements (inadequate-4)",
+                  "statusApplied": [
+                    "inadequate-4"
+                  ]
+                },
+                {
+                  "name": "Economic Devastation",
+                  "effect": "Destroy PCs' Realness with his infrastructure (career-ended-3, home-lost-2)",
+                  "statusApplied": [
+                    "career-ended-3",
+                    "home-lost-2"
+                  ]
+                },
+                {
+                  "name": "Media Manipulation",
+                  "effect": "Turn city against PCs in real-time (hunted-by-everyone-4)",
+                  "statusApplied": [
+                    "hunted-by-everyone-4"
+                  ]
+                },
+                {
+                  "name": "Crystalline Prison",
+                  "effect": "Trap PC in Ignorance construct (encased-5, can't act until freed)",
+                  "statusApplied": [
+                    "encased-5"
+                  ]
+                },
+                {
+                  "name": "Father's Voice",
+                  "effect": "Channel his father's criticism directly at PC's weaknesses (emotionally-devastated-3)",
+                  "statusApplied": [
+                    "emotionally-devastated-3"
+                  ]
+                },
+                {
+                  "name": "The Offer",
+                  "effect": "Make personalized proposal to each PC—everything they want for their Runway compliance (tempted-beyond-reason-5)",
+                  "statusApplied": [
+                    "tempted-beyond-reason-5"
+                  ]
+                }
+              ],
+              "notes": "Check regeneration and transformation every round.",
+              "weaknesses": "Immune to: Being told he's wrong, accusations of harm, appeals to empathy\nResistant to (-2 tiers): Complex emotions, being made vulnerable, admitting failure\n\nShattered by (Normal): Rainbow Flash energy attacks, demonstrating authentic joy/connection\nVulnerable to (+2 tiers): Being shown he can't control everything, proof that success ≠ worth, revealing his father will never approve"
+            }
+          ],
+          "environmentalTags": [
+            "Near-Fanatic Presence",
+            "Crystalline Architecture",
+            "Perfect Control",
+            "Transformation Imminent"
+          ]
+        }
+      ],
+      "mcNotes": "The Campaign Finale\n\nHandling the Emotional Weight\nChapter 5 is heavy. By now, players have invested 25-35 hours into these characters and this world. They've fought four villains, possibly redeemed them, built relationships, and explored difficult themes about trauma and redemption.\n\nMarcus represents the culmination: What happens when someone is SO broken that being fixed seems impossible? When redemption requires fighting not just the person but the force controlling them?\n\nThe True Fanatic Reveal\nThis is campaign-defining:\n\nIf players found it: reward their thoroughness, let them feel prepared\n\nIf players missed it: create dramatic shock, but don't punish them\nEither way: this sets up potential sequel while providing satisfying ending\n\nThe ejection from Inner Space is crucial:\n\nShows there are limits to Rainbow Empathy's reach\nReveals bigger threat than individual villains\n\nCreates moment where even heroes can't save everyone alone\n\nForces players to make hard choice: finish, save, or seal?\n\nCharacter Voice for Marcus\nMost Charismatic Yet Most Broken:\n\nSpeaks with authority that comes from genuine success\n\nNever yells—his power is in calm certainty\nActually listens to PCs (unlike previous villains)\nMakes points that are hard to argue against\n\nShows vulnerability that makes him sympathetic\nBut underneath: desperate, hollow, barely human\n\nThe Near-Fanatic Difference\nMarcus is \"Justice Knight+\":\nMore powerful but not completely alien\nStill has human motivations (father's approval)\n\nCan be reached if players work hard enough\n\nBut transformation threatening makes him MORE dangerous, not less\n\nBridge between human villain and inhuman Fanatic\n\nEnvironmental Storytelling\nShow Systematic Control:\n\nMarcus's influence is everywhere—can't escape his reach\n\nBuildings themselves embody his will\nTechnology, economy, media all tools of control\n\nReality itself bending to his vision\n\nThe Perfect Office:\n\nEverything crystalline—success made literal\n\nNo warmth, no life, perfect but dead\nMarcus barely separate from environment\n\nSpace reacts to his emotions\n\nManaging the Three Options\nPlayers will have strong feelings about what to do with Marcus:\n\nFinish: satisfying immediate victory, but incomplete\nSave: hardest option, most rewarding, but risks everything\nSeal: compromise, postpones problem\n\nAll are valid. Don't telegraph \"right\" answer. Let table decide based on their values, their exhaustion, their hope.\n\nConnecting to Potential Sequel\nThe True Fanatic is the bridge:\n\nProvides closure to current story\nOpens door to bigger adventure\n\nLet's campaign end satisfyingly while hinting at more\nPlayers should feel accomplished, not like they failed\n\nIf running sequel:\n\nTrue Fanatic hunt\nOther potential gateways Marcus-like figures\n\nDeeper exploration of Ignorance's origin\nCan include Marcus as ally if saved\n\nIf this is the end:\n\nCampaign concludes with city saved\nPCs celebrated as heroes\n\nFound family complete\nFanatic remains mysterious but defeated for now\n\nKey Emotional Beats\n1. Recognition: Marcus orchestrated everything\n\n2. Investigation: Uncovering depth of his control and pain\n3. Icon Support: Allies from past chapters return to help\n\n4. Ascent: Fighting through his empire\n5. Confrontation: Battle with near-Fanatic\n\n6. Inner Space: His tragedy revealed\n7. Intervention: True Fanatic blocks redemption\n8. Choice: What to do with Marcus\n\n9. Resolution: Aftermath and future\n\nFinal MC Wisdom\nThis chapter asks: \"Is anyone beyond saving? And if not, what are you willing to risk to save them?\"\n\nQUEERZ! answers: \"No one is beyond saving. But sometimes the forces keeping them trapped are stronger than individual compassion. Sometimes you need community, allies, preparation, and luck. And sometimes you still can't save everyone—but trying matters.\"\n\nThe campaign concludes with hope—even if Marcus wasn't saved, the attempt was worth it. Even if the True\nFanatic remains out there, you've built something beautiful: a found family of former enemies, a community that chose understanding over condemnation, a group of heroes who prove that being messy, imperfect, and authentically yourself is stronger than any imposed perfection.\n\nThat's the real victory. That's what QUEERZ! is about.\n\nWelcome to the end of The Fallen Icons. The Rainbow shines brighter for having faced the darkness."
+    }
+  ],
+  "storyTags": {
+    "investigation": [
+      "Reality Distortion",
+      "Overwhelming Presence",
+      "Perfect Architecture",
+      "Marcus's Will Made Manifest",
+      "Community Chaos Network",
+      "Systematic Analysis",
+      "Heroic Testimony",
+      "Corporate Sabotage",
+      "Four Icons United",
+      "Goldstein Media",
+      "Business Holdings",
+      "Never Enough",
+      "Marcus’s Past",
+      "Understanding His Methods",
+      "Breaking the Loops",
+      "Reality Editor Exposed",
+      "Infrastructure Weaknesses",
+      "Exposing the Tiers",
+      "Fanatic Transformation Warning",
+      "Father's Ghost",
+      "Blueprint for Transformation",
+      "Unfillable Void",
+      "Punishing His Past",
+      "Became His Father",
+      "Reality Rejection",
+      "Perfect Geometry",
+      "Imposed Order",
+      "Near-Fanatic Presence",
+      "Crystalline Architecture",
+      "Perfect Control",
+      "Transformation Imminent"
+    ],
+    "innerSpace": [
+      "Impossible Standards",
+      "Withheld Love",
+      "Performance Required",
+      "Silence as Punishment"
+    ]
+  },
+  "statusTags": {
+    "beneficial": [],
+    "harmful": [
+      "blocked-opportunities-3",
+      "isolated-by-successful-people-2",
+      "legally-threatened-3",
+      "public-enemy-status-4",
+      "infamous-3",
+      "reputation-destroyed-4",
+      "discredited-2",
+      "surrounded-by-hostile-crowd-3",
+      "terrain-hostile-3",
+      "inadequate-4",
+      "career-ended-3",
+      "home-lost-2",
+      "hunted-by-everyone-4",
+      "encased-5",
+      "emotionally-devastated-3",
+      "tempted-beyond-reason-5",
+      "movement-impossible-4",
+      "seeking-approval-1",
+      "reality-rejection-3",
+      "you're-also-not-enough-3"
+    ]
+  },
+  "checkpoints": [
+    {
+      "description": "Take downtime after Victoria",
+      "optional": false
+    },
+    {
+      "description": "Trace the media blitz",
+      "optional": false
+    },
+    {
+      "description": "Resolve the tower defenses",
+      "optional": false
+    },
+    {
+      "description": "Investigate four leads",
+      "optional": false
+    },
+    {
+      "description": "Resolve the Fanatic discovery",
+      "optional": false
+    },
+    {
+      "description": "Reach the Perfect Office",
+      "optional": false
+    },
+    {
+      "description": "Resolve the intervention",
+      "optional": false
+    },
+    {
+      "description": "Choose a campaign ending",
+      "optional": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "citywide-broadcast",
+      "name": "Citywide broadcast",
+      "description": "Appears in Scene 1",
+      "imageUrl": ""
+    },
+    {
+      "id": "goldstein-tower",
+      "name": "Goldstein Tower",
+      "description": "Appears in Scene 2",
+      "imageUrl": ""
+    },
+    {
+      "id": "cafe-greenwich",
+      "name": "Café Greenwich",
+      "description": "Appears in Scene 3",
+      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/cafe-greenwich.jpg"
+    },
+    {
+      "id": "goldstein-media-headquarters",
+      "name": "Goldstein Media Headquarters",
+      "description": "Appears in Scene 4",
+      "imageUrl": ""
+    },
+    {
+      "id": "floor-60",
+      "name": "Floor 60",
+      "description": "Appears in Scene 5",
+      "imageUrl": ""
+    },
+    {
+      "id": "the-perfect-office",
+      "name": "The Perfect Office",
+      "description": "Appears in Scene 6",
+      "imageUrl": ""
+    },
+    {
+      "id": "goldstein-business-holdings",
+      "name": "Goldstein Business Holdings",
+      "imageUrl": "",
+      "description": "Available on a conditional path"
+    },
+    {
+      "id": "goldstein-residences",
+      "name": "Goldstein Residences",
+      "imageUrl": "",
+      "description": "Available on a conditional path"
+    },
+    {
+      "id": "house-rainbow",
+      "name": "House Rainbow",
+      "imageUrl": "",
+      "description": "Available on a conditional path"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "marcus-goldstein",
+      "name": "Marcus Goldstein",
+      "description": "Appears in Scene 1, Scene 4, Scene 6",
+      "imageUrl": ""
+    },
+    {
+      "id": "success-disciples",
+      "name": "Success Disciples",
+      "description": "Appears in Scene 2, Scene 5",
+      "imageUrl": ""
+    }
+  ],
+  "music": [
+    {
+      "name": "Theater District Investigation 1",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/theater-district-investigation-1.mp3",
+      "id": "theater-district-investigation-1"
+    },
+    {
+      "name": "Theater District Investigation 2",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/theater-district-investigation-2.mp3",
+      "id": "theater-district-investigation-2"
+    },
+    {
+      "name": "Ominous Quiet 1",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/ominous-quiet-1.mp3",
+      "id": "ominous-quiet-1"
+    },
+    {
+      "name": "Ominous Quiet 2",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/ominous-quiet-2.mp3",
+      "id": "ominous-quiet-2"
+    },
+    {
+      "name": "Inner Space Theme 1",
+      "category": "emotional",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-1.mp3",
+      "id": "inner-space-theme-1"
+    },
+    {
+      "name": "Inner Space Theme 2",
+      "category": "emotional",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-2.mp3",
+      "id": "inner-space-theme-2"
+    }
+  ],
+  "continuity": {
+    "waves": [
+      "If Danny Failed: \"Comedians\" who use humor to mock anyone different, reinforcing Marcus's message that diversity is confusion",
+      "If Pierce Failed: \"Academics\" providing scientific-sounding justification for conformity, citing Pierce's methodology",
+      "If Rex Failed: \"Heroes\" in training, children and teens enforcing traditional values, believing they're saving people",
+      "If Victoria Failed: \"Lifestyle coaches\" optimizing everyone into compliance, using Sterling's systems for Marcus's ends"
+    ],
+    "waveStats": "Combined Wave Stats:\n\nSize Factor: 4-5 (if multiple Icons failed)\n\nIgnorance Limit: 6-7 (collective)\nCoordinated Tactics: Different groups support each other's attacks",
+    "arrivals": [
+      "If 1 Icon Redeemed: That Icon arrives with urgent warning and offers what help they can, knowing they're outmatched but unwilling to abandon the PCs.",
+      "If 2-3 Icons Redeemed: A coordinated group arrives, having been working together to counter Marcus's infrastructure. They offer strategic support and can assist in specific phases of the upcoming confrontation.",
+      "If 4 Icons Redeemed: All four arrive together—an unprecedented alliance. They've been preparing, and they have a plan. Not to win the fight FOR the PCs, but to create openings the PCs can exploit."
+    ],
+    "allies": [
+      "DANNY \"DICE\" CARBONE (If Redeemed):\n\nDanny looks older, tired, but more authentically himself than ever. He's wearing comfortable clothes, not his performing outfit.\n\n\"Kid, I've been working the community. Every comic, every performer, every working-class person who's felt Marcus's pressure—they're ready to push back. But they need you to succeed first. To show it's possible.\nI can't fight him directly. He's got too much power, too much infrastructure. But I can create chaos where he needs order. I can make his perfectly controlled city laugh at the wrong times. I can remind people that messiness is human.\n\nWhen you face him, I'll make sure the city's watching. And I'll make sure they see the real fight, not his edited version.\"\n\nProvides:\n\n\"Community Chaos Network\" story tag-3 (can disrupt Marcus's control at key moments)\n\nWill create distraction during fight (1 use: Marcus loses 1 action dealing with city-wide disruption)",
+      "DR. JEREMIAH PIERCE (If Redeemed):\n\nPierce has traded his clinical appearance for something more human—slightly rumpled, coffee-stained, actually wearing colors.\n\n\"I've been analyzing Marcus's methodology. His 'Perfection Initiative' uses psychological techniques I'm familiar with—I created some of them. But he's weaponized them beyond anything I imagined.\n\nI can't undo the system he's built. But I can identify its pressure points. I can show you where his logic is weakest, where his control is most fragile. And I can counter his pseudo-scientific justifications in real-time.\n\nMore importantly—I understand what it's like to believe you're right when you're causing harm. I know how to reach someone trapped in that delusion.\"\n\nProvides:\n\n\"Systematic Analysis\" story tag-3 (reveals Marcus's Ignorance vulnerabilities)\n\nWill provide tactical support (1 use: negate one of Marcus's Hard Moves by exposing its logical flaw)",
+      "REX \"THUNDER\" MORRISON (If Redeemed):\n\nRex is in civilian clothes but stands like the hero he was—and unlike before, it's genuine rather than performed.\n\n\"Marcus convinced me that perfection was heroism. That showing people 'the right way' was protecting them. I taught hundreds of kids that lie, and now he's using those same kids to spread his message further.\n\nI can't fix that alone. But I can stand with you publicly. I can tell everyone that the real hero move isn't imposing your will—it's fighting for everyone's right to be themselves. My voice still carries weight, even after everything.\nAnd if it comes to physical confrontation, I've got your back. Heroes protect people. Even from other 'heroes.'\"\n\nProvides:\n\n\"Heroic Testimony\" story tag-3 (counters Marcus's claims about proper heroism)\nWill provide combat support (1 use: takes a hit meant for PCs, allowing them to avoid one status)",
+      "VICTORIA STERLING (If Redeemed):\n\nVictoria looks exhausted but determined, dressed for business but not for perfection.\n\n\"Marcus taught me to scale my control. To make it corporate, systematic, seemingly benevolent. Now he's using that infrastructure against everything I claimed to value.\n\nI can't dismantle his empire overnight. But I can sabotage it. My people are still embedded throughout his operations—they're loyal to me, not him. I can create cascade failures in his systems at critical moments.\n\nAnd I have something else: money. Real money. Resources. Not to buy victory—but to ensure your allies don't lose everything while you fight. No one should have to choose between heroism and survival.\"\n\nProvides:\n\n\"Corporate Sabotage\" story tag-3 (can disable parts of Marcus's infrastructure during fight)\n\nWill provide resource support (1 use: prevents one economic/social consequence Marcus tries to inflict)",
+      "The United Front (All 4 Redeemed)\nIf all four Icons were redeemed, they arrive together with coordinated plan:\n\nThe Icons' Strategy:\n\n\"We can't defeat him for you. This fight is yours—you're the ones who showed us we could change. But we can create an opening.\n\nDanny will mobilize the community, creating chaos Marcus must address. Pierce will broadcast counter-messaging, breaking his narrative control. Rex will publicly stand with you, giving people permission to resist.\nVictoria will trigger cascade failures in his infrastructure at the critical moment.\n\nFor maybe five minutes, Marcus will be vulnerable—truly vulnerable. His systems stressed, his narrative challenged, his control fractured. That's your window.\nBut understand—he'll know what we're doing. He'll turn his attention to us too. This might cost us everything we've rebuilt. We're willing to pay that price. The question is: are you ready to make the strike count?\"\n\nProvides (All Combined):\n\n\"Four Icons United\" story tag-5 (massive coordinated support)\n\nCreates special combat phase where Marcus is temporarily weakened\nEach Icon provides their individual support PLUS coordination bonuses Unlocks special \"United Rainbow\" move for PCs (once per fight: combine all PCs' Power for single massive attack)"
+    ],
+    "actions": [
+      "Danny's Distraction (1 use): At a critical moment, every screen in the city shows Danny—not performing his old act, but speaking authentically about his transformation. The genuine emotion cuts through Marcus's control, forcing him to spend an action countering the narrative. Marcus cannot attack that round and his regeneration stops.",
+      "Pierce's Analysis (1 use): Pierce broadcasts a systematic deconstruction of Marcus's logic, revealing the flaws in his \"perfect order\" philosophy. This gives all PCs +2 Power for their next action against Marcus and reveals one of his Ignorance vulnerabilities.",
+      "Rex's Shield (1 use): Rex makes a public statement standing with the Queerz, using his platform to legitimize their fight. This negates one of Marcus's Hard Moves—when he tries to use media manipulation or economic leverage, Rex's testimony counters it completely.",
+      "Victoria's Sabotage (1 use): Victoria triggers cascade failures in the infrastructure Marcus relies on. His camera feeds cut out, his economic systems glitch, his control mechanisms fail. For one round, he loses his MEDIA OMNIPRESENCE and ECONOMIC LEVERAGE abilities.",
+      "United Rainbow (All 4 Icons, 1 use): All four Icons coordinate perfectly, creating a moment where Marcus is completely vulnerable. PCs can pool their Power together for one massive attack, and Marcus's regeneration stops for 2 rounds. This is the \"kill shot\" opportunity."
+    ],
+    "supportTags": [
+      "Community Chaos Network",
+      "Systematic Analysis",
+      "Heroic Testimony",
+      "Corporate Sabotage",
+      "Four Icons United"
+    ]
+  }
+}

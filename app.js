@@ -1,5 +1,12 @@
+import {listenDesk, watchDesk} from './desk.js';
+import {hostDowntime} from './downtime.js';
+import {preparation,rootId,icons,labels,results,chapters as chapterFiles,route,valid,restoreArc,record,canOpen,resolveCampaign} from './arc.js';
+import {driveText,slayBudget,triggered} from './shared/move-rewards.js';
+import {weaknessPanel,showInbox} from './weakness.js';
+import { pickBurnout, eligible } from './shared/burnout.js';
+import {changeEncounter, getEnemyKey, resolution, shiftPressure} from './encounters.js';
 import { awardGroups } from './quick-awards.js';
-import { setupStage, watchMusic, preview, scenePayload, announceScene, clearQueue } from './stage.js';
+import {setupStage,watchMusic,preview,scenePayload,announceScene,clearQueue} from './stage.js';
 // ===================================
 // QUEERZ! MC COMPANION - ENHANCED
 // Main Application Logic
@@ -119,9 +126,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupEventListeners();
     setupRequests();
     setupSpotlight();
+    bindDashboard();
+    breaks.bind(null);
 
     // Load campaigns
     await loadCampaigns();
+    await prepareArc();
     if (currentSession.campaign) restoreSession(currentSession);
     renderDowntime();
 
@@ -172,6 +182,9 @@ function syncPlayer(uid, data) {
             players.push(player);
         }
     }
+    if(player.characterId===data.characterId&&data.development?.at&&player.development?.at!==data.development.at){
+        showNotification(name+' · '+data.development.latest);
+    }
     if (player.characterId && data.characterId && player.characterId !== data.characterId) {
         if (players[activePlayerIndex] === player) activePlayerIndex = -1;
         player.tags = { story: [], status: [] };
@@ -182,6 +195,7 @@ function syncPlayer(uid, data) {
         houseAffiliation: data.houseAffiliation || '', houseBasicAttack: data.houseBasicAttack || '',
         signatureThemeIndex: data.signatureThemeIndex ?? 0,
         sessionId: uid, name, pronouns: data.pronouns || '', portraitUrl: data.portraitUrl || '',
+        pendingChoices:data.pendingChoices,lastRoll:data.lastRoll,correction:data.correction,weaknessRequest:data.weaknessRequest, selectedMove:data.selectedMove, evolution:data.evolution, development:data.development,
         juice: data.juice ?? 0, clues: data.clues ?? 0, themes: data.themes || []
     });
     player.rolls = player.rolls || [];
@@ -217,7 +231,7 @@ function setupPlayerListener() {
         for (const [uid, data] of Object.entries(roster)) {
             if (!data || typeof data !== 'object') continue;
             const player = syncPlayer(uid, data);
-            if (data.lastRoll?.timestamp) receiveRolls(player, [data.lastRoll], first);
+            if (data.lastRoll?.timestamp) receiveRolls(player, [data.lastRoll], first, true);
             if (!rollSubscriptions.has(uid)) {
                 const stop = listenToPlayerRolls(uid, (rows, initial) => {
                     // A session load can replace the player object.
@@ -227,6 +241,7 @@ function setupPlayerListener() {
                 rollSubscriptions.set(uid, stop);
             }
         }
+        renderDowntime();
         if (left) broadcastTagsOnly();
         first = false;
         renderPlayers();
@@ -238,7 +253,7 @@ function rollId(roll) {
     return roll.id || (roll.timestamp + ':' + roll.move);
 }
 
-function receiveRolls(player, rows, initial) {
+function receiveRolls(player, rows, initial, renderingRoster = false) {
     let changed = false;
     for (const row of rows.sort((a, b) => a.timestamp - b.timestamp)) {
         if (row.characterId && player.characterId && row.characterId !== player.characterId) continue;
@@ -254,7 +269,20 @@ function receiveRolls(player, rows, initial) {
             sessionId: player.sessionId, playerName: row.characterName || player.name
         };
         const id = rollId(roll);
-        if (player.rolls.some(r => rollId(r) === id)) continue;
+        const existing=player.rolls.find(r=>rollId(r)===id);
+        if(existing){
+            if(roll.resolution&&!existing.resolution){
+                existing.resolution=roll.resolution;
+                const recent=recentRolls.find(r=>r.sessionId===player.sessionId&&rollId(r)===id);
+                if(recent)recent.resolution=roll.resolution;
+                const popup=document.querySelector('.roll-notification');
+                if(popup?.dataset.event===player.sessionId+'_'+id){
+                    popup.querySelector('.roll-summary').innerHTML=rollDetails(roll);
+                }else if(!initial)showNotification(rollLabel(roll)+' · '+roll.resolution);
+                changed=true;
+            }
+            continue;
+        }
         // The live query is wider than the visible ten. Never replay rows
         // that have already aged out of this player's history.
         if (player.rolls.length >= 10 && timestamp < player.rolls[0].timestamp) continue;
@@ -270,9 +298,8 @@ function receiveRolls(player, rows, initial) {
         changed = true;
     }
     if (changed) {
-        renderPlayerOverview();
         renderDiceRolls();
-        saveToLocalStorage();
+        if (!renderingRoster) { renderPlayerOverview(); saveToLocalStorage(); }
     }
 }
 
@@ -282,9 +309,14 @@ function rollDetails(roll) {
     const juice = award > 0 ? '+' + award + ' Juice' +
         (roll.overdrive ? ' · Overdrive' : '') + (roll.versatile ? ' · Love Is Versatile' : '') +
         (roll.move === 'strike-a-pose' ? (roll.canUpgrade ? ' · Upgrades available' : '') : ' · House rule') : '';
-    const questions = roll.move === 'get-a-clue' && roll.total >= 7
+    const questions = roll.move === 'get-a-clue' && roll.total >= 7 && !triggered(roll)
         ? 'Questions earned · ' + Math.max(1, roll.power) + ' · Answer honestly. Grant a story tag only if the answer puts something useful in play.' : '';
-    return [tags, roll.breakdown, juice, questions].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+    const growth=Array.isArray(roll.weaknessGrowth)&&roll.weaknessGrowth.length?
+        roll.weaknessGrowth.map(i=>'+1 Growth · Theme '+i).join(' / '):'';
+    const drive=driveText(roll);
+    const n=slayBudget(roll);
+    const outcome=roll.resolution || (n?'Slay · Waiting for '+n+' upgrade'+(n===1?'':'s')+'. Check Killing it! before a counterattack.':'');
+    return [tags, roll.breakdown, growth, drive, juice, questions, outcome].filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join('');
 }
 
 function rollLabel(roll) {
@@ -337,6 +369,7 @@ function switchWorkspace(table, defaults) {
     restoreSession(currentSession);
     renderSessionList();
     startRequests(table);
+    breaks.bind(table);
     if (!table) return;
     setupPlayerListener();
     getMyCampaigns().then(list => {
@@ -350,15 +383,6 @@ function switchWorkspace(table, defaults) {
 
 function loadFromLocalStorage() {
     try {
-        const savedPlayers = localStorage.getItem(workspace + 'mcApp_players_v2');
-        if (savedPlayers) players = JSON.parse(savedPlayers);
-
-        const savedCheckpoints = localStorage.getItem(workspace + 'mcApp_checkpoints');
-        if (savedCheckpoints) checkpoints = JSON.parse(savedCheckpoints);
-
-        const savedCounters = localStorage.getItem(workspace + 'mcApp_counters');
-        if (savedCounters) counters = JSON.parse(savedCounters);
-
         const savedSessionsData = localStorage.getItem(workspace + 'mcApp_sessions_v2');
         if (savedSessionsData) savedSessions = JSON.parse(savedSessionsData);
 
@@ -368,19 +392,15 @@ function loadFromLocalStorage() {
             players = currentSession.players || [];
             checkpoints = currentSession.checkpoints || [];
             counters = currentSession.counters || {ignorance: {current: 0}, acceptance: {current: 0}, rejection: {current: 0}};
-            encounterState = currentSession.encounterState || {
-                active: false,
-                sceneId: null,
-                campaignId: null,
-                enemies: [],
-                selectedEnemyIndex: 0,
-                enemyTrackers: {}
-            };
+            recentRolls = currentSession.recentRolls || [];
+        } else {
+            // Support older local sessions before the unified snapshot.
+            const old = (name, fallback) => JSON.parse(localStorage.getItem(workspace + name) || 'null') ?? fallback;
+            players = old('mcApp_players_v2', []);
+            checkpoints = old('mcApp_checkpoints', []);
+            counters = old('mcApp_counters', counters);
+            recentRolls = old('mcApp_recentRolls', []);
         }
-
-        const savedRecentRolls = localStorage.getItem(workspace + 'mcApp_recentRolls');
-        if (savedRecentRolls) recentRolls = JSON.parse(savedRecentRolls);
-
         console.log('✅ Loaded from localStorage');
     } catch (error) {
         console.error('❌ Error loading from localStorage:', error);
@@ -390,8 +410,10 @@ function loadFromLocalStorage() {
 // Named saves and downloaded JSON must not share nested references with
 // the live table. Only store clock values, not the chapter's entire script.
 function captureSession(name = currentSession.name) {
+    rememberPage();
     const { active, youAreEnough, proveYourWorth } = innerSpaceClocks;
     return {
+        fallenIcons: copy(arc),
         name, campaign: { id: currentCampaignId, arc: currentArc, chapter: currentChapter },
         players, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
         script: currentScriptState, usedTags, downtime: isDowntimeActive,
@@ -407,23 +429,27 @@ function copy(value) {
 function restoreSession(saved) {
     const state = copy(saved);
     currentSession = state;
+    arc=restoreArc(state);
     currentCampaignId = state.campaign?.id || null;
     awardGroup = 0;
     currentArc = state.campaign?.arc || 'arc-1';
-    currentChapter = state.campaign?.chapter || 1;
+    currentChapter = Number(state.campaign?.chapter) || 1;
     players = state.players || [];
     activePlayerIndex = players[state.activePlayerIndex] ? state.activePlayerIndex : -1;
     recentRolls = state.recentRolls || [];
     checkpoints = state.checkpoints || [];
     counters = state.counters || { ignorance: { current: 0 }, acceptance: { current: 0 }, rejection: { current: 0 } };
     encounterState = state.encounterState || { active: false, enemies: [], enemyTrackers: {} };
-    isDowntimeActive = !!state.downtime;
+    // The live table owns downtime, independently of imported campaign progress.
     usedTags = state.usedTags || {};
     currentScriptState = { branchChoices: {}, counterStates: {}, ...state.script };
     innerSpaceClocks.data = null;
     innerSpaceClocks.active = !!state.clocks?.active;
     innerSpaceClocks.youAreEnough = Math.max(0, Number(state.clocks?.youAreEnough) || 0);
     innerSpaceClocks.proveYourWorth = Math.max(0, Number(state.clocks?.proveYourWorth) || 0);
+    if(inArc() && currentChapter!==arc.last)throw Error('This save is missing earlier outcomes. Restore the previous chapter first.');
+    if(inArc()&&arc.results[currentChapter])currentScriptState.branchChoices.aftermath=arc.results[currentChapter];
+    renderBook();
     document.getElementById('campaignSelect').value = currentCampaignId || '';
     document.getElementById('arcSelect').value = currentArc;
     document.getElementById('chapterSelect').value = currentChapter;
@@ -445,6 +471,7 @@ function restoreSession(saved) {
     renderDowntime();
     renderPlayers();
     renderPlayerOverview();
+    updatePlayerTagsDisplay();
     renderCheckpoints();
     renderDiceRolls();
     renderEncounterPanel();
@@ -452,18 +479,16 @@ function restoreSession(saved) {
     updateInnerSpaceDisplay();
 }
 
-function saveToLocalStorage() {
+function saveToLocalStorage(named = false) {
     try {
         currentSession = captureSession();
-
-        localStorage.setItem(workspace + 'mcApp_players_v2', JSON.stringify(players));
-        localStorage.setItem(workspace + 'mcApp_checkpoints', JSON.stringify(checkpoints));
-        localStorage.setItem(workspace + 'mcApp_counters', JSON.stringify(counters));
         localStorage.setItem(workspace + 'mcApp_currentSession_v2', JSON.stringify(currentSession));
-        localStorage.setItem(workspace + 'mcApp_sessions_v2', JSON.stringify(savedSessions));
-        localStorage.setItem(workspace + 'mcApp_recentRolls', JSON.stringify(recentRolls));
+        if (named === true) localStorage.setItem(workspace + 'mcApp_sessions_v2', JSON.stringify(savedSessions));
+        return true;
     } catch (error) {
-        console.error('❌ Error saving to localStorage:', error);
+        console.error('Error saving to localStorage:', error);
+        showNotification('Browser storage full or unavailable. Export the current session before closing.');
+        return false;
     }
 }
 
@@ -482,7 +507,7 @@ async function loadCampaigns() {
         // Load each campaign file
         for (const filename of campaignFiles) {
             try {
-                const response = await fetch(`./campaigns/${filename}`, { cache: 'no-cache' });
+                const response = await fetch(`./campaigns/${filename}`, {cache:"no-cache"});
                 if (response.ok) {
                     const campaign = await response.json();
                     campaigns[campaign.id] = campaign;
@@ -511,7 +536,7 @@ function populateCampaignSelect() {
     Object.entries(campaigns).forEach(([id, campaign]) => {
         const option = document.createElement('option');
         option.value = id;
-        option.textContent = campaign.name || campaign.metadata?.name || id;
+        option.textContent = id===rootId ? 'The Fallen Icons · The Jester’s Last Laugh' : campaign.name || campaign.metadata?.name || id;
         campaignSelect.appendChild(option);
     });
 }
@@ -541,6 +566,7 @@ function loadCampaignScript(campaignId, restoring = false) {
 
     const chapter = campaign.chapters?.find(item => item.number === currentChapter) || campaign.chapters?.[0];
     if (!chapter) {
+        scriptTabs.replaceChildren();
         scriptContent.innerHTML = '<p class="placeholder-text">No chapter content available</p>';
         return;
     }
@@ -569,6 +595,7 @@ function loadCampaignScript(campaignId, restoring = false) {
     tabs.push({ id: 'scaling', label: 'Scaling' });
 
     const initial = tabs.find(tab => tab.id === currentScriptState.tab) || tabs[0];
+    currentScriptState.tab=initial.id;
     tabs.forEach(tab => {
         const tabBtn = document.createElement('button');
         tabBtn.className = `tab-btn ${tab === initial ? 'active' : ''}`;
@@ -578,12 +605,12 @@ function loadCampaignScript(campaignId, restoring = false) {
             scriptTabs.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             tabBtn.classList.add('active');
             currentScriptState.tab = tab.id;
-            saveToLocalStorage();
             if (tab.sceneData) {
                 displayScriptTab(chapter, tab.id, tab.sceneData);
             } else {
                 displayScriptTab(chapter, tab.id);
             }
+            saveToLocalStorage();
         };
         scriptTabs.appendChild(tabBtn);
     });
@@ -654,9 +681,11 @@ function populateNpcSelect(campaignId) {
     // Clear existing options except the first placeholder
     npcSelect.innerHTML = '<option value="">No NPC</option>';
 
-    // Add NPCs from campaign data (including voice-only and text-only roles)
+    // Add NPCs from campaign data
     if (campaign.npcs && Array.isArray(campaign.npcs)) {
         campaign.npcs.forEach(npc => {
+            // Voice-only and text-only roles still belong on the stage.
+
             const option = document.createElement('option');
             option.value = npc.id;
             option.textContent = npc.name;
@@ -737,22 +766,34 @@ function renderSceneWithCounters(scene) {
     return combatHtml;
 }
 
+function rememberFight(){
+    if(inArc()&&currentChapter>1&&encounterState.active&&encounterState.chapter===currentChapter){
+        const {enemies,...record}=encounterState;
+        (currentScriptState.fights??={})[currentScriptState.sceneId]=copy(record);
+    }
+}
 function displayScriptTab(chapter, tabId, sceneData = null) {
+    rememberFight();
     const scriptContent = document.getElementById('scriptContent');
     if (!scriptContent) return;
 
     let html = '';
 
+    if (tabId !== 'innerSpace') unloadInnerSpaceData();
+    if (!sceneData && tabId !== 'innerSpace') deactivateEncounter();
+
     // Handle individual scene tabs
     if (tabId.startsWith('scene-') && sceneData) {
         currentScriptState.sceneId = sceneData.number;
 
-        const counterBubbles = renderSceneWithCounters(sceneData);
+        const counterBubbles = inArc()&&currentChapter>1?'':renderSceneWithCounters(sceneData);
+        const loc = inArc() && currentChapter>1 ? campaigns[rootId].locations.find(p=>p.id===sceneData.location)?.name : '';
+        const roles = inArc() && currentChapter>1 ? sceneData.npcs.map(id=>campaigns[rootId].npcs.find(p=>p.id===id)?.name||id) : sceneData.npcs;
 
         html = `
             <div class="scene-content">
                 <h2 style="color: #F4D35E; margin-bottom: 15px;">Scene ${sceneData.number}: ${sceneData.name || 'Untitled Scene'}</h2>
-                ${sceneData.location ? `<p style="color: #E89B9B; margin-bottom: 10px;"><strong>Location:</strong> ${sceneData.location}</p>` : ''}
+                ${sceneData.location ? `<p style="color: #E89B9B; margin-bottom: 10px;"><strong>Location:</strong> ${loc||sceneData.location}</p>` : ''}
                 ${sceneData.music ? `<p style="color: #E89B9B; margin-bottom: 10px;"><strong>Music:</strong> ${sceneData.music}</p>` : ''}
 
                 ${counterBubbles ? `<div class="combat-counters" style="margin: 20px 0;">${counterBubbles}</div>` : ''}
@@ -762,7 +803,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                 </div>
 
                 ${sceneData.npcs && sceneData.npcs.length > 0 ? `
-                    <p style="margin-top: 15px; color: #4A7C7E;"><strong>NPCs:</strong> ${sceneData.npcs.join(', ')}</p>
+                    <p style="margin-top: 15px; color: #4A7C7E;"><strong>NPCs:</strong> ${roles.join(', ')}</p>
                 ` : ''}
 
                 ${sceneData.branches ? `
@@ -782,6 +823,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
         `;
 
         scriptContent.innerHTML = html;
+        arcContent(chapter,tabId);
 
         // Render scene tags if present (at top)
         if (sceneData.tags && sceneData.tags.length > 0) {
@@ -795,21 +837,16 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
 
         // Add Encounter Details if present in scene data
         if (sceneData.encounter) {
-            renderEncounterDetails(sceneData.encounter);
-            // Load encounter into main Encounter Counters section
             loadEncounter(sceneData, currentCampaignId);
+            renderEncounterDetails(sceneData.encounter);
         } else {
             // No encounter in this scene - deactivate encounter panel
             deactivateEncounter();
         }
 
         attachCounterListeners();
+        finishReader(chapter,tabId,sceneData);
         return;
-    }
-
-    // Unload Inner Space data when switching away from Inner Space tab
-    if (tabId !== 'innerSpace') {
-        unloadInnerSpaceData();
     }
 
     switch (tabId) {
@@ -838,6 +875,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
         case 'innerSpace':
             // Load Inner Space data into the main Inner Space Clocks panel
             loadInnerSpaceData(chapter);
+            deactivateEncounter();
 
             if (chapter.innerSpace) {
                 const specs = clockSpecs();
@@ -851,6 +889,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                             ${renderCounterBubbles('proveYourWorth', specs.proveYourWorth.max, 'innerspace')}
                         </div>
 
+                        <div id="innerDecision"></div>
                         <div class="script-text" style="line-height: 1.7; margin: 20px 0;">
                             ${chapter.innerSpace.description || ''}
                         </div>
@@ -898,6 +937,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                         <h2 style="color: #E89B9B;">Aftermath & Outcomes</h2>
                         <p style="margin: 15px 0; font-style: italic; color: #F5EFE6;">Select the outcome that best matches your session:</p>
 
+                        <div id="innerDecision"></div>
                         <div class="outcome-branches">
                             ${chapter.aftermath.outcomes.map((outcome, idx) => `
                                 <div style="margin: 20px 0; padding: 20px; background: rgba(74, 124, 126, 0.15); border-radius: 10px; border-left: 4px solid ${outcome.condition === 'best' ? '#4A7C7E' : outcome.condition === 'worst' ? '#8B5A5A' : '#F4D35E'};">
@@ -905,9 +945,9 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                                         <input type="radio" name="aftermath-outcome" value="${outcome.condition}"
                                             onchange="handleAftermathSelection('${outcome.condition}')"
                                             ${currentScriptState.branchChoices['aftermath'] === outcome.condition ? 'checked' : ''}>
-                                        <h3 style="display: inline; color: #F4D35E; text-transform: capitalize; margin-left: 10px;">${outcome.condition} Outcome${outcome.nextVariation ? ' · Chapter 2, Variation ' + outcome.nextVariation : ''}</h3>
+                                        <h3 style="display: inline; color: #F4D35E; text-transform: capitalize; margin-left: 10px;">${outcome.label||outcome.condition} Outcome${outcome.nextVariation ? ' · Chapter 2, Variation ' + outcome.nextVariation : ''}</h3>
                                     </label>
-                                    <p style="line-height: 1.7; margin: 15px 0;">${outcome.description}</p>
+                                    <p style="line-height: 1.7; margin: 15px 0;" class="arc-copy">${outcome.description}</p>
                                     ${outcome.consequences && outcome.consequences.length > 0 ? `
                                         <h4 style="color: #E89B9B; margin-top: 15px;">Consequences:</h4>
                                         <ul style="margin: 10px 0;">${outcome.consequences.map(c => `<li style="margin: 5px 0;">${c}</li>`).join('')}</ul>
@@ -983,7 +1023,15 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
     }
 
     scriptContent.innerHTML = html;
+    arcContent(chapter,tabId);
+    renderDecision(chapter.innerSpace, tabId === 'aftermath');
     attachCounterListeners();
+    const inner=tabId==='innerSpace'&&chapter.innerSpace;
+    const end=tabId==='aftermath'&&chapter.aftermath?.outcomes?.find(v=>v.condition===currentScriptState.branchChoices.aftermath);
+    const tags=inner?campaigns[currentCampaignId].storyTags?.innerSpace:end?.tags;
+    if(tags?.length)renderSceneTags(tags,tabId);
+    if(inner?.mcGuide)renderMCGuide(inner.mcGuide);
+    finishReader(chapter,tabId,{tags,quickStatusEffects:inner?.quickStatusEffects});
 }
 
 // Attach click listeners to counter bubbles
@@ -1154,10 +1202,9 @@ function renderEncounterDetails(encounter) {
         const tagList = document.createElement('div');
         tagList.className = 'env-tag-list';
         encounter.environmentalTags.forEach(tag => {
-            const tagSpan = document.createElement('span');
-            tagSpan.className = 'env-tag';
-            tagSpan.textContent = tag;
-            tagList.appendChild(tagSpan);
+            const b=createTagButton(tag,currentScriptState.sceneId);
+            b.textContent=tag;
+            tagList.appendChild(b);
         });
 
         envSection.appendChild(tagList);
@@ -1243,9 +1290,8 @@ function renderEnemy(enemy) {
             // Add click handler
             segment.addEventListener('click', function() {
                 const index = parseInt(this.dataset.index);
-                const enemyName = this.dataset.enemyName;
-                const limit = parseInt(this.dataset.limit);
-                updateIgnoranceTracker(enemyName, index + 1, limit);
+                encounterState.selectedEnemyIndex = encounterState.enemies.indexOf(enemy);
+                window.setEnemyIgnorance(index + 1);
             });
 
             trackerBar.appendChild(segment);
@@ -1259,28 +1305,24 @@ function renderEnemy(enemy) {
         ignoranceDiv.appendChild(trackerBar);
 
         enemyDiv.appendChild(ignoranceDiv);
+        updateIgnoranceTracker(enemy.name, encounterState.enemyTrackers[getEnemyKey(enemy)].ignorance, enemy.ignoranceLimit, ignoranceDiv);
     }
 
-    // Signature moves if present
-    if (enemy.signatureMoves && enemy.signatureMoves.length > 0) {
+    const moves = enemy.signatureMoves || enemy.moves || [];
+    if (moves.length) {
         const movesSection = document.createElement('div');
         movesSection.className = 'moves-section';
-        movesSection.innerHTML = '<strong>Signature Moves:</strong>';
+        movesSection.innerHTML = '<strong>Moves · Choose a harmful status to open Resist</strong>';
 
         const movesList = document.createElement('ul');
         movesList.className = 'moves-list';
 
-        enemy.signatureMoves.forEach(move => {
+        moves.forEach(move => {
             const moveItem = document.createElement('li');
             moveItem.className = 'move-item';
 
-            let moveHTML = `<span class="move-name">${move.name}</span>: ${move.effect}`;
-
-            if (move.statusApplied && move.statusApplied.length > 0) {
-                moveHTML += ` <span class="status-applied">→ ${move.statusApplied.join(', ')}</span>`;
-            }
-
-            moveItem.innerHTML = moveHTML;
+            moveItem.innerHTML = `<span class="move-name">${escapeHtml(move.name)}</span> · ${escapeHtml(move.effect)}`;
+            addThreats(moveItem, move);
             movesList.appendChild(moveItem);
         });
 
@@ -1307,9 +1349,9 @@ function renderEnemy(enemy) {
     return enemyDiv;
 }
 
-function updateIgnoranceTracker(enemyName, newValue, limit) {
+function updateIgnoranceTracker(enemyName, newValue, limit, card) {
     const trackerId = `ignorance-${enemyName.replace(/\s/g, '-')}`;
-    const tracker = document.getElementById(trackerId);
+    const tracker = card || document.getElementById(trackerId);
     if (!tracker) return;
 
     const segments = tracker.querySelectorAll('.ignorance-segment');
@@ -1336,6 +1378,16 @@ function updateIgnoranceTracker(enemyName, newValue, limit) {
     }
 }
 
+function addThreats(parent, move) {
+    if (!Array.isArray(move.statusApplied)) return;
+    for (const status of move.statusApplied) {
+        if (typeof status !== 'string' || !/-[1-6]$/.test(status)) continue;
+        const button = createQuickStatusButton(status, 'harmful');
+        button.textContent = 'Resist · ' + status;
+        parent.append(' ', button);
+    }
+}
+
 function createQuickStatusButton(status, type) {
     const btn = document.createElement('button');
     btn.className = `quick-status-btn ${type}`;
@@ -1354,9 +1406,9 @@ function createQuickStatusButton(status, type) {
                 showFeedback('Automatic Resist needs a connected character. No status applied.', 'warning');
                 return;
             }
-            const formatted = formatStatusForBroadcast(status);
+            const formatted = formatStatusForBroadcast(String(status).replaceAll("'",''));
             openMoveDialog();
-            desk('resistPower').value = '0';
+            desk('resistPower').value = '0';desk('reflexDrive').checked=false;
             desk('resistReason').value = '';
             desk('moveTarget').value = selectedPlayer.sessionId;
             desk('requestMove').value = 'resist';
@@ -1398,6 +1450,7 @@ function removeStatusFromPlayer(player, status) {
 }
 
 function showFeedback(message, type) {
+    if(desk('mcDashboard')?.open){desk('mcDashboard').querySelector('.qa-receipt').textContent=message;return;}
     // Remove existing feedback if any
     const existing = document.querySelector('.feedback-message');
     if (existing) existing.remove();
@@ -1420,8 +1473,7 @@ function showFeedback(message, type) {
 function resistGuidance(roll) {
     const outcome = roll.total >= 10 ? 'Avoided · No status.' :
         roll.total >= 7 ? CORE_MOVES_REFERENCE.resist.softMove : CORE_MOVES_REFERENCE.resist.hardMove;
-    return '<strong>Resist</strong> · ' + outcome + (roll.total >= 12 ?
-        ' If Resist has Overdrive, ask the player about reflecting the effect or taking ongoing tier-1 defense.' : '');
+    return '<strong>Resist</strong> · ' + outcome;
 }
 
 function showRollNotification(playerName, rollData) {
@@ -1434,6 +1486,7 @@ function showRollNotification(playerName, rollData) {
     // Create notification
     const notification = document.createElement('div');
     notification.className = 'roll-notification';
+    notification.dataset.event=rollData.sessionId+'_'+rollId(rollData);
 
     // ===================================
     // FIX: Handle both "result" and "resultType"
@@ -1493,7 +1546,7 @@ function showRollNotification(playerName, rollData) {
     notification.innerHTML = `
         <div class="roll-notif-header ${notificationClass}">
             <h3>🎲 ${escapeHtml(playerName)} rolled ${escapeHtml(rollData.moveName || rollData.move)}</h3>
-            <button class="close-notif-btn" onclick="this.parentElement.parentElement.remove()">×</button>
+            <button class="close-notif-btn" aria-label="Dismiss roll" onclick="this.parentElement.parentElement.remove()">×</button>
         </div>
         <div class="roll-notif-body">
             <div class="roll-result" style="color: ${resultColor};">
@@ -1503,15 +1556,19 @@ function showRollNotification(playerName, rollData) {
             <div class="roll-outcome" style="color: ${resultColor}; font-weight: bold; font-size: 1.2rem; margin: 8px 0;">
                 ${escapeHtml(rollData.resultText || rollData.result || 'Roll Complete')}
             </div>
-            ${rollDetails(rollData)}
+            <div class="roll-summary">${rollDetails(rollData)}</div>
             <div class="mc-move-prompt" style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; margin-top: 8px;">
                 ${mcMovePrompt}
             </div>
         </div>
     `;
 
+    if (rollData.total >= 7 && rollData.total <= 9 && !rollData.automatic && !rollData.guaranteedHit && moveKey !== 'resist') {
+        const seat = seatFor({uid:rollData.sessionId, characterId:rollData.characterId});
+        if (seat) notification.querySelector('.roll-notif-body').append(costButton(seat, rollData));
+    }
     document.body.appendChild(notification);
-    
+
     console.log('✅ Roll notification displayed on screen - MC must click X to dismiss');
 
     // NO AUTO-DISMISS - MC must click the X button to close
@@ -1632,11 +1689,6 @@ function renderSceneTags(tags, sceneNumber) {
         existingTags.remove();
     }
 
-    // Initialize used tags for this scene if not exists
-    if (!usedTags[sceneNumber]) {
-        usedTags[sceneNumber] = [];
-    }
-
     // Create tags container
     const tagsContainer = document.createElement('div');
     tagsContainer.id = 'scene-tags-container';
@@ -1662,36 +1714,38 @@ function renderSceneTags(tags, sceneNumber) {
     tagsContainer.appendChild(header);
     tagsContainer.appendChild(tagsList);
 
-    // Insert at top of script content
-    scriptContent.insertBefore(tagsContainer, scriptContent.firstChild);
+    scriptContent.append(tagsContainer);
 }
 
 function createTagButton(tagId, sceneNumber) {
-    const btn = document.createElement('button');
-    btn.className = 'scene-tag-btn';
-    btn.dataset.tagId = tagId;
-    btn.dataset.scene = sceneNumber;
-
-    // Format tag name for display (convert kebab-case to Title Case)
-    const displayName = formatTagName(tagId);
-
-    btn.textContent = displayName;
-
-    // Check if already used
-    if (usedTags[sceneNumber] && usedTags[sceneNumber].includes(tagId)) {
-        btn.classList.add('used');
-        btn.innerHTML = `${displayName} <span class="checkmark">✓</span>`;
-    }
-
-    // Add click handler
-    btn.addEventListener('click', () => {
-        applySceneTag(tagId, displayName, sceneNumber, btn);
-    });
-
+    const btn=arcNode('button',formatTagName(tagId),'scene-tag-btn');
+    btn.dataset.tagId=tagId;
+    btn.onclick=()=>applySceneTag(btn.dataset.award);
     return btn;
 }
 
+function syncSceneTags(){
+    const player=getSelectedPlayer();
+    for(const btn of document.querySelectorAll('#scriptContent [data-tag-id]')){
+        const name=btn.dataset.award??=btn.textContent;
+        const has=!!player?.tags?.story?.includes(name);
+        btn.classList.toggle('used',has);
+        btn.setAttribute('aria-pressed',String(has));
+        btn.title=player?(has?'Remove from ':'Award to ')+playerLabel(player):'Choose a player first';
+    }
+    const who=document.getElementById('scriptTarget');
+    if(who){
+        const names=players.map(playerLabel);
+        if(JSON.stringify(names)!==who.dataset.names){
+            who.replaceChildren(new Option('Choose player',''),...names.map((name,i)=>new Option(name,i)));
+            who.dataset.names=JSON.stringify(names);
+        }
+        who.value=player?String(activePlayerIndex):'';
+    }
+}
+
 function formatTagName(tagId) {
+    if((inArc()&&currentChapter>1)||tagId.includes(' '))return tagId;
     // Convert "mama-jays-blessing" to "Mama Jay's Blessing"
     // Handle possessives and special cases
     return tagId
@@ -1701,48 +1755,18 @@ function formatTagName(tagId) {
         .replace(/\sS\s/g, "'s ");
 }
 
-function applySceneTag(tagId, displayName, sceneNumber, btnElement) {
-    // Get selected player
-    const selectedPlayer = getSelectedPlayer();
-
-    if (!selectedPlayer) {
-        showFeedback('Please select a player first!', 'warning');
-        highlightSpotlightBar();
+function applySceneTag(name) {
+    const player=getSelectedPlayer();
+    if(!player)return showFeedback('Choose a player in the script toolbar first.', 'warning');
+    if(player.tags.story.includes(name)){
+        if(confirm('Remove “'+name+'” from '+playerLabel(player)+'?'))removeSceneTagFromPlayer(player,name);
         return;
     }
-
-    // Check if already used
-    if (usedTags[sceneNumber] && usedTags[sceneNumber].includes(tagId)) {
-        // Allow "un-using" a tag if MC made a mistake
-        const confirmUnuse = confirm(`This tag was already applied. Remove it from ${selectedPlayer.name}?`);
-        if (confirmUnuse) {
-            removeSceneTagFromPlayer(selectedPlayer, displayName);
-            usedTags[sceneNumber] = usedTags[sceneNumber].filter(t => t !== tagId);
-            btnElement.classList.remove('used');
-            btnElement.innerHTML = displayName;
-            showFeedback(`Removed "${displayName}" from ${selectedPlayer.name}`, 'success');
-        }
-        return;
-    }
-
-    // Apply tag to player's story tags
-    if (!selectedPlayer.tags.story.includes(displayName)) {
-        selectedPlayer.tags.story.push(displayName);
-        updatePlayerTagsDisplay();
-        saveToLocalStorage();
-        broadcastTagsOnly();
-    }
-
-    // Mark as used
-    usedTags[sceneNumber].push(tagId);
-    btnElement.classList.add('used');
-    btnElement.innerHTML = `${displayName} <span class="checkmark">✓</span>`;
-
-    // Visual feedback
-    btnElement.classList.add('applied-animation');
-    setTimeout(() => btnElement.classList.remove('applied-animation'), 500);
-
-    showFeedback(`Applied "${displayName}" to ${selectedPlayer.name}`, 'success');
+    player.tags.story.push(name);
+    updatePlayerTagsDisplay();
+    saveToLocalStorage();
+    broadcastTagsOnly();
+    showFeedback('Awarded “'+name+'” to '+playerLabel(player),'success');
 }
 
 function removeSceneTagFromPlayer(player, displayName) {
@@ -1774,10 +1798,12 @@ window.handleBranchSelection = function(sceneNumber, nextScene, label) {
 
 // Handle aftermath outcome selection
 window.handleAftermathSelection = function(outcome) {
+    if(inArc() && first)return selectEnding(outcome);
     currentScriptState.branchChoices.aftermath = outcome;
     const chapter = campaigns[currentCampaignId]?.chapters?.find(c => c.number === currentScriptState.chapterId);
     const chosen = chapter?.aftermath?.outcomes?.find(option => option.condition === outcome);
     currentScriptState.nextVariation = chosen?.nextVariation || null;
+    renderDecision(chapter?.innerSpace, true);
     if (chosen?.nextVariation) showNotification('Chapter 2 · Variation ' + chosen.nextVariation);
     console.log(`Aftermath outcome selected: ${outcome}`);
     saveToLocalStorage();
@@ -1790,6 +1816,7 @@ window.handleAftermathSelection = function(outcome) {
 // The compact bar is a second view of the same selection. Keep the select
 // intact during roll and sheet updates, especially while its menu is open.
 function syncSpotlight() {
+    syncSceneTags();
     const picker = desk('spotlightPicker');
     const labels = players.map(playerLabel);
     const rosterChanged = picker.options.length !== labels.length + 2 ||
@@ -1832,7 +1859,8 @@ function setupSpotlight() {
         const panelOpen = document.querySelector('.side-panel:not(.hidden)');
         // A large group may occupy more than one row. Expose the picker
         // as soon as any names disappear under the header.
-        dock.hidden = !panelOpen && rect.top >= pinnedHeight - 1 && rect.bottom <= innerHeight;
+        const hidden = !panelOpen && rect.top >= pinnedHeight - 1 && rect.bottom <= innerHeight;
+        if (dock.hidden !== hidden) dock.hidden = hidden;
     };
     function measure() {
         pinnedHeight = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
@@ -1845,7 +1873,10 @@ function setupSpotlight() {
     const panels = new MutationObserver(updateDock);
     document.querySelectorAll('.side-panel').forEach(panel =>
         panels.observe(panel, { attributes: true, attributeFilter: ['class'] }));
-    window.addEventListener('scroll', updateDock, { passive: true });
+    let frame = 0;
+    window.addEventListener('scroll', () => {
+        if (!frame) frame = requestAnimationFrame(() => { frame = 0; updateDock(); });
+    }, { passive: true });
     window.addEventListener('resize', measure);
     measure();
 
@@ -1981,7 +2012,49 @@ function setActivePlayer(index) {
 // TAG MANAGEMENT
 // ===================================
 
+function costSheet(player) {
+    return {name:playerLabel(player), themes:player.themes, storyTags:player.playerTags?.story || []};
+}
+
+function costButton(player, roll) {
+    const table = activeTable;
+    const target = {uid:player.sessionId, characterId:player.characterId};
+    const key = 'burnout_' + target.uid;
+    const button = document.createElement('button');
+    button.className = 'burn-cost';
+    button.type = 'button';
+    button.textContent = 'Burn a tag · Soft move';
+    button.onclick = () => {
+        const current = seatFor(target);
+        if (!table || table !== activeTable || !current || !promptsReady)
+            return showNotification('Check that this player is still connected.');
+        if (prompts[key]?.state === 'issued') return showNotification('Waiting for this sheet to confirm the previous burn.');
+        pickBurnout(costSheet(current), roll || current.rolls?.findLast(r => !r.automatic), async (tag, reason) => {
+            const live = seatFor(target);
+            if (activeTable !== table || !live || !eligible(costSheet(live), tag))
+                throw new Error('The sheet changed. Close and choose again.');
+            await broadcast({tagsOnly:true, ['prompts/' + key]:{
+                ...target, tag, reason, state:'issued', id:crypto.randomUUID()
+            }});
+        }, true);
+    };
+    return button;
+}
+
+function costStatus() {
+    const player = getSelectedPlayer();
+    const status = document.getElementById('costStatus');
+    if (!player || !status) return;
+    const q = prompts['burnout_' + player.sessionId];
+    status.textContent = '';
+    if (!q || q.characterId !== player.characterId) return;
+    status.textContent = q.tag.name + ' · ' + (q.state === 'issued' ? 'Waiting for sheet' :
+        q.state === 'applied' ? 'Last burnout confirmed · ' + q.reason : 'Tag unavailable. Choose again.');
+}
+
 function updatePlayerTagsDisplay() {
+    syncSceneTags();
+    showInbox(players,prompts,playerLabel);
     renderRequests();
     const container = document.getElementById('playerTagsContainer');
     if (!container) return;
@@ -2020,6 +2093,14 @@ function updatePlayerTagsDisplay() {
     `;
 
     container.innerHTML = html;
+    if (activeTable && player.sessionId && player.characterId) {
+        const status = document.createElement('p');
+        status.id = 'costStatus';
+        status.className = 'burn-status';
+        status.setAttribute('role','status');
+        container.querySelector('h4').after(correctionControl(player),weaknessPanel(player,playerLabel(player),prompts),costButton(player), status);
+        costStatus();
+    }
 }
 
 // Render quick story tag award buttons
@@ -2033,7 +2114,7 @@ function renderQuickStoryTagButtons() {
         <div class="story-tag-buttons">
             <h5>Quick Award Story Tags · ${escapeHtml(title)}</h5>
             <div class="award-categories" role="group" aria-label="Story tag categories">
-                ${groups.map(({ title, tags }, i) => `<button type="button" aria-pressed="${i === selected}" onclick="chooseAwardGroup(${i}, this)">${escapeHtml(title)} (${tags.length})</button>`).join('')}
+                ${groups.map(({title, tags}, i) => `<button type="button" aria-pressed="${i === selected}" onclick="chooseAwardGroup(${i}, this)">${escapeHtml(title)} (${tags.length})</button>`).join('')}
             </div>
             <div class="quick-tags-grid">
                 ${groups[selected].tags.map(tag => `<button type="button" class="award-tag-btn" onclick="awardStoryTag(this.textContent)">${escapeHtml(tag)}</button>`).join('')}
@@ -2047,7 +2128,7 @@ window.chooseAwardGroup = function(index, button) {
     const section = button.closest('.story-tag-buttons');
     const parent = section.parentElement;
     section.outerHTML = renderQuickStoryTagButtons();
-    parent.querySelector('.award-categories [aria-pressed="true"]')?.focus({ preventScroll: true });
+    parent.querySelector('.award-categories [aria-pressed="true"]')?.focus({preventScroll: true});
 };
 
 function renderTags(player, type, editable = true) {
@@ -2158,6 +2239,10 @@ window.awardStoryTag = function(tagName) {
 
 // Show notification toast
 function showNotification(message) {
+    if(desk('mcDashboard')?.open){
+        desk('mcDashboard').querySelector('.qa-receipt').textContent=message;
+        return;
+    }
     if (desk('moveDialog').open) {
         desk('moveFeedback').textContent = message;
         return;
@@ -2363,62 +2448,21 @@ window.resetCounter = function(type) {
 
 // Load encounter from scene data
 function loadEncounter(scene, campaignId) {
-    if (!scene || !scene.encounter || !scene.encounter.enemies || scene.encounter.enemies.length === 0) {
-        // No encounter in this scene - deactivate
-        deactivateEncounter();
+    if(inArc()&&currentChapter>1){
+        const saved=currentScriptState.fights??={};
+        const key=String(scene.number);
+        const prior=saved[key]||encounterState;
+        encounterState=changeEncounter(prior,scene,campaignId,currentChapter);
+        renderEncounterPanel();
         return;
     }
-
-    const encounter = scene.encounter;
-    const sceneIdentifier = `${campaignId}-scene-${scene.number}`;
-
-    // Check if we're loading the same encounter (preserve state)
-    const isSameEncounter = encounterState.active &&
-                           encounterState.sceneId === sceneIdentifier &&
-                           encounterState.campaignId === campaignId;
-
-    if (!isSameEncounter) {
-        // Fresh encounter - initialize state
-        encounterState = {
-            active: true,
-            sceneId: sceneIdentifier,
-            campaignId: campaignId,
-            enemies: encounter.enemies,
-            selectedEnemyIndex: 0,
-            enemyTrackers: {}
-        };
-
-        // Initialize ignorance trackers for each enemy
-        encounter.enemies.forEach(enemy => {
-            const enemyKey = getEnemyKey(enemy);
-            encounterState.enemyTrackers[enemyKey] = {
-                ignorance: 0
-            };
-        });
-    } else {
-        // Same encounter - just update enemies array (in case JSON changed)
-        encounterState.enemies = encounter.enemies;
-    }
-
+    encounterState = changeEncounter(encounterState, scene, campaignId, currentChapter);
     renderEncounterPanel();
-    saveToLocalStorage();
 }
 
-// Deactivate encounter
 function deactivateEncounter() {
-    encounterState.active = false;
-    encounterState.sceneId = null;
-    encounterState.enemies = [];
+    encounterState = changeEncounter(encounterState, null);
     renderEncounterPanel();
-    saveToLocalStorage();
-}
-
-// Generate unique key for enemy (handles pawns with count)
-function getEnemyKey(enemy) {
-    if (enemy.count && enemy.count > 1) {
-        return `${enemy.name}-collective`;
-    }
-    return enemy.name;
 }
 
 // Get display name for enemy
@@ -2480,6 +2524,16 @@ function renderEncounterPanel() {
     const container = document.getElementById('encounterCountersContent');
     if (!container) return;
 
+    if (currentScriptState.tab === 'innerSpace') {
+        container.innerHTML = inArc()&&currentChapter>1?'<p>Scene counters paused. Use the two chapter clocks for changes to the core. Confirm the ending in Aftermath.</p>':'<p>Inner Space is active. Scene counters are paused. These moves target heroes. Rejection on a hero does not advance the scene clock.</p>';
+        for (const [name, status] of innerSpaceClocks.data?.threats || []) {
+            const line = document.createElement('p');
+            line.textContent = name;
+            addThreats(line, {statusApplied:[status]});
+            container.append(line);
+        }
+        return;
+    }
     // If no active encounter, show placeholder
     if (!encounterState.active || encounterState.enemies.length === 0) {
         container.innerHTML = `
@@ -2497,6 +2551,9 @@ function renderEncounterPanel() {
         return;
     }
 
+    for (const enemy of encounterState.enemies) {
+        updateIgnoranceTracker(enemy.name, encounterState.enemyTrackers[getEnemyKey(enemy)].ignorance, enemy.ignoranceLimit);
+    }
     // Build enemy dropdown
     let dropdownHTML = '<select id="enemySelect" class="enemy-dropdown" onchange="selectEnemy(this.value)">';
     encounterState.enemies.forEach((enemy, index) => {
@@ -2537,9 +2594,6 @@ function renderEncounterPanel() {
         moves.forEach(move => {
             detailsHTML += `<li class="enemy-move">`;
             detailsHTML += `<strong>${move.name}</strong>: ${move.effect}`;
-            if (move.statusApplied && move.statusApplied.length > 0) {
-                detailsHTML += `<div class="move-status">→ ${move.statusApplied.join(', ')}</div>`;
-            }
             detailsHTML += '</li>';
         });
         detailsHTML += '</ul>';
@@ -2575,6 +2629,7 @@ function renderEncounterPanel() {
             ${detailsHTML}
         </div>
     `;
+    container.querySelectorAll('.enemy-move').forEach((li, i) => addThreats(li, moves[i]));
 }
 
 // Set enemy ignorance to specific value (for clicking segments)
@@ -2716,13 +2771,23 @@ function startRequests(table) {
     for (const id of ['incomingStatus', 'moveContext', 'sceneChange', 'heartChange', 'resistReason']) desk(id).value = '';
     desk('moveTarget').replaceChildren();
     desk('requestMove').value = 'resist';
-    desk('resistPower').value = '0';
+    desk('resistPower').value = '0';desk('reflexDrive').checked=false;
     desk('incomingTier').value = '2';
     desk('outcomeEditor').open = desk('powerDetails').open = false;
     renderRequests();
     if (!table) return;
-    table.listen(table.ref('mcBroadcast/prompts'), snapshot => {
+    watchDesk(table);
+    listenDesk(table, snapshot => {
+        const previous = prompts;
         prompts = snapshot.val() || {};
+        updatePlayerTagsDisplay();
+        costStatus();
+        for (const [key, q] of Object.entries(prompts)) {
+            if (!key.startsWith('burnout_') || q?.state === 'issued' || previous[key]?.state !== 'issued') continue;
+            const player = seatFor(q);
+            if (player) showNotification(playerLabel(player) + ' · ' + q.tag.name +
+                (q.state === 'applied' ? ' · Burn confirmed' : ' · Tag unavailable'));
+        }
         promptsReady = true;
         const active = Object.values(prompts).filter(q => q?.state === 'pending');
         for (const [id, reply] of replies) {
@@ -2761,6 +2826,7 @@ function resistResult(q, total) {
 }
 
 function renderRequests() {
+    refreshDashboard?.();
     const target = desk('moveTarget');
     const old = target.value;
     const selected = getSelectedPlayer();
@@ -2816,6 +2882,7 @@ function renderRequests() {
         status.textContent = !roll ? (resist ? 'Waiting for the automatic roll…' : 'Waiting for the player to select tags and roll…') :
             formatRoll(roll) + ' = ' + roll.total + ' · ' +
             (resist ? resistResult(q, roll.total).outcome : roll.resultText);
+        item.dataset.requestId=q.id;
         item.append(title, status);
         const action = (label, confirm) => {
             const button = document.createElement('button');
@@ -2848,7 +2915,7 @@ async function sendRequest() {
         if (!Number.isSafeInteger(power)) return showNotification('Enter whole points of Power.');
         const reason = desk('resistReason').value.trim();
         if (power && !reason) return showNotification('Tell the player which tags or statuses count.');
-        Object.assign(fields, { status, tier, power, reason });
+        Object.assign(fields, { status, tier, power, reason, overdrive:desk('reflexDrive').checked });
     } else fields.context = desk('moveContext').value.trim();
     const patch = { tagsOnly: true };
     for (const player of targets) {
@@ -2870,7 +2937,7 @@ async function sendRequest() {
                 'Sent. You can return to the table while you wait.';
         }
         desk('moveContext').value = desk('incomingStatus').value = desk('resistReason').value = '';
-        desk('resistPower').value = '0';
+        desk('resistPower').value = '0';desk('reflexDrive').checked=false;
     } catch {
         showNotification('Move request failed. Check the table and try again.');
     } finally {
@@ -2983,8 +3050,7 @@ async function broadcastToPlayers() {
     try {
         const payload = {
             ...scenePayload(true),
-            ...rosterPayload(),
-            downtimeUnlocked: isDowntimeActive
+            ...rosterPayload()
         };
 
         await broadcast(payload);
@@ -3104,31 +3170,14 @@ function importCampaignProgress() {
 
 let isDowntimeActive = false;
 
-function renderDowntime() {
-    const btn = document.getElementById('downtimeBtn');
-    btn.textContent = isDowntimeActive ? '🔒 End Downtime' : '🌙 Start Downtime';
-    btn.classList.toggle('active', isDowntimeActive);
-    window.isDowntimeActive = isDowntimeActive;
-}
-
-async function toggleDowntime() {
-    const table = activeTable;
-    const btn = document.getElementById('downtimeBtn');
-    const next = !isDowntimeActive;
-    btn.disabled = true;
-    try {
-        if (table) await broadcast({ downtimeUnlocked: next, tagsOnly: true });
-        if (table !== activeTable) return;
-        isDowntimeActive = next;
-        renderDowntime();
-        saveToLocalStorage();
-        showNotification(next ? '🌙 Downtime started' : '🔒 Downtime ended');
-    } catch (error) {
-        showNotification('Downtime change failed. ' + error.message);
-    } finally {
-        btn.disabled = false;
-    }
-}
+const breaks=hostDowntime({
+    changed:()=>refreshDashboard?.(),
+    players:()=>players,roster:rosterPayload,notify:showNotification,
+    local:open=>{isDowntimeActive=window.isDowntimeActive=open;},
+    save:()=>{renderPlayerOverview();updatePlayerTagsDisplay();saveToLocalStorage();}
+});
+function renderDowntime(){breaks.render();}
+function toggleDowntime(){breaks.show();}
 
 // ===================================
 // SESSION MANAGEMENT
@@ -3147,7 +3196,7 @@ window.saveCurrentSession = function() {
         savedSessions.push(copy(captureSession()));
     }
 
-    saveToLocalStorage();
+    if (!saveToLocalStorage(true)) return;
     renderSessionList();
     alert(`Session "${name}" saved!`);
 };
@@ -3159,7 +3208,7 @@ window.saveSessionAs = function() {
     const newSession = copy(captureSession(name));
     savedSessions.push(newSession);
 
-    saveToLocalStorage();
+    if (!saveToLocalStorage(true)) return;
     renderSessionList();
     alert(`Session "${name}" created!`);
 };
@@ -3205,7 +3254,7 @@ window.deleteSession = function(index) {
     if (!confirm(`Delete session "${savedSessions[index].name}"?`)) return;
 
     savedSessions.splice(index, 1);
-    saveToLocalStorage();
+    if (!saveToLocalStorage(true)) return;
     renderSessionList();
 };
 
@@ -3257,7 +3306,13 @@ function setupEventListeners() {
     const campaignSelect = document.getElementById('campaignSelect');
     campaignSelect?.addEventListener('change', (e) => {
         if (currentCampaignId === e.target.value) return;
+        rememberPage();
+        if(e.target.value===rootId && first){
+            visitChapter(book?arc.last:1,true);
+            return;
+        }
         currentCampaignId = e.target.value;
+        renderBook();
         awardGroup = 0;
         updatePlayerTagsDisplay();
         currentChapter = 1;
@@ -3267,6 +3322,11 @@ function setupEventListeners() {
         updateInnerSpaceDisplay();
         encounterState = { active: false, enemies: [], enemyTrackers: {} };
         renderEncounterPanel();
+        if (!currentCampaignId) {
+            desk('scriptContent').textContent = 'Select a campaign to load its script.';
+            desk('scriptTabs').replaceChildren();
+            desk('scriptPanelTitle').textContent = 'Campaign Script';
+        }
         if (currentCampaignId && campaigns[currentCampaignId]) {
             loadCampaignScript(currentCampaignId);
             // Populate asset dropdowns with campaign-specific assets
@@ -3383,12 +3443,12 @@ function setupEventListeners() {
 
     closePlayerOverviewBtn?.addEventListener('click', () => playerOverviewModal?.classList.add('hidden'));
 
-    // Stage preview and table music console
+    // Music player
     setupStage();
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-        if (desk('moveDialog').open || e.target.matches('input, textarea, select, [contenteditable]')) return;
+        if (document.querySelector('dialog[open]') || e.target.matches('input, textarea, select, [contenteditable]')) return;
 
         if (e.key === 's' || e.key === 'S') {
             e.preventDefault();
@@ -3405,6 +3465,7 @@ function setupEventListeners() {
 // ===================================
 
 function renderPlayerOverview() {
+    if (desk('playerOverviewModal')?.classList.contains('hidden')) return;
     const container = document.getElementById('playerOverviewContent');
     if (!container) return;
 
@@ -3598,6 +3659,7 @@ function renderInnerSpaceClocks() {
 
 function syncClocks() {
     updateInnerSpaceDisplay();
+    renderDecision(innerSpaceClocks.data);
     document.querySelectorAll('.counter-bubble[data-scene="innerspace"]').forEach(bubble => {
         bubble.classList.toggle('filled', Number(bubble.dataset.index) < innerSpaceClocks[bubble.dataset.counter]);
     });
@@ -3617,7 +3679,7 @@ window.activateInnerSpace = function() {
 };
 
 window.deactivateInnerSpace = function() {
-    if (confirm('Close Inner Space and reset both clocks?')) {
+    if (confirm('Close Inner Space and reset all clocks and scene reminders?')) {
         innerSpaceClocks.active = false;
         window.resetInnerSpace();
     }
@@ -3637,20 +3699,66 @@ function renderClockBoxes(filled, total, type) {
     return boxes;
 }
 
-function checkInnerSpaceOutcome() {
-    for (const [key, spec] of Object.entries(clockSpecs())) {
-        if (innerSpaceClocks[key] < spec.max) continue;
-        const title = spec.outcome === 'redeemed' ? 'SUCCESS!' :
-            spec.outcome === 'partial' ? 'PARTIAL SUCCESS' : 'LOST TO IGNORANCE';
-        return `
-            <div class="outcome ${spec.outcome === 'redeemed' ? 'success' : 'failure'}">
-                <div class="outcome-title">${title}</div>
-                <p>${spec.label} reached ${spec.max}. Confirm the outcome in Aftermath or adjust the clock.</p>
-                <button onclick="resetInnerSpace()" class="outcome-btn">Reset clocks</button>
+const endings = {
+    redeemed: 'Redeemed · Danny accepts himself. The Tough Crowd goes free.',
+    partial: 'Partial · Danny escapes. The Tough Crowd goes free.',
+    lost: 'Lost · The team is ejected. The Tough Crowd remains under Danny’s influence.',
+    review: 'Multiple limits reached. Use the first one reached, or resolve a simultaneous finish as MC.'
+};
+function renderDecision(data, recap = false) {
+    const box = document.getElementById('innerDecision');
+    if (!box || !data?.ejection) return;
+    const {max, moments, beats} = data.ejection;
+    const state = currentScriptState;
+    const value = state.ejection || 0;
+    const result = resolution(data, innerSpaceClocks, state);
+    const confirmed = state.branchChoices.aftermath;
+    const seen = state.moments || [];
+    const clocks = Object.values(data.counters);
+    box.className = 'inner-decision';
+    box.innerHTML = `
+        <strong>Accept Himself ${innerSpaceClocks.youAreEnough}/${clocks[0].max} · Rejection ${innerSpaceClocks.proveYourWorth}/${clocks[1].max} · Ejection ${value}/${max}</strong>
+        ${recap ? '' : `
+            <div class="pressure-controls">
+                <button type="button" data-shift="-1" ${!value?'disabled':''}>Undo step</button>
+                <button type="button" data-shift="1" ${value>=max?'disabled':''}>Advance ejection</button>
             </div>
-        `;
+            <p>${value ? escapeHtml(beats[value-1]) : 'Warn the players when the apartment starts to close in.'}</p>
+            <p>Optional MC clock. Advance once when a Hard Move cuts the team off from Danny. A missed roll alone costs nothing. Use Rejection for hurtful choices. Avoid counting the same consequence twice.</p>
+            <fieldset><legend>Moments to remember · no points added</legend>
+            ${moments.map((label,i)=>`<label><input type="checkbox" data-moment="${i}" ${seen.includes(i)?'checked':''}> ${escapeHtml(label)}</label>`).join('')}
+            </fieldset>
+            <p>Use the clock triggers to award progress once per breakthrough. Any approach that reaches Danny counts.</p>`}
+        ${recap && seen.length ? `<p>${moments.filter((_,i)=>seen.includes(i)).map(escapeHtml).join(' · ')}</p>` : ''}
+        <p role="status">${result ? endings[result] : 'First limit wins. Acceptance leads to Redeemed, Rejection to Partial, and Ejection to Lost.'}</p>
+        <p>${confirmed ? 'Saved outcome · ' + escapeHtml(confirmed) + '. ' : ''}${recap?'Choose the final outcome below.':'Confirm or change the ending in Aftermath.'}</p>`;
+    for (const btn of box.querySelectorAll('[data-shift]')) btn.onclick = () => {
+        shiftPressure(state, max, Number(btn.dataset.shift));
+        innerSpaceClocks.active = true;
+        syncClocks();
+        box.querySelector('[data-shift="'+btn.dataset.shift+'"]:enabled')?.focus({preventScroll:true});
+    };
+    for (const input of box.querySelectorAll('[data-moment]')) input.onchange = () => {
+        state.moments = Array.from(box.querySelectorAll('[data-moment]:checked'), item=>Number(item.dataset.moment));
+        saveToLocalStorage();
+    };
+}
+
+function checkInnerSpaceOutcome() {
+    if(inArc()&&currentChapter===5){
+        if(innerSpaceClocks.youAreEnough>=7 || innerSpaceClocks.proveYourWorth>=9)
+            return '<p class="arc-action">Check the Fanatic intervention. Ejection does not settle the ending. Choose the result in Aftermath.</p>';
+        return '';
     }
-    return '';
+    const data = innerSpaceClocks.data;
+    const result = resolution(data, innerSpaceClocks, currentScriptState);
+    if (!result) return '';
+    const title = data.ejection ? endings[result] : result === 'review' ? 'Review both limits with the MC' : labels[result] || 'Review the outcome';
+    return `<div class="outcome ${result === 'redeemed' ? 'success' : 'failure'}">
+        <strong>${title}</strong>
+        <p>Confirm the outcome in Aftermath or adjust the clock.</p>
+        <button onclick="resetInnerSpace()" class="outcome-btn">Reset clocks and reminders</button>
+        </div>`;
 }
 
 // Load Inner Space data from chapter
@@ -3671,6 +3779,8 @@ function unloadInnerSpaceData() {
 }
 
 window.resetInnerSpace = function() {
+    currentScriptState.ejection = 0;
+    currentScriptState.moments = [];
     innerSpaceClocks.youAreEnough = 0;
     innerSpaceClocks.proveYourWorth = 0;
     syncClocks();
@@ -3726,3 +3836,413 @@ console.log('   🎲 Roll notifications persist until dismissed');
 console.log('   🌙 Downtime toggle: toggleDowntime()');
 console.log('   📥 Campaign import: importCampaignProgress()');
 console.log('   📤 Campaign export: exportCampaignProgress()');
+
+// The matching Player site can also be hosted on another domain.
+const playerLink = location.hostname==='127.0.0.1' && location.pathname.startsWith('/mc/')
+    ? new URL('../player/creator.html?play=1', location.href).href
+    : document.getElementById('copyCreator').dataset.playerUrl;
+document.getElementById('copyCreator').onclick=async()=>{
+    try {await navigator.clipboard.writeText(playerLink);showFeedback('Player link copied. Share the table code separately.','success');}
+    catch {prompt('Copy the player link',playerLink);}
+};
+
+// The bundled scripts are shared by local MC workspaces. Progress is never shared across saves.
+let arc=restoreArc({}), book=null, first=null;
+const arcEl=id=>document.getElementById(id);
+const inArc=()=>currentCampaignId===rootId;
+const arcNode=(tag,text,cls)=>{
+    const node=document.createElement(tag);
+    if(text)node.textContent=text;
+    if(cls)node.className=cls;
+    return node;
+};
+function pageState(){
+    const {active,youAreEnough,proveYourWorth}=innerSpaceClocks;
+    const {enemies,...tracker}=encounterState;
+    return copy({script:currentScriptState,checkpoints,counters,usedTags,encounterState:{...tracker,enemies:[],active:false},
+        clocks:{active,youAreEnough,proveYourWorth},
+        media:['environmentSelect','npcSelect','musicSelect'].map(id=>arcEl(id)?.value||'')});
+}
+function rememberPage(){
+    if(!inArc()||!canOpen(arc,currentChapter)||(!book&&currentChapter!==1))return;
+    rememberFight();
+    arc.last=currentChapter;
+    arc.pages[currentChapter]=pageState();
+}
+async function prepareArc(){
+    first=campaigns[rootId];
+    if(!first)return;
+    try{
+        book=await Promise.all(chapterFiles.map(async(filename,index)=>{
+            const response=await fetch('./campaigns/'+filename,{cache:'no-cache'});
+            if(!response.ok)throw Error(filename);
+            const data=await response.json();
+            if(data.chapters?.[0]?.number!==index+2||!data.continuity)throw Error(filename);
+            return data;
+        }));
+    }catch(error){console.warn('Chapter library unavailable',error);}
+    const chapters=arcEl('chapterSelect');
+    chapters.onchange=()=>visitChapter(Number(chapters.value));
+    const box=arcNode('section',null,'arc-tools');box.id='arcTools';
+    box.hidden=true;arcEl('scriptTabs').before(box);
+    renderBook();
+}
+function renderBook(){
+    if(!first)return;
+    const select=arcEl('chapterSelect'),box=arcEl('arcTools');
+    if(!box)return;
+    select.replaceChildren(new Option('Chapter 1','1'));
+    box.hidden=!inArc();
+    arcEl('arcSelect').disabled=inArc();
+    box.replaceChildren();
+    if(!inArc())return;
+    const n=currentChapter;
+    const ok=canOpen(arc,n)&&(book||n===1);
+    if(ok)campaigns[rootId]=resolveCampaign(first,book,arc,n,currentScriptState.flags);
+    else campaigns[rootId]={...first,chapters:[],storyTags:{},npcs:[],music:[],locations:[],checkpoints:[]};
+    select.replaceChildren();
+    [first,...(book||[])].forEach((c,i)=>{
+        const opt=new Option((i+1)+' · '+c.name,String(i+1));
+        opt.disabled=!canOpen(arc,i+1);
+        select.add(opt);
+    });
+    select.value=n;
+    const line=arcNode('div',null,'arc-line');
+    line.append(arcNode('strong','The Fallen Icons · '+n+' / 5'));
+    if(ok&&n>1){
+        const l=route(arc,n).letter;
+        if(l)line.append(arcNode('span','Opening '+l));
+    }
+    const next=arcNode('button',null,'arc-go');
+    if(n<5&&book&&ok){
+        next.textContent='Continue to Chapter '+(n+1);
+        next.disabled=!arc.results[n];
+        next.onclick=()=>visitChapter(n+1);
+        line.append(next);
+    }
+    box.append(line);
+    const notes=arcNode('details');notes.open=!book||!ok;
+    const summary=icons.map((v,i)=>arc.results[i+1]?v+' · '+labels[arc.results[i+1]]:'').filter(Boolean).join('   /   ');
+    notes.append(arcNode('summary',summary||'Chapter history & setup'));
+    notes.append(arcNode('p',book?'Confirm each ending in Aftermath, then continue. The Chapter menu takes you back to earlier chapters. Export progress to back up your session.':'Some chapters could not load. Refresh to try again. Your previous results are kept.'));
+    box.append(notes);
+    if(!ok)box.append(arcNode('p',book?'Missing history. Open the last available chapter and confirm its outcome.':'Refresh to load this saved chapter.'));
+}
+function refreshArcMenus(){
+    const values=['environmentSelect','npcSelect','musicSelect'].map(id=>arcEl(id).value);
+    populateEnvironmentSelect(rootId);populateNpcSelect(rootId);populateMusicSelect(rootId);
+    ['environmentSelect','npcSelect','musicSelect'].forEach((id,i)=>{
+        const select=arcEl(id);select.value=values[i];if(select.selectedIndex<0)select.selectedIndex=0;
+    });
+    updatePlayerTagsDisplay();
+    preview();
+}
+function visitChapter(n,enter=false){
+    const select=arcEl('chapterSelect');
+    if(!canOpen(arc,n)||(!book&&n!==1)){select.value=currentChapter;return;}
+    if(!enter&&n===currentChapter)return;
+    if(inArc()&&!enter){
+        if(!saveToLocalStorage()){select.value=currentChapter;return;}
+    }
+    const saved=copy(arc.pages[n]||{});
+    const chapterState={};
+    for(const key of ['checkpoints','counters','encounterState','script','usedTags','clocks','media']){
+        if(saved[key]!=null)chapterState[key]=saved[key];
+    }
+    const active=resolveCampaign(first,book,arc,n,saved.script?.flags);
+    const fresh=active.checkpoints.map(c=>({description:c.description,completed:false,optional:!!c.optional,timestamp:Date.now()}));
+    const prior=copy(captureSession());
+    arc.last=n;
+    const state={name:currentSession.name,players,activePlayerIndex,recentRolls,downtime:isDowntimeActive,
+      campaign:{id:rootId,arc:currentArc,chapter:n},fallenIcons:arc,checkpoints:fresh,...chapterState};
+    try {
+        clearQueue();
+        restoreSession(state);
+        if(!saveToLocalStorage())restoreSession(prior);
+    }catch(e){restoreSession(prior);throw e;}
+    arcEl('scriptContent').scrollTop=0;
+    arcEl('scriptPanel').scrollTop=0;
+}
+function selectEnding(outcome){
+    const n=currentChapter;
+    if(!valid(n,outcome)||!canOpen(arc,n))return;
+    const previous=arc.results[n];
+    if(previous&&previous!==outcome&&arc.pages[n+1]){
+        if(!confirm('Change this ending? This resets later chapters in this session. A named copy of the previous path will be saved first.')){
+            loadCampaignScript(rootId,true);return;
+        }
+        const old=copy(captureSession());
+        old.name=(old.name||'Session')+' · prior path '+new Date().toISOString();
+        savedSessions.push(old);
+        if(!saveToLocalStorage(true)){savedSessions.pop();loadCampaignScript(rootId,true);return;}
+        renderSessionList();
+    }
+    record(arc,n,outcome);
+    currentScriptState.branchChoices.aftermath=outcome;
+    currentScriptState.nextVariation=n===1?'ABC'[results.indexOf(outcome)]:null;
+    rememberPage();renderBook();updatePlayerTagsDisplay();
+    loadCampaignScript(rootId,true);
+    if(saveToLocalStorage())showNotification(icons[n-1]+' · '+labels[outcome]+(n<5?' · Chapter '+(n+1)+' unlocked':' · Campaign complete'));
+}
+function arcContent(chapter,tab){
+    if(!inArc())return;
+    const n=currentChapter,container=arcEl('scriptContent');
+    if(n>1){
+        for(const section of container.querySelectorAll('.script-text,.arc-copy')){
+            const lines=section.textContent.trim().split('\n');
+            section.replaceChildren();
+            for(const line of lines){
+                const split=line.match(/^((?:Read to Players|[A-Z][A-Za-z ’'-]{1,35}):) (.+)/);
+                if(split){
+                    const bold=arcNode('strong',split[1]);bold.style.color='#ffdc70';
+                    section.append(bold,' '+split[2]);
+                }else if(line.length<90&&(/:$/.test(line)||/^(Environment|Location|Scene |If |[A-Z ]{5,}|The [A-Z])/.test(line)&&!/[.!?"]$/.test(line))){
+                    section.append(arcNode('strong',line,'arc-section'));
+                }else section.append(line);
+                section.append('\n');
+            }
+        }
+    }
+    if(tab==='aftermath'){
+        container.querySelector('.arc-action')?.remove();
+        const result=arc.results[n], choice=chapter.aftermath.outcomes.find(v=>v.condition===result);
+        const line=arcNode('div',null,'arc-action');
+        if(!choice)line.append(arcNode('p','Choose the ending that happened at your table. The clocks are guidance.'));
+        else{
+            line.append(arcNode('strong',icons[n-1]+' · '+labels[result]));
+            if(choice.followUp){
+                const read=arcNode('details');read.open=true;
+                read.append(arcNode('summary',n===5?'One month later':'One week later'),arcNode('div',choice.followUp,'arc-copy'));
+                line.append(read);
+            }
+            if(n<5&&book){
+                const next=arcNode('button','Open '+book[n-1].name,'arc-go');
+                next.onclick=()=>visitChapter(n+1);line.append(next);
+            }else if(!book)line.append(arcNode('p','Refresh to load the next chapter.'));
+        }
+        container.querySelector('.outcome-branches')?.after(line);
+    }
+    if(n<2)return;
+    if(tab==='scaling')container.append(arcNode('div',chapter.scalingAndPacing.content,'arc-copy'));
+    if(tab==='innerSpace'||tab==='overview')container.querySelector('.script-text')?.classList.add('arc-copy');
+    if(n===2)return;
+    const {allies,foes,letter}=route(arc,n);
+    const f=currentScriptState.flags??={};
+    const pane=arcNode('details',null,'arc-notes');
+    pane.open=!!currentScriptState.notesOpen;
+    pane.ontoggle=()=>{if(pane.isConnected)currentScriptState.notesOpen=pane.open;};
+    pane.append(arcNode('summary','MC chapter notes · '+['','','','Anchor tags and allies','Gala and warning','Investigation and support'][n]));
+    const tick=(key,caption,initial=false)=>{
+        const row=arcNode('label'),cb=arcNode('input');
+        cb.type='checkbox';cb.checked=f[key]??initial;
+        cb.onchange=()=>{
+            f[key]=cb.checked;currentScriptState.notesOpen=true;
+            const top=container.scrollTop;
+            rememberPage();renderBook();refreshArcMenus();loadCampaignScript(rootId,true);saveToLocalStorage();
+            container.scrollTop=top;
+            container.querySelectorAll('.arc-notes input')[Number(cb.dataset.i)]?.focus({preventScroll:true});
+        };
+        cb.dataset.i=pane.querySelectorAll('input').length;row.append(cb,document.createTextNode(caption));pane.append(row);
+    };
+    if(n===3){
+        const m=book[1].continuity,o=m.openings[letter];
+        const {count,message,reverts}=preparation(o,letter,f);
+        if('ACDG'.includes(letter))tick('shortcut','Party chose the speedrun');
+        if('BCD'.includes(letter))tick('advisor','Leave the ally out of the fight');
+        if(letter==='B'){tick('care','Cared for Danny');tick('proof','Sent proof to Pierce');}
+        if(letter==='E'){
+            tick('recruit0','Recruited Danny');tick('recruit1','Recruited Pierce');
+            if(!f.recruit0)tick('check0','Checked in with Danny after Scene 3');
+            if(!f.recruit1)tick('check1','Checked in with Pierce after Scene 3');
+        }
+        if(letter==='F')tick('callback','Called back and cared for Danny');
+        if(letter==='G'){
+            for(let i=1;i<=3;i++)tick('rescue'+i,'Rescue Danny · success '+i);
+        }
+        if(letter==='H')tick('absent','Persuaded Pierce to stay away');
+        if(letter==='I'){
+            tick('noDanny','Show cancelled · 100 more children');
+            tick('noPierce','Research discredited · 100 more children');
+        }
+        if(o.anchorIds.length)pane.append(arcNode('p',count+' / '+o.anchorIds.length+' anchors · '+message));
+        o.anchorIds.forEach(i=>tick('anchor'+i,(i<10?i+1:'ABCD'[i-10])+' · '+m.anchors[i]));
+        if('ADG'.includes(letter)||letter==='E'&&f.recruit1)tick('reverted','Pierce reverted in play');
+        if(reverts)tick('phase2','Pierce subdued · increase Rex’s limit by 2');
+    }
+    if(n===4){
+        pane.append(arcNode('p','Mark only Icons still working with Victoria at the gala. Each adds 2 to her base limit.'));
+        foes.forEach(i=>tick('gala'+i,icons[i]+' supports Victoria',true));
+        tick('files','Executive files discovered');
+        tick('warning','Party received the Fanatic warning');
+        if(typeof f.warning!=='boolean'){
+            const no=arcNode('button','Record missed warning','arc-go');
+            no.onclick=()=>{f.warning=false;rememberPage();saveToLocalStorage();loadCampaignScript(rootId,true);};pane.append(no);
+        }else pane.append(arcNode('p',f.warning?'Prepared for Chapter 5.':'Warning missed. Keep the transformation a surprise.'));
+    }
+    if(n===5){
+        if(foes.length)tick('wave7','Use limit 7 for Wave 3 (default 6)');
+        ['Media headquarters','Business holdings','Residences','Past contacts'].forEach((v,i)=>tick('lead'+i,v));
+        tick('truth','True Fanatic uncovered after investigation');
+        for(const i of allies)tick('used'+i,icons[i]+' support spent');
+        if(allies.length===4)tick('united','United Rainbow spent');
+    }
+    container.prepend(pane);
+}
+
+function finishReader(chapter,tab,scene){
+    const body=desk('scriptContent'), search=desk('scriptSearch'), row=search.parentElement;
+    const memo=arcNode('section',null,'reader-notes');
+    const field=arcNode('textarea');
+    field.setAttribute('aria-label','Private notes for this tab');
+    field.placeholder='What happened here? Saved in this MC session.';
+    field.value=currentScriptState.memos?.[tab]||'';
+    field.oninput=()=>{
+        (currentScriptState.memos??={})[tab]=field.value;
+        saveToLocalStorage();
+    };
+    memo.append(arcNode('h3','MC notes'),field);
+    if(chapter.mcNotes)memo.append(arcNode('div',chapter.mcNotes,'arc-copy'));
+    body.append(memo);
+    const clean=t=>t.toLowerCase().replaceAll('’',"'");
+    const awards=new Map((scene.tags||[]).map(t=>[clean(formatTagName(t)),t]));
+    const statuses=new Map();
+    for(const kind of ['helpful','harmful']){
+        for(const status of (scene.encounter||scene).quickStatusEffects?.[kind]||[])statuses.set(clean(status),kind);
+    }
+    const names=[...awards.keys(),...statuses.keys()].filter(Boolean).sort((a,b)=>b.length-a.length);
+    if(names.length){
+        const pattern=new RegExp('(?<![\\w-])(?:'+names.map(s=>s.replace(/[.*+?^$()|{}[\]\\]/g,'\\$&')).join('|')+')(?![\\w])','gi');
+        for(const area of body.querySelectorAll('.script-text,.arc-action .arc-copy')){
+            const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT),texts=[];
+            while(walker.nextNode())texts.push(walker.currentNode);
+            for(const node of texts){
+                if(node.parentElement.closest('button,a,summary'))continue;
+                const text=node.data,fragment=document.createDocumentFragment();
+                let last=0;
+                for(const match of clean(text).matchAll(pattern)){
+                    const key=match[0],word=text.slice(match.index,match.index+key.length);
+                    const b=statuses.has(key)?createQuickStatusButton(word,statuses.get(key)):createTagButton(awards.get(key),tab);
+                    if(!statuses.has(key))b.dataset.award=b.textContent;
+                    b.textContent=word;
+                    fragment.append(text.slice(last,match.index),b);
+                    last=match.index+word.length;
+                }
+                if(last){fragment.append(text.slice(last));node.replaceWith(fragment);}
+            }
+        }
+    }
+    const target=arcNode('select');target.id='scriptTarget';
+    target.setAttribute('aria-label','Spotlight player');
+    target.onchange=()=>setActivePlayer(target.value===''?-1:Number(target.value));
+    const nav=arcNode('div',null,'reader-nav');
+    const jump=(label,node)=>{
+        if(!node)return;
+        const b=arcNode('button',label);
+        b.onclick=()=>{
+            if(node.id==='encounter-container'&&desk('encounter-content').style.display==='none')desk('encounter-toggle').click();
+            if(node.id==='mc-guide-container'&&desk('mc-guide-content').style.display==='none')desk('mc-guide-toggle').click();
+            if(node.tagName==='DETAILS')node.open=true;
+            body.scrollTop=node===body?0:body.scrollTop+node.getBoundingClientRect().top-body.getBoundingClientRect().top-8;
+        };
+        nav.append(b);
+    };
+    jump('Top',body);
+    jump('Tags',desk('scene-tags-container'));
+    jump('Guide',desk('mc-guide-container'));
+    jump('Encounter',desk('encounter-container'));
+    jump('Trackers',body.querySelector('.arc-notes'));
+    jump('MC notes',memo);
+    const find=arcNode('button','Find');
+    let pos=0;
+    search.value='';search.placeholder='Find in this tab';
+    search.oninput=()=>{pos=0;find.textContent='Find';};
+    search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click();}};
+    find.onclick=()=>{
+        const needle=search.value.trim().toLowerCase();
+        if(!needle)return search.focus();
+        const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),hits=[];
+        while(walker.nextNode()){
+            const node=walker.currentNode;
+            if(!node.parentElement.getClientRects().length)continue;
+            const t=node.data.toLowerCase();
+            for(let i=t.indexOf(needle);i!==-1;i=t.indexOf(needle,i+needle.length))hits.push([node,i]);
+        }
+        if(!hits.length){find.textContent='No hits';return;}
+        pos%=hits.length;
+        const [node,i]=hits[pos++],r=document.createRange();
+        r.setStart(node,i);r.setEnd(node,i+needle.length);
+        getSelection().removeAllRanges();getSelection().addRange(r);
+        body.scrollTop+=r.getBoundingClientRect().top-body.getBoundingClientRect().top-40;
+        find.textContent=pos+'/'+hits.length;
+    };
+    row.replaceChildren(target,search,find);
+    desk('readerNav')?.remove();nav.id='readerNav';body.before(nav);
+    syncSceneTags();
+    body.scrollTop=0;desk('scriptPanel').scrollTop=0;
+}
+
+function correctionControl(player){
+    const box=arcNode('section',null,'correction-box');
+    box.id='correctionBox';
+    const uid=player.sessionId,hero=player.characterId,item=player.correction;
+    const prior=prompts['undo_'+uid];
+    const status=arcNode('p',item?'Latest change · '+item.label:'No earlier change available for this sheet.');
+    status.setAttribute('role','status');
+    const undo=arcNode('button','Undo last change','table-btn');
+    undo.disabled=!item||prior?.state==='issued';
+    undo.onclick=async()=>{
+        if(!confirm('Undo for '+playerLabel(player)+'?\n\n'+item.label+'\n\nThis restores the previous sheet values. Roll history stays visible.'))return;
+        undo.disabled=true;
+        try{
+            await broadcast({tagsOnly:true,['prompts/undo_'+uid]:{
+                uid,characterId:hero,id:crypto.randomUUID(),key:item.key,state:'issued'
+            }});
+        }catch(error){undo.disabled=false;showFeedback(error.message,'warning');}
+    };
+    box.append(status,undo);
+    if(prior?.characterId===hero){
+        const text={issued:'Waiting for player sync',applied:'Undone',stale:'Sheet changed · review again'}[prior.state];
+        box.append(arcNode('p',text+' · '+prior.label));
+    }
+    return box;
+}
+
+import {navigatorFor} from './shared/jump.js';
+navigatorFor(true);
+
+// The reader, spotlight bar and floating dock all launch the same dashboard.
+import {setupDashboard} from './dashboard.js';
+let refreshDashboard;
+function bindDashboard(){
+    refreshDashboard=setupDashboard({
+        state:()=>({players,selected:getSelectedPlayer(),prompts,replies,round:breaks.current(),table:activeTable}),
+        label:playerLabel,moveName:id=>CORE_MOVES_REFERENCE[id]?.name||'Move',
+        spotlight:setActivePlayer,award:window.addTag,
+        request:(p,kind)=>{
+            const move=desk('requestMove'),target=desk('moveTarget');
+            if(!liveSeats().includes(p))return;
+            target.value=p.sessionId;
+            if(kind==='resist'){
+                move.value='resist';
+                desk('incomingStatus').value=desk('resistReason').value='';
+                desk('incomingTier').value='2';
+                desk('resistPower').value='0';desk('reflexDrive').checked=false;
+            }else if(move.value==='resist')move.value='strike-a-pose';
+            desk('moveFeedback').textContent='';
+            renderRequests();openMoveDialog();
+            (kind==='resist'?desk('incomingStatus'):move).focus();
+        },
+        review:id=>{
+            openMoveDialog();
+            const row=Array.from(desk('moveQueue').children).find(el=>el.dataset.requestId===id);
+            if(row){row.scrollIntoView({block:'center'});row.querySelector('button')?.focus({preventScroll:true});}
+        },
+        burn:p=>costButton(p).click(),
+        undo:p=>{if(p===getSelectedPlayer())desk('correctionBox')?.querySelector('button')?.click();},
+        weakness:(uid,hero)=>{
+            const p=seatFor({uid,characterId:hero});
+            if(p?.weaknessRequest)weaknessPanel(p,playerLabel(p),prompts).querySelector('button')?.click();
+        },
+        downtime:breaks.show
+    });
+}

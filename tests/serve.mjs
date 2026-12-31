@@ -50,7 +50,7 @@ const server = http.createServer(async (req, res) => {
             <h1>Local table rehearsal</h1>
             <p>Firebase emulators are running on this computer. Each new tab gets a separate temporary login.</p>
             <nav><a target="_blank" rel="noopener" href="/mc/index.html?play=1">Open MC</a> ·
-            <a target="_blank" rel="noopener" href="/player/index.html?play=1">Open Player</a></nav>
+            <a target="_blank" rel="noopener" href="/player/index.html?play=1">Open Player</a> · <a target="_blank" rel="noopener" href="/player/creator.html?play=1">Create a hero</a></nav>
             <h2>Automatic checks</h2>` : '';
         const suite = emulator ? 'emulator' : 'table';
         return res.end(`<title>Companion checks</title>${launch}<pre id="result">Running…</pre>
@@ -80,7 +80,7 @@ const server = http.createServer(async (req, res) => {
         } else if (suffix === 'html') {
             body = body.replace(/<script>[^]*?<\/script>/g, '');
             if (emulator && url.searchParams.get('play') === '1') {
-                body = body.replace('<body>', '<body><div role="note">Local rehearsal · Temporary sign-in · Media disabled</div>');
+                body = body.replace(/<body[^>]*>/, '$&<div role="note">Local rehearsal · Temporary sign-in · Media disabled</div>');
             } else {
                 body = body.replace('<head>', '<head><script src="/tests/client.js"></script>');
             }

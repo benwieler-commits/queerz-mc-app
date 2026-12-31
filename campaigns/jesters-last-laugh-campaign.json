@@ -138,7 +138,10 @@
                   {
                     "name": "Cutting Remark",
                     "effect": "Uses comedy to belittle and shame",
-                    "statusApplied": ["self-doubting-1", "mocked-1"]
+                    "statusApplied": [
+                      "self-doubting-1",
+                      "mocked-1"
+                    ]
                   },
                   {
                     "name": "Call the Tough Crowd",
@@ -147,16 +150,37 @@
                   {
                     "name": "Defensive Humor",
                     "effect": "Deflects emotional attacks with jokes, protecting Ignorance"
+                  },
+                  {
+                    "name": "Reality Check Bombardment",
+                    "effect": "A cutting insult targets an insecurity.",
+                    "statusApplied": [
+                      "insecure-2"
+                    ]
+                  },
+                  {
+                    "name": "Tough Love Treatment",
+                    "effect": "Microphone snakes wrap around the target.",
+                    "statusApplied": [
+                      "restrained-3"
+                    ]
+                  },
+                  {
+                    "name": "School of Hard Knocks",
+                    "effect": "If the character cannot prove their toughness, threaten this status.",
+                    "statusApplied": [
+                      "brutally-honest-2"
+                    ]
                   }
                 ],
                 "weaknesses": "Direct empathy about his father, acknowledgment of his pain, references to what comedy used to mean to him",
-                "notes": "Danny is holding back here. He's testing the players. When Ignorance reaches 0-1, he transforms and retreats to Inner Space."
+                "notes": "Cutting Remark offers two alternatives. Choose one for the spotlighted hero. The last three moves are the chapter’s Justice Knight options. The buttons show base tiers. If Home Field Advantage applies at Moretti’s, raise the tier by one in Resist before sending."
               },
               {
                 "name": "Tough Crowd Members",
                 "type": "Pawn",
                 "count": "2-4 (scale with party size)",
-                "ignoranceLimit": "1-2 each",
+                "ignoranceLimit": 3,
                 "moves": [
                   {
                     "name": "Heckle",
@@ -169,9 +193,23 @@
                   {
                     "name": "Throw Debris",
                     "effect": "Physical intimidation"
+                  },
+                  {
+                    "name": "Boo You Off Stage",
+                    "effect": "Collective heckling shakes a hero’s confidence.",
+                    "statusApplied": [
+                      "self-doubting-2"
+                    ]
+                  },
+                  {
+                    "name": "Rush the Stage",
+                    "effect": "The crowd closes in.",
+                    "statusApplied": [
+                      "overwhelmed-2"
+                    ]
                   }
                 ],
-                "notes": "NOT EVIL - burned out people who found relief in Danny's narrative. If shown genuine care without judgment, they might waver. They defend Danny out of loyalty, not malice."
+                "notes": "Track the Tough Crowd together at 3. A single Pawn has a limit of 1. Members can waver if treated with care."
               }
             ],
             "environmentalTags": [
@@ -278,7 +316,36 @@
           ],
           "importantNPCNotes": "Young Danny is scared and wants permission to be soft - he's exhausted from performing strength. Adult Danny is the hardest to reach because he has the most armor, but underneath he's desperate for rest. The Father's Voice has no physical form - it's everywhere and nowhere. Attacking it directly (Slay) can work but requires good roll. The core wound is the answering machine - stopping it means choosing himself over his father's judgment.",
           "pacingTips": "30-45 minutes. This is the emotional climax and HEART of the campaign - take your time. Let emotional beats land. When Danny cries, let there be silence. When the answering machine stops, pause. Balance emotional beats with mechanical challenges. If energy drops, constructs can attack. If rushing through emotions, Young Danny can force a pause by refusing to move forward until seen. The goal is catharsis, not just victory."
-        }
+        },
+        "ejection": {
+          "max": 3,
+          "beats": [
+            "The recording drowns out the room.",
+            "Mirrors close in around the heroes.",
+            "The apartment ejects the team into Moretti’s."
+          ],
+          "moments": [
+            "Stopped the answering machine",
+            "Helped Young Danny feel safe enough to cry",
+            "Used the joke book to recall laughter as kindness",
+            "Challenged the Father’s Voice",
+            "Reached Adult Danny beneath the armour"
+          ]
+        },
+        "threats": [
+          [
+            "Callback to Trauma",
+            "rejection-1"
+          ],
+          [
+            "You Had to Be There",
+            "isolated-1"
+          ],
+          [
+            "Kill the Lights",
+            "overwhelmed-2"
+          ]
+        ]
       },
       "aftermath": {
         "description": "The resolution shows the consequences of success or failure. Danny's redemption creates ripples of healing through the Theater District, while his loss deepens the Ignorant Seven's hold and sets up future conflicts.",

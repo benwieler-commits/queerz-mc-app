@@ -21,7 +21,7 @@
 body {
     font-family: Arial, Helvetica, sans-serif;
     background: linear-gradient(135deg, #1a1a1a 0%, #2D5456 50%, #1e1e32 100%);
-    background-attachment: fixed;
+    background-attachment: scroll;
     color: #F5EFE6;
     min-height: 100vh;
     overflow-x: hidden;
@@ -32,7 +32,7 @@ body {
 /* === APP HEADER === */
 .app-header {
     background: rgba(30, 30, 50, 0.95);
-    backdrop-filter: blur(15px);
+
     padding: 15px 30px;
    /* Add safe area padding for notches/status bars */
     padding-top: max(15px, env(safe-area-inset-top));
@@ -102,7 +102,7 @@ body {
 }
 
 .styled-select {
-    background: rgba(30, 30, 50, 0.8);
+    background: #1f2136;
     border: 2px solid rgba(103, 232, 249, 0.3);
     color: #F5EFE6;
     padding: 8px 12px;
@@ -121,7 +121,7 @@ body {
 /* === SPOTLIGHT BAR === */
 .spotlight-bar {
     background: rgba(30, 30, 50, 0.9);
-    backdrop-filter: blur(10px);
+
     padding: 15px 30px;
     display: flex;
     align-items: center;
@@ -170,7 +170,7 @@ body {
     color: #1a1a1a;
     border-color: #F4D35E;
     box-shadow: 0 0 20px rgba(244, 211, 94, 0.6);
-    animation: pulse-player 2s infinite;
+    animation: none;
 }
 
 .player-btn.active::before {
@@ -221,8 +221,8 @@ body {
 
 /* === PANELS === */
 .panel {
-    background: rgba(30, 30, 50, 0.8);
-    backdrop-filter: blur(10px);
+    background: #1f2136;
+
     border-radius: 15px;
     padding: 20px;
     border: 3px solid rgba(74, 124, 126, 0.4);
@@ -231,7 +231,6 @@ body {
 }
 
 .panel:hover {
-    transform: translateY(-3px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
 }
 
@@ -461,7 +460,7 @@ body {
     border-color: #FF8C00;
     color: #FFB84D;
     box-shadow: 0 0 10px rgba(255, 140, 0, 0.4);
-    animation: burntGlow 2s ease-in-out infinite;
+    animation: none;
 }
 
 @keyframes burntGlow {
@@ -919,7 +918,7 @@ body {
 
 /* === MUSIC PLAYER === */
 .music-player {
-    background: rgba(30, 30, 50, 0.8);
+    background: #1f2136;
     padding: 20px;
     border-radius: 15px;
     border: 2px solid rgba(167, 139, 250, 0.4);
@@ -1005,7 +1004,7 @@ body {
 
 /* === DICE ROLLER === */
 .dice-roller {
-    background: rgba(30, 30, 50, 0.8);
+    background: #1f2136;
     padding: 20px;
     border-radius: 15px;
     border: 2px solid rgba(232, 155, 155, 0.4);
@@ -1086,7 +1085,7 @@ body {
     align-items: center;
     gap: 20px;
     border-top: 2px solid rgba(74, 124, 126, 0.4);
-    backdrop-filter: blur(10px);
+
 }
 
 .moves-label {
@@ -1158,7 +1157,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 10;
-    backdrop-filter: blur(10px);
+
 }
 
 .panel-header-side h3 {
@@ -1197,7 +1196,7 @@ body {
 .search-input {
     width: 100%;
     padding: 10px;
-    background: rgba(30, 30, 50, 0.8);
+    background: #1f2136;
     border: 2px solid rgba(103, 232, 249, 0.3);
     color: #F5EFE6;
     border-radius: 8px;
@@ -1344,7 +1343,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    backdrop-filter: blur(8px);
+
 }
 
 .modal.hidden {
@@ -1406,7 +1405,7 @@ body {
 .text-input, textarea.text-input {
     width: 100%;
     padding: 12px;
-    background: rgba(30, 30, 50, 0.8);
+    background: #1f2136;
     border: 2px solid rgba(103, 232, 249, 0.3);
     color: #F5EFE6;
     border-radius: 8px;
@@ -1684,13 +1683,13 @@ input[type="radio"] {
     font-weight: 650;
 }
 
+
 .award-categories {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 12px;
 }
-
 .award-categories button {
     cursor: pointer;
     border: 1px solid #b9f5d0;
@@ -1700,7 +1699,6 @@ input[type="radio"] {
     color: white;
     font-size: 0.9rem;
 }
-
 .award-categories button[aria-pressed="true"] {
     background: #b9f5d0;
     color: #142836;
@@ -1708,7 +1706,6 @@ input[type="radio"] {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-
 .award-tag-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
@@ -1813,7 +1810,7 @@ input[type="radio"] {
     font-size: 1.2em;
     font-weight: bold;
     margin-top: 15px;
-    animation: pulse-success 2s infinite;
+    animation: none;
 }
 
 @keyframes pulse-success {
@@ -1922,7 +1919,7 @@ input[type="radio"] {
 }
 
 .clock {
-    background: rgba(30, 30, 50, 0.8);
+    background: #1f2136;
     padding: 20px;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -2524,7 +2521,7 @@ input[type="radio"] {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     z-index: 10000;
     animation: slideInNotif 0.4s ease-out;
-    backdrop-filter: blur(10px);
+
 }
 
 .roll-notif-header {
@@ -2709,7 +2706,7 @@ input[type="radio"] {
 }
 
 .roll-notification.notification-pulse {
-    animation: notificationPulse 2s ease-in-out infinite;
+    animation: none;
 }
 
 @keyframes notificationPulse {
@@ -2718,7 +2715,7 @@ input[type="radio"] {
 }
 
 .roll-notification.slide-in {
-    animation: slideIn 0.3s ease-out, notificationPulse 2s ease-in-out 0.3s infinite;
+    animation: none;
 }
 
 @keyframes slideIn {
@@ -2839,7 +2836,7 @@ input[type="radio"] {
 .downtime-btn.active {
     background: linear-gradient(135deg, #ffd700, #ffaa00);
     color: #1a1a2e;
-    animation: downtimePulse 2s ease-in-out infinite;
+    animation: none;
 }
 
 @keyframes downtimePulse {
@@ -3113,71 +3110,93 @@ body { padding-bottom: var(--mc-dock-space); }
     #moveDesk select, #moveDesk input { font-size: 1rem; }
 }
 
-/* === V6 STAGE PREVIEW & TABLE MUSIC CONSOLE === */
-.table-btn[hidden], .playlist-tools [hidden], #artNote[hidden] { display: none !important; }
-.table-btn, .playlist-tools button {
-    border: 1px solid #9189c4;
-    border-radius: 9px;
-    background: #332b59;
-    color: #fff;
-    cursor: pointer;
-    padding: .58rem .85rem;
-    font-size: .95rem;
-    font-weight: 600;
-    line-height: 1.3;
+/* Keep the MC’s scene reminders readable in a narrow script pane. */
+.inner-decision {
+    padding: 1rem;
+    margin-block: 1rem;
+    border: 1px solid #7bcfc1;
+    border-radius: 12px;
+    background: #171931;
+    color: #faf7ee;
+    line-height: 1.5;
 }
-.table-btn.primary, .table-btn[aria-pressed="true"], .table-btn:hover:not([disabled]), .playlist-tools button:hover {
-    background: #ffda4b;
-    color: #201743;
-    border-color: #ffda4b;
+.inner-decision strong, .inner-decision legend { color: #ffdc70; }
+.inner-decision p, .inner-decision fieldset { margin-top: .65rem; }
+.inner-decision fieldset { border: 0; min-width: 0; }
+.inner-decision label { display: flex; align-items: baseline; gap: .6rem; padding: .35rem 0; cursor: pointer; }
+.inner-decision input { accent-color: #78e3ce; }
+.inner-decision [role="status"] { font-weight: bold; color: #9bead9; }
+.pressure-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.pressure-controls button {
+    background: #ffe08b; color: #201b38; padding: .6rem .8rem; font: inherit; font-weight: bold;
+    border: 1px solid #ffe08b; border-radius: .4rem; cursor: pointer;
 }
-.table-btn:disabled { opacity: .5; cursor: default; }
-.table-btn:focus-visible, .playlist-tools button:focus-visible { outline: 3px solid #72efed; outline-offset: 3px; }
-.table-controls, .stage-bar, .volume-row, #playlistTracks > div {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .6rem;
+.pressure-controls button:first-child { color: white; background: transparent; }
+.pressure-controls button:disabled { opacity: .55; cursor: default; }
+#encounterCountersContent .quick-status-btn, .moves-list .quick-status-btn {
+    margin: .35rem .15rem; font-size: .94rem; line-height: 1.4; color: white; background: #6a2844;
 }
-.stage-bar { justify-content: space-between; margin-bottom: 12px; }
-.stage-bar h4 { margin: 0; border: 0; padding: 0; }
-.broadcast-panel .panel-header { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
-.broadcast-panel .broadcast-grid { grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr); margin-bottom: 0; }
-.scene-section { grid-column: auto; }
-.broadcast-grid .control-group, .broadcast-grid .broadcast-section { min-width: 0; }
-.scene-display { height: clamp(240px, 34vh, 465px); min-height: 0; }
-.scene-background { background: radial-gradient(ellipse at 50% 95%, #493283, #15112d); }
-.scene-overlay img { max-width: 100%; }
-.scene-overlay:has(.art-name) { height: auto; bottom: 1rem; max-width: 90%; }
-.art-name {
-    background: #211744f0;
-    border: 2px solid #ffda4b;
-    padding: 10px 18px;
-    font-weight: bold;
-    font-size: 1.2rem;
-    color: white;
-    border-radius: 10px;
-    text-align: center;
+#encounterCountersContent .quick-status-btn:hover, .moves-list .quick-status-btn:hover { background: #903157; }
+/* Persistent roll receipts should leave the script tabs and search accessible. */
+body:has(.side-panel:not(.hidden)) .roll-notification {
+    right: 516px;
+    top: calc(var(--mc-header, 0px) + 12px);
+    max-height: calc(100dvh - var(--mc-header, 0px) - var(--mc-dock-space) - 24px);
 }
-.scene-background.solo-title { align-items: flex-start; padding-top: 12px; }
-#musicSelect { margin-bottom: 14px; }
-.send-note, #artNote, .sound-hint, .on-air, .volume-row, .playlist-tools {
-    font-size: 1rem;
-    line-height: 1.45;
-    color: #f2efff;
+@media (max-width:1200px) {
+    body:has(.side-panel:not(.hidden)) .roll-notification {
+        top: auto; right: 8px; bottom: var(--mc-dock-space); max-height: 24dvh;
+    }
+    body:has(.roll-notification) .side-panel { padding-bottom: calc(var(--mc-dock-space) + 26dvh); }
 }
-.send-note { margin: 0 0 14px; overflow-wrap: anywhere; }
-#artNote { color: #ffe575; margin: .25rem 0 .7rem; }
-.sound-hint { margin-top: 12px; font-size: .95rem; }
-.on-air { background: #20183f; border-left: 4px solid #8ceddf; padding: .8rem; margin: .9rem 0; }
-.on-air span { display: block; color: #a1f3e4; }
-.volume-row { margin-top: .5rem; gap: 10px; }
-.volume-row input { accent-color: #ffe363; max-width: 100%; }
-.playlist-tools { margin-top: 1rem; border-top: 1px solid #686080; padding-top: .75rem; }
-.playlist-tools summary { cursor: pointer; font-weight: 700; }
-.playlist-tools button { font-size: .9rem; margin-top: .6rem; }
-.playlist-tools #playlistContainer { max-height: 11rem; overflow: auto; }
-@media (max-width: 960px) {
-    .broadcast-panel .broadcast-grid { grid-template-columns: minmax(0, 1fr); }
-}
+.inner-decision button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.innerspace-counters .inline-counter > div:first-child {color:#fff2c9!important;}
+.innerspace-counters .counter-bubbles-container {flex-wrap:wrap;}
 
+/* The Fallen Icons */
+#chapterSelect { max-width:min(22rem,88vw); }
+.arc-tools,.arc-action,.arc-notes {background:#211d40;border:1px solid #655d83;border-radius:12px;padding:.8rem 1rem;margin:.7rem 0;color:#f8f6ff;font:400 1rem/1.5 system-ui,sans-serif}
+.arc-tools{margin:.4rem .75rem;flex:none}
+.arc-tools[hidden]{display:none}
+.arc-line {display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.arc-line strong,.arc-action strong {color:#ffdf66}
+.arc-go {font:650 .92rem/1.35 system-ui,sans-serif;padding:.65rem .9rem;border:0;border-radius:8px;background:#ffdb4c;color:#20133d;cursor:pointer}
+.arc-go:disabled {color:#e2dff1;background:#484362;cursor:default}
+:is(.arc-tools,.arc-notes,.arc-action) summary{cursor:pointer;color:#96ebde;margin:.35rem 0}
+:is(.arc-tools,.arc-notes,.arc-action) p{margin:.55rem 0}
+.arc-notes label{display:flex;align-items:center;gap:.65rem;cursor:pointer;padding:.4rem 0}
+.arc-notes input{width:1.15rem;height:1.15rem;accent-color:#ffda4b}
+.arc-copy {font:400 1rem/1.65 system-ui,sans-serif;white-space:pre-line;overflow-wrap:anywhere}
+.arc-action .arc-copy{margin:1rem 0}
+.arc-tools:not([hidden])~#scriptContent .script-text {font-size:1rem;overflow-wrap:anywhere}
+.arc-tools:not([hidden])~#scriptContent .arc-section {display:block;font-size:1.04rem;margin:.5rem 0;color:#ffdf66}
+
+#scriptPanel.hidden{display:none}
+#scriptPanel:not(.hidden){width:min(660px,100vw);height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:0;z-index:3200}
+#scriptPanel .panel-header-side{padding:.4rem .85rem;position:static;flex:none}
+#scriptPanelTitle{font-size:1rem;text-transform:none;letter-spacing:0}
+#scriptPanel .panel-search,.reader-nav{display:flex;gap:.35rem;padding:.35rem .65rem;flex:none;align-items:center}
+#scriptPanel :is(.panel-search input,.panel-search select,.panel-search button,.reader-nav button,.tab-btn){
+    padding:.38rem .5rem;margin:0;min-width:0;min-height:34px;width:auto;font:600 .87rem/1.2 system-ui;border-radius:7px;letter-spacing:0;text-transform:none}
+#scriptPanel :is(.panel-search input,.panel-search select){flex:1 1 40%;background:#16142d;color:white;border:1px solid #9185bb}
+#scriptPanel :is(.panel-search button,.reader-nav button){border:1px solid #817aa6;background:#342e57;color:#fff;cursor:pointer}
+#scriptPanel :is(.reader-nav button,.tab-btn):hover{background:#514873;color:white}
+#scriptPanel .tab-btn.active{background:#ffdf70;color:#201938}
+#scriptTabs,.reader-nav{flex:none;flex-wrap:wrap;gap:.24rem;justify-content:center}
+#scriptPanel .arc-tools{margin:0;padding:.2rem .75rem;border-radius:0;max-height:20dvh;overflow:auto;font-size:.88rem}
+#scriptPanel .arc-tools summary{margin:.1rem 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#scriptPanel .arc-go{min-height:32px;padding:.25rem .55rem}
+#scriptPanel #scriptContent{max-height:none;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:.7rem 1rem 3rem;overflow-wrap:anywhere;scroll-behavior:auto}
+#scriptContent .scene-content h2{font-size:1.22rem}
+#scriptContent :is(.scene-content,.script-text,.arc-copy){height:auto;max-height:none;overflow:visible;white-space:pre-line}
+#scriptContent :is(.script-text,.arc-copy) :is(.scene-tag-btn,.quick-status-btn){display:inline;width:auto;padding:.1rem .28rem;margin:0;font:inherit;line-height:1.35;white-space:normal;text-decoration:underline;text-underline-offset:3px}
+#scriptContent .scene-tag-btn.used::after{content:' ✓'}
+#scriptContent .scene-tag-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.reader-notes{padding:1rem;background:#201e3b;color:#fff;border-radius:12px;margin:1rem auto}
+.reader-notes textarea{font:1rem/1.5 system-ui;color:white;background:#121329;padding:.75rem;border:1px solid #948abd;border-radius:8px;width:100%;min-height:110px;margin:.65rem 0}
+body:has(#scriptPanel:not(.hidden)) #spotlightDock{display:none}
+@media(max-height:560px),(max-width:520px){
+ #scriptPanel :is(.tab-btn,.reader-nav button){min-height:30px;font-size:.79rem;padding:.25rem .32rem}
+ #scriptPanel .panel-header-side{padding:2px 8px}
+ #scriptPanel .arc-tools details:not([open]){display:none}
+}
