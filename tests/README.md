@@ -1,5 +1,15 @@
 # Playtest with Firebase on your computer
 
+## Three-player rehearsal after deployment
+
+1. Open the updated MC in your usual browser profile and make a fresh test table. Give the code privately to three players using separate devices or separate browser profiles. Ordinary tabs in one profile can share a login. Keep one sheet per profile.
+2. Have everyone join with a named test hero. Give two heroes the same name. Check for three **Online** labels and distinct suffixes. Spotlight one namesake, request a move from the other and verify who gets each prompt.
+3. Have one player briefly disconnect their device. Wait for **Away**, then ask **All available players (2 of 3)** to roll. Reconnect the third player. Check that no stale request appears and the log still has one entry per roll.
+4. Try the retaliation below while a player has a Juice choice open. Finish pending choices. Have one player use **Save & leave**, reopen the saved character and rejoin. Check for one seat and no extra rolls.
+5. Save the MC session and export the campaign. Change a clock, reload the saved session and check the scene, clocks and chosen outcome. Pause, resume and have players rejoin. Check the roster against the people actually connected.
+
+## Local automated rehearsal
+
 Check out the matching MC and Player releases in sibling folders named `queerz-mc-app` and `queerz-player-app`. Run these commands from the MC folder with Node 22 or 24 and JDK 25. This setup uses Firebase’s demo project mode. You do not need a production login or a project key. The first installation downloads the test tools and database emulator.
 
 ```sh
@@ -10,7 +20,7 @@ npm --prefix tests run rehearse
 
 **Rules** runs allow and deny checks against [the proposed Realtime Database rules](../database.rules.json). The terminal shows permission warnings for the requests that should fail. Look for zero failed tests at the end. The test clears only its local demo database. Run it separately from the browser rehearsal.
 
-**Rehearse** starts local Authentication and Realtime Database emulators and prints a loopback URL. Open that URL in your browser. The automatic rehearsal uses two MC windows and two players. It exercises separate anonymous identities, same-name original characters, targeting, rapid rolls, leaving, switching groups, pausing and resuming.
+**Rehearse** starts local Authentication and Realtime Database emulators and prints a loopback URL. Open that URL in your browser. The automatic rehearsal uses two MC windows and three players. It exercises separate anonymous identities, same-name original characters, targeting, rapid rolls, leaving, switching groups, pausing and resuming.
 
 For a hands-on session, use **Open MC** and **Open Player** at the top of that page. Create a table and paste the code into the player tab. Try a second pair with a different code. Each tab gets a fresh temporary login, so keep an MC tab open to resume its table. Stop the server and emulators with Ctrl+C.
 

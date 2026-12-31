@@ -70,6 +70,7 @@ function makeTable(code, uid) {
     const table = {
         code, uid,
         get syncState() { return state; },
+        get online() { return online; },
         ref(path) { return ref(db, 'tables/' + code + '/' + path); },
         listen(source, next, failed) {
             const feed = { state: 'waiting', start, stop };
@@ -212,7 +213,7 @@ async function pause() {
     pausing = table;
     controls('Pausing…');
     try {
-        await update(table.ref(''), {'mcBroadcast/music':null,'mcBroadcast/players':null, 'mcBroadcast/spotlightedPlayer':null, 'mcBroadcast/spotlightedSessionId':null, desk:null, requests:null, 'info/open':false});
+        await update(table.ref(''), {'mcBroadcast/music':null,'mcBroadcast/players':null, 'mcBroadcast/spotlightedPlayer':null, 'mcBroadcast/spotlightedSessionId':null, desk:null, requests:null, presence:null, 'info/open':false});
         if (table === activeTable) exitTable('Paused for everyone. Use this code to resume.');
     } catch {
         if (table === activeTable) {
@@ -234,6 +235,7 @@ function resumeTab() {
 }
 
 export function tableConnection(uid, connected) {
+    const changed = online !== connected;
     online = connected;
     if (!connected && pending && !activeTable) {
         revision++;
@@ -254,6 +256,7 @@ export function tableConnection(uid, connected) {
         identity = uid;
         if (onChange && isHost) rememberHostCode();
     }
+    if (changed && activeTable) window.dispatchEvent(new Event('tableNetworkChanged'));
     controls();
     resumeTab();
 }

@@ -3200,3 +3200,17 @@ body:has(#scriptPanel:not(.hidden)) #spotlightDock{display:none}
  #scriptPanel .panel-header-side{padding:2px 8px}
  #scriptPanel .arc-tools details:not([open]){display:none}
 }
+
+.spotlight-players .seat-state {
+    display: inline-block;
+    margin-inline: .4rem .25rem;
+    padding: .12rem .4rem;
+    font: 700 .76rem/1.35 system-ui, sans-serif;
+    letter-spacing: .015em;
+    border-radius: 1rem;
+    background: #e1e1ef;
+    color: #252043;
+}
+.spotlight-players .seat-state[hidden] { display: none; }
+.spotlight-players .seat-state[data-state="Online"] { background: #a7f4de; color: #093f39; }
+.spotlight-players .seat-state[data-state="Away"] { background: #ffe097; color: #462407; }

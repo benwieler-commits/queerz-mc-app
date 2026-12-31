@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'queerz-mc-v';
-const CACHE_NAME = CACHE_PREFIX + '2.2.0-r15';
+const CACHE_NAME = CACHE_PREFIX + '2.2.0-r16';
 const urlsToCache = [
   './',
   './index.html',
