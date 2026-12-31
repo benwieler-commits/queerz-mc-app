@@ -1,5 +1,21 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## V14 · Firebase integration for both companions
+
+Use [the matching Player branch](https://github.com/benwieler-commits/queerz-player-app/tree/feat/v14-firebase-companions) and the [Firebase emulator rehearsal](tests/README.md). This branch includes the earlier table-session and V6 changes. It does not depend on the hosted preview. A merge alone does not publish the database rules.
+
+- **Campaign Script** opens The Fallen Icons through The Jester’s Last Laugh. Confirm the outcome in Aftermath, then continue. The first two outcomes select opening 1A through 1I in Chapter 3. Changing an earlier ending clears the affected later chapter progress. Export first if you want to keep both paths.
+- **Request a move** invites a regular roll. Use **Resist** to trigger a separate automatic reaction. Review weaknesses and soft-move tag burns with the affected player.
+- **Undo** asks the same connected sheet to reverse its latest eligible change. Confirm the character and change first. This keeps the dice history and checks for stale requests. Reloading a sheet clears its in-memory undo history.
+- **Downtime** allows one choice per hero. Keep the MC connected to resolve requests and Care. A completed individual activity can be undone while the break is open. Pausing clears current prompts and downtime.
+- **Copy player link** defaults to the Player repository’s GitHub Pages path. Before release, check the published address and change `data-player-url` in index.html for any other host. The table code is shared separately.
+
+### Firebase data and release
+
+Use a fresh code for V14. Existing preview codes do not transfer. Only the owner can edit `desk`. Each member reads just their own delivery at `desk/to/{uid}`. Player downtime requests go through `requests/{uid}`. The MC app validates them and publishes results in a transaction. Public broadcasts carry the scene, audio and spotlight. An eligible roll accepts one follow-up resolution without changing its dice.
+
+Both clients must use matching Firebase settings. Back up existing data and rules and compare [the proposed rules](database.rules.json) with deployed rules before any cutover. The automatic rehearsal uses loopback emulators. Production authentication, device testing and publishing are separate steps.
+
 ## 2.2.0 · Host separate tables
 
 1. Choose **Create table**. Each new table starts with a clean roster, campaign progress and dice log. Choose the campaign and scene for this group.
@@ -39,49 +55,20 @@ Use the matching Player Companion branch for the [local multiplayer rehearsal](t
 - The roster uses Firebase identity and the selected character ID. A short suffix distinguishes identical names. Player-supplied tags are shown separately from the tags the MC controls.
 - The MC applies partial updates to the existing scene. The two roll views share the same ten most recent results per view. The underlying event list is retained in Firebase.
 - The script and Inner Space panel use the chapter's clock limits. Select the final outcome in Aftermath. Danny's partial outcome records the Chapter 2 Variation B handoff. Only the bundled chapters are playable here.
-- Named saves and JSON exports include campaign, selected script tab, choices, clocks, encounter, downtime and player history. Loading one restores the MC's local state. Use Broadcast All to send the restored roster and downtime with the currently selected scene.
+- Named saves and JSON exports include campaign, selected script tab, choices, clocks, encounter, downtime and player history. Loading one restores the MC's local state. Use Broadcast All to send the restored roster and selected scene. Manage live downtime separately.
 
 ### Release checklist
 
-- Coordinate this build with [Player 2.2](https://github.com/benwieler-commits/queerz-player-app/tree/dev/2.2.0-table-sessions). An app merge does not update Firebase rules.
+- Coordinate this build with [Player 2.2](https://github.com/benwieler-commits/queerz-player-app/tree/feat/v14-firebase-companions). An app merge does not update Firebase rules.
 - Before switching, export sheets and campaign progress and back up current rules and data. Review [database.rules.json](database.rules.json) against any other apps using that project. It is a complete, default-deny ruleset for these apps. A permissive parent rule would grant access regardless of child restrictions.
 - The rules use anonymous Firebase Authentication. Under `tables/{code}`, the MC owns the broadcast and cloud campaigns. Members write their own summary and append their own rolls. Full backups stay at `users/{uid}`. A code is an invitation. Create a fresh table if a code is shared beyond your group.
 - Test both builds together on a separate Firebase project or the local emulators first. Verify joins, roll delivery, pause and rejoin from two player devices. For the live cutover, stop play and coordinate the rules and both app releases. Refresh both installed apps before creating a new table.
 - These rules disable the old shared paths. 2.1 clients will lose live synchronization after the cutover. Existing records remain in place. There is no automatic assignment of legacy data to a group. To continue an older local campaign, export it in standalone mode and use **Import Campaign** in the intended table. Check the roster before broadcasting.
 - For rollback, restore the backed-up rules and matching app versions together. Keep new table data separate.
 
-This package is prepared for static hosting (GitHub Pages / Netlify / Cloudflare Pages).  
-It replaces Google Drive links with local relative paths (placeholders). You should add your real media files into the `images/` and `music/` folders before deploying.
+## Static hosting
 
-## Included structure
-```
-queerz_deploy_package/
-├─ index.html
-├─ scripts/
-│  └─ app.js
-├─ styles.css (if present)
-├─ images/
-│  ├─ characters/
-│  │  └─ <character>.png   (place your character images here)
-│  └─ locations/
-│     └─ <location>.jpg
-└─ music/
-   ├─ locations/
-   ├─ boss-battles/
-   └─ emotional-themes/
-```
-
-## What I changed
-- Replaced Google Drive image/audio links inside `app.js` and `index.html` with **relative paths**:
-  - Character images → `images/characters/<key>.png`
-  - Location images → `images/locations/<key>.jpg`
-  - Music tracks → `music/<folder>/<sanitized-option-text>.mp3`
-- The JS file was moved to `scripts/app.js` in this package. `index.html` references should already match the relative paths; verify script src if needed.
-
-## Before deployment: add your real media files
-1. Put all character portraits into `images/characters/` (filenames must match the keys used, e.g. `mama-jay.png`).
-2. Put location images into `images/locations/` (e.g. `cafe-greenwich.jpg`).
-3. Place your `.mp3` files into the corresponding `music/` subfolders. Use the option text as a filename (sanitized) or update `index.html` accordingly.
+Keep `index.html`, `app.js`, the other modules and styles, the manifest and service worker together at the root. Include `shared/`, `campaigns/`, `images/`, `music/` and `icons/`. Campaign JSON is public when deployed. The bundled campaigns reference media in the MC repository. Test the image and audio URLs separately on the target host.
 
 ## Step-by-step: Deploy to GitHub Pages (beginner-friendly)
 1. Create a free GitHub account (https://github.com) if you don't have one.
@@ -124,8 +111,3 @@ Instead of opening `index.html` via `file://`, run a local server:
   Visit `http://localhost:5500/index.html`
 - Or from VS Code, install the Live Server extension and press "Go Live".
 
-## Notes on Discord embedding
-- Discord’s browser view will fetch the page over HTTPS. Ensure the hosting URL is HTTPS (GitHub Pages, Netlify, Cloudflare Pages are HTTPS by default).
-- CORS: because assets are served from the same origin, CORS will not block images/audio.
-
-If you'd like, I can add small placeholder PNG/MP3 files so the app displays media out-of-the-box. Tell me which you prefer.

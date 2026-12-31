@@ -1,6 +1,6 @@
 # Playtest with Firebase on your computer
 
-Check out the matching 2.2 branches in sibling folders named `queerz-mc-app` and `queerz-player-app`. Run these commands from the MC folder with Node 22 or 24 and JDK 25. This setup uses Firebase’s demo project mode. You do not need a production login or a project key. The first installation downloads the test tools and database emulator.
+Check out the matching `feat/v14-firebase-companions` branches in sibling folders named `queerz-mc-app` and `queerz-player-app`. Run these commands from the MC folder with Node 22 or 24 and JDK 25. This setup uses Firebase’s demo project mode. You do not need a production login or a project key. The first installation downloads the test tools and database emulator.
 
 ```sh
 npm --prefix tests install --ignore-scripts
@@ -22,7 +22,7 @@ Connect two named characters. Open **Campaign Script**, scroll into a scene and 
 
 With a named player connected, roll Strike a Pose. Leave the Juice window open on a hit. In the MC's **Player Tags** panel, choose that character under **Request a move**. Enter Cornered at tier 2 and trigger automatic Resist. No player input is required. Confirm the outcome once, then finish the original Juice choices. Try the same procedure with a different player in the spotlight. Test an ordinary request and use **Share what changed** to describe what happened.
 
-The emulator run exercises automatic and invited moves, separate and group targets, pending and cancelled effects, tier-one reduction, a miss without escalation, and keeping a Juice draft open. The in-memory run also checks notebook export, privacy of shared summaries and the minimum Clue award.
+The emulator run also checks two concurrent training choices and a correction that reopens just one choice. It exercises automatic and invited moves, separate and group targets, pending and cancelled effects, tier-one reduction, a miss without escalation, and keeping a Juice draft open. The in-memory run also checks notebook export, privacy of shared summaries and the minimum Clue award.
 
 ## What stays local
 
@@ -30,10 +30,11 @@ The server substitutes a demo configuration in memory, uses the same Firebase we
 
 ## Additional checks without Firebase
 
-The following commands need only Node. Open the printed URL for the second command.
+Run with Node 24 in the MC folder, with the complete media directories present. The permission suite runs separately via the rules command above. Open the printed URL for the second command.
 
 ```sh
-node --test tests/cache.test.mjs
+node --test tests/*.test.mjs
+node --test ../queerz-player-app/tests/*.test.mjs
 node tests/serve.mjs
 ```
 

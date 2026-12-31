@@ -55,8 +55,21 @@ copyFile('firebase-config.js', path.join(wwwDir, 'firebase-config.js'));
 copyFile('table-session.js', path.join(wwwDir, 'table-session.js'));
 copyFile('firebase-broadcast.js', path.join(wwwDir, 'firebase-broadcast.js'));
 copyFile('campaign-manager-mc.js', path.join(wwwDir, 'campaign-manager-mc.js'));
+copyFile('quick-awards.js', path.join(wwwDir, 'quick-awards.js'));
+copyFile('music-cue.js', path.join(wwwDir, 'music-cue.js'));
+copyFile('sound.js', path.join(wwwDir, 'sound.js'));
+copyFile('stage.js', path.join(wwwDir, 'stage.js'));
 
 console.log('\nCopying directories...');
+copyFile('arc.js', path.join(wwwDir, 'arc.js'));
+copyFile('dashboard.js', path.join(wwwDir, 'dashboard.js'));
+copyFile('desk.js', path.join(wwwDir, 'desk.js'));
+copyFile('downtime.js', path.join(wwwDir, 'downtime.js'));
+copyFile('encounters.js', path.join(wwwDir, 'encounters.js'));
+copyFile('round.js', path.join(wwwDir, 'round.js'));
+copyFile('rulings.js', path.join(wwwDir, 'rulings.js'));
+copyFile('weakness.js', path.join(wwwDir, 'weakness.js'));
+copyDir('shared', path.join(wwwDir, 'shared'));
 // Copy directories
 copyDir('icons', path.join(wwwDir, 'icons'));
 copyDir('campaigns', path.join(wwwDir, 'campaigns'));

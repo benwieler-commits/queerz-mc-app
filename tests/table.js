@@ -17,7 +17,7 @@ async function client(app, uid) {
     const w = frame.contentWindow;
     const el = selector => w.document.querySelector(selector);
     for (let i = 0; i < 60; i++) {
-        if (w.currentUserId && (app === 'mc' ? el('#campaignSelect').options.length > 1 : w.characterData)) break;
+        if (w.currentUserId && (app === 'mc' ? el('#arcTools') && el('#campaignSelect').options.length > 1 : w.characterData)) break;
         await wait(40);
     }
     if (errors.length || !w.currentUserId) throw Error('Loading ' + app + ': ' + errors.join(', '));
@@ -55,7 +55,7 @@ async function run() {
     const mc = await client('mc', 'director');
     const a = await client('player', 'uid-one');
     const b = await client('player', 'uid-two');
-    check(!code(mc) && !code(a) && !bus.paths.length && bus.reads.every(p => p === '.info/connected'),
+    check(!code(mc) && !code(a) && !bus.paths.length && bus.reads.every(p => p === '.info/connected' || p === '.info/serverTimeOffset'),
         'Opening either app stays local and never reads a shared table');
     const room = await host(mc);
     await join(a, room.toLowerCase());
@@ -112,8 +112,10 @@ async function run() {
     b.edit('#characterName', name);
     b.click('#sendToMcBtn');
     await wait(30);
+    mc.click('#playerOverviewBtn');
     check(mc.w.players.length === 2 && mc.el('#playerOverviewContent').textContent.includes('Between stations') &&
         !('notes' in bus.data.tables[room].playerCharacters['uid-one']), 'Same-name players retain separate identities and private notes');
+    mc.click('#closePlayerOverviewBtn');
     a.click('#juiceUp');
     a.click('#spendJuiceBtn');
     a.edit('#newStatusName', 'Ready');
@@ -125,7 +127,35 @@ async function run() {
     mc.edit('#campaignSelect', mc.el('#campaignSelect').options[2].value, 'change');
     for (const field of ['environmentSelect','musicSelect','npcSelect']) mc.el('#' + field).selectedIndex = 1;
     await mc.w.broadcastToPlayers();
+    await wait(35);
     check(a.el('#sceneInfo').textContent.includes('Café Greenwich') && a.w.plays === 1, 'Player-created status does not block a scene');
+    check(!a.el('#showScene').hidden && !a.el('#sceneAlert').hidden, 'Player receives broadcast toast and View scene trigger');
+    a.click('#showScene');
+    check(a.el('#stageView').open && a.el('#stageTitle').textContent.includes('Café Greenwich'), 'View scene opens full stage modal');
+    a.click('#closeStage');
+    const cueBeforeSceneOnly = bus.data.tables[room].mcBroadcast.music.id;
+    mc.el('#environmentSelect').selectedIndex = 2;
+    mc.click('#sendScene');
+    await wait(35);
+    check(bus.data.tables[room].mcBroadcast.music.id === cueBeforeSceneOnly && a.w.plays === 1 &&
+        a.el('#sceneInfo').textContent.includes('Theater District'),
+        'Send scene only updates location without restarting or stopping table music');
+    mc.click('#pauseMusicBtn');
+    await wait(35);
+    check(bus.data.tables[room].mcBroadcast.music.isPlaying === false && a.el('#musicInfo').textContent.includes('Paused by MC'),
+        'MC Pause updates table music state for players');
+    mc.click('#playMusicBtn');
+    await wait(35);
+    check(bus.data.tables[room].mcBroadcast.music.isPlaying === true && a.w.plays === 2,
+        'MC Resume restarts playback from the paused cue');
+    mc.el('#environmentSelect').selectedIndex = 1;
+    mc.click('#sendScene');
+    await wait(35);
+    mc.click('#spotlightPlayers .player-btn');
+    check(mc.el('#playerTagsContainer').textContent.includes("Jester") &&
+        !mc.el('#playerTagsContainer').textContent.includes('Jade Exchange Flyer'),
+        'Quick-award story tags stay scoped to the selected campaign');
+    mc.click('#spotlightPlayers .player-btn');
     const dock = mc.el('#spotlightDock');
     // Browser frames and resize notifications may be throttled in inactive tabs.
     const waitForLayout = async ready => {
@@ -194,22 +224,25 @@ async function run() {
     mc.w.frameElement.width = 1300;
     mc.click('#spotlightPlayers .player-btn');
     mc.w.addTag('status', 'Shaken (-2 Ongoing)');
-    await mc.w.toggleDowntime();
+    mc.click('#downtimeBtn');await wait(60);
+    mc.el('dialog[open]')?.close();
     check(a.w.characterData.currentStatuses.length === 2 && !b.w.characterData.currentStatuses.length &&
         a.el('#playerSpotlight').textContent.includes('(you)') && !b.el('#playerSpotlight').textContent.includes('(you)'),
         'Targeting uses the right player and preserves local tags');
     const late = await client('player', 'newcomer');
+    late.edit('#characterName','New arrival');
     await join(late, room);
+    await wait(35);
     check(late.el('#sceneInfo').textContent === a.el('#sceneInfo').textContent &&
         late.el('#spotlightInfo').textContent.includes('Mama Jay') && late.w.characterData.downtimeUnlocked &&
-        late.el('#playerSpotlight').textContent.includes(name) && a.w.plays === 1,
-        'Late join restores scene, NPC, spotlight and downtime without restarting audio');
-    late.close();
+        late.el('#playerSpotlight').textContent.includes(name) && a.w.plays === 2 && late.w.plays === 1,
+        'Late join restores scene, NPC, spotlight, music and downtime without restarting audio');
+    late.click('#leaveTable');await wait(40);late.close();
     a.click('#sendToMcBtn');
     await wait(20);
     check(mc.w.players[0].playerTags.status.length === 1 && mc.w.players[0].tags.status.length === 1,
         'Repeated snapshots do not duplicate or echo statuses');
-    mc.w.removeTagAt('status', 0);
+    mc.w.removeTagAt('status', 0);await wait(35);
     check(a.w.characterData.currentStatuses.length === 1, 'Clearing empty MC tags leaves a player tag intact');
     a.w.Math.random = () => 0.4;
     a.click('[data-move="resist"]');
@@ -227,9 +260,9 @@ async function run() {
     mc.close();
     await wait(60);
     const reopened = await client('mc','director');
-    await wait(35);
+    for (let i=0; i<100 && code(reopened)!==room; i++) await wait(25);
     check(code(reopened) === room, 'An MC reload resumes the same open table in this tab');
-    check(reopened.el('#downtimeBtn').textContent.includes('End Downtime'), 'MC reload retains downtime');
+    check(reopened.el('#downtimeBtn').classList.contains('active'), 'MC reload retains downtime');
     check(reopened.w.recentRolls.length === 3 && !reopened.el('.roll-notification'), 'An MC reload does not replay old prompts');
     const tab = (c, name) => [...c.w.document.querySelectorAll('#scriptTabs .tab-btn')]
         .find(button => button.textContent === name).click();
@@ -241,7 +274,7 @@ async function run() {
         'The MC panel and script agree at 3 of 6');
     const ticks = reopened.w.document.querySelectorAll('.counter-bubble[data-counter="proveYourWorth"]');
     ticks[4].click();
-    check(ticks.length === 5 && reopened.el('.outcome-title').textContent.includes('PARTIAL SUCCESS'),
+    check(ticks.length === 5 && reopened.el('.outcome strong').textContent.includes('Partial · Danny'),
         'The opposing clock at 5 offers partial success');
     tab(reopened, 'Aftermath');
     reopened.click('[name="aftermath-outcome"][value="partial"]');
@@ -266,7 +299,7 @@ async function run() {
     check(b.w.document.body.lastElementChild.textContent.includes('Could not send'),
         'A rejected sheet write never reports success');
     b.w.deny = false;
-    a.click('#cancelSlayUpgradesBtn');
+    a.el('#slayUpgradesModal').close();
     a.click('#cloudSyncToggle');
     a.edit('#houseName', 'The Night Line');
     await wait(1120);
@@ -349,6 +382,12 @@ async function run() {
     a.click('#theme0 .weakness-input');
     a.click('[data-move="resist"]');
     a.w.Math.random = () => 0.99;
+    a.click('#rollBtn');
+    await wait(45);
+    check(a.el('#rollBtn').disabled && reopened.el('#weak-inbox button'), 'A weakness waits for the MC');
+    reopened.click('#weak-inbox button');
+    reopened.click('dialog[aria-label="Weakness ruling"] .gold');
+    await wait(60);
     a.click('#rollBtn');
     check(a.w.characterData.themes[0].growth === 1 && a.w.characterData.lastRoll.total === 11,
         'A weakness earns Growth on a successful roll');
@@ -474,15 +513,21 @@ async function testJuice() {
     check(sheet.lastRoll.juiceGained === 2 && !p.el('#specialUpgrades').hidden && p.el('#statusPurchase').hidden,
         'Love Is Versatile is conditional and only affects story tags');
     finish();
-    p.click('#downtimePrepareBtn');
+    p.edit('#characterName','Solo hero');
+    const activity = async (kind) => {
+        p.click('#restOpen');
+        p.click('dialog[open] [data-kind="'+kind+'"]');
+        if (kind==='deepen') p.edit('dialog[open] select','2','change');
+        [...p.w.document.querySelectorAll('dialog[open] button')].find(n=>n.textContent==='Apply activity').click();
+        await wait(55);
+    };
+    await activity('prepare');
     check(p.el('#modalJuiceCount').textContent === '3' && p.el('#specialUpgrades').hidden, 'Preparation has its own three-point budget');
     p.edit('#newStatusName', 'Determined');
     p.edit('#statusTier', '3');
     p.click('#createStatusBtn');
     finish();
-    p.click('#downtimeDeepenBtn');
-    p.edit('#deepenCluesSlider','2');
-    p.click('#confirmDeepenBtn');
+    await activity('deepen');
     check(sheet.clues === 2 && p.el('#modalJuiceCount').textContent === '1' && p.el('#storyPurchase').hidden,
         'Deepen Relationship splits three points and opens relationship status spending');
     finish();
@@ -598,13 +643,25 @@ async function separateTables(first, original, a, b) {
         !first.w.players.find(p => p.sessionId === 'guest').rolls.length,
         'Late callbacks and old roll details stay out after a player switches tables');
     await wait(510);
-    check(guest.el('#slayUpgradesModal').classList.contains('hidden') &&
+    check(!guest.el('#slayUpgradesModal')?.open &&
         !bus.data.tables[original].playerCharacters.guest.lastRoll, 'Old move dialogs and summaries cannot follow a switch');
     const alone = await client('player','solo');
     alone.edit('#characterName','Independent');
     await join(alone, second);
-    await other.w.toggleDowntime();
+    other.click('#downtimeBtn');await wait(60);other.el('dialog[open]')?.close();
     check(alone.w.characterData.downtimeUnlocked, 'Second MC can control its own downtime');
+    other.el('#musicSelect').selectedIndex = 1;
+    other.click('#playMusicBtn');
+    await wait(35);
+    check(!!bus.data.tables[second].mcBroadcast.music && !alone.el('#soundPanel').hidden,
+        'Play for table starts music on the second table without affecting the first');
+    other.click('#stopMusicBtn');
+    await wait(35);
+    check(!bus.data.tables[second].mcBroadcast.music && alone.el('#soundPanel').hidden,
+        'Stop silences table music and hides the player sound panel');
+    other.el('#musicSelect').selectedIndex = 1;
+    other.click('#playMusicBtn');
+    await wait(35);
     other.w.deny = true;
     other.click('#pauseTable');
     await wait(35);
@@ -614,14 +671,16 @@ async function separateTables(first, original, a, b) {
     other.click('#pauseTable');
     await wait(35);
     check(!code(other) && !code(alone) && !alone.w.characterData.downtimeUnlocked &&
-        code(a) === original && a.w.characterData.downtimeUnlocked, 'Pause disconnects only the intended group');
+        !bus.data.tables[second].mcBroadcast.music &&
+        code(a) === original && a.w.characterData.downtimeUnlocked, 'Pause disconnects only the intended group and silences its music');
     await join(alone, second);
     check(!code(alone), 'Paused tables reject new joins');
     await join(other, second);
     await join(alone, second);
     check(code(other) === second && code(alone) === second && alone.el('#sceneInfo').textContent === 'Wrong table' &&
+        !bus.data.tables[second].mcBroadcast.music &&
         other.w.recentRolls.length === 3 && other.w.recentRolls.filter(r => r.automatic).length === 1,
-        'The original MC resumes with both actions and exactly one automatic reaction');
+        'The original MC resumes with both actions, silent music and exactly one automatic reaction');
     alone.click('#leaveTable');
     const hold = c => {
         let release;
@@ -666,7 +725,7 @@ async function separateTables(first, original, a, b) {
     await join(first, original);
     check(first.el('#sessionList h4') && first.el('#campaignSelect').value && first.w.players.length === 3 &&
         first.w.recentRolls.length === 10, 'Returning restores only that table’s saves and roster');
-    check([...bus.reads, ...bus.paths].every(path => path === '.info/connected' ||
+    check([...bus.reads, ...bus.paths].every(path => path === '.info/connected' || path === '.info/serverTimeOffset' ||
         path.startsWith('users/') || /^tables\/[A-HJ-NP-Z2-9]{16}\//.test(path)),
         'No app uses global campaign, roster, broadcast or roll paths');
 }

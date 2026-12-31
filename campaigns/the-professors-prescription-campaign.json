@@ -1,0 +1,894 @@
+{
+  "id": "the-professors-prescription-ch2",
+  "name": "The Professor's Prescription",
+  "description": "Investigate the Cognitive Wellness Center and the research beneath its promises. What does Pierce stand to lose if he admits he was wrong?",
+  "theme": "Authority and approval",
+  "arc": "The Fallen Icons",
+  "currentChapter": 2,
+  "chapters": [
+    {
+      "number": 2,
+      "name": "The Professor's Prescription",
+      "overview": "Investigate the Cognitive Wellness Center and the research beneath its promises. What does Pierce stand to lose if he admits he was wrong?",
+      "scenes": [
+        {
+          "number": 1,
+          "name": "Café Greenwich - One Week Later",
+          "location": "cafe-greenwich",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "danny-carbone",
+            "mama-jay"
+          ],
+          "content": "Danny sits more comfortably now at his corner table, though he still flinches slightly when new customers enter.\nHis notebook lies open, filled with material that finds humor in shared struggles rather than individual failings.\nThe morning light catches the reading glasses that replaced his Star of Ignorance, making him look more like a college professor than a hardened comedian.\n\nRead to Players: \"The morning routine at Café Greenwich has a new rhythm now. Danny's become an unlikely regular, workshopping gentler material with anyone willing to listen. But this morning, something's different.\nHis phone buzzes insistently, and with each message, his expression grows more troubled.\n\nMama Jay notices first, the way she notices everything that matters. 'Sugar, you look like someone walked over your grave. What's got you spooked?'\"\n\nDanny's Information: \"It's... it's messages from the Ignorant Seven. Well, what's left of them. This Dr. Pierce character - he's been reaching out to my old contacts, the other 'cancelled' folks they recruited. But his approach is different than theirs was with me.\"\n\nHe shows his phone - clinical, professional messages with psychological terminology.\n\n\"He's not appealing to anger or nostalgia. He's offering 'evidence-based solutions to cultural degeneracy.' Making it sound scientific, respectable. And some of the people responding... they're not angry burnouts like I was. They're academics, professionals, people who think they're being logical.\"\n\nStory Tags Gained:\n\n\"Danny's Network\"-2 (ongoing) - Access to Pierce's recruitment targets\n\"Understanding the Seven's Methods\" (ongoing) - Insight into their varied approaches\n\n\"Academic Threat Rising\"-1 (ongoing) - Pierce is building intellectual credibility",
+          "tags": [
+            "Danny's Network",
+            "Understanding the Seven's Methods",
+            "Academic Threat Rising"
+          ],
+          "mcGuide": {
+            "pacingTips": "Let the witness reveal how the threat has changed. Follow the lead to Metropolitan University.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask whose story the team needs to hear first."
+              }
+            ],
+            "importantNPCNotes": "Let the previous ending decide who makes contact. Give the group a lead to the campus."
+          }
+        },
+        {
+          "number": 2,
+          "name": "The University Campus",
+          "location": "metropolitan-university",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "professor-elena-vasquez",
+            "riley-chen",
+            "marcus-torres"
+          ],
+          "content": "Environment: Metropolitan University\nMetropolitan University sprawls across several city blocks like an academic village that grew too fast and lost its way. Gothic revival buildings stand shoulder-to-shoulder with brutalist concrete structures from the 60s, while gleaming modern facilities showcase the school's attempt to stay relevant. Students hurry between classes with the universal look of people carrying too much debt and too many dreams.\n\nBut there's something else in the air today - a tension that goes beyond normal academic stress. Clusters of students huddle around posted flyers, their conversations carrying words like \"correction,\" \"therapy,\" and\n\"voluntary compliance.\"\n\nEnvironmental Tags:\n\n\"Academic Authority\"-2 (ongoing) - Institutional power and credibility\n\"Divided Campus\" (ongoing) - Some support Pierce, others are concerned\n\n\"Young Minds at Stake\"-3 (ongoing) - Vulnerable population being targeted\n\"Bureaucratic Maze\" (environmental) - Complex systems and procedures\n\nInvestigation Opportunities\nGET A CLUE Options:\n\n1. Concerned Students\nClue 1: \"Professor Pierce started this 'Cognitive Wellness Initiative' last month. Says he's helping students overcome 'maladaptive thinking patterns' about gender and sexuality.\"\n\nClue 2: \"My roommate went to one of his sessions after struggling with coming out. Came back talking about 'biological realities' and 'social contagion theory.'\"\n\nClue 3: \"He's not technically doing conversion therapy - he's too smart for that. He calls it 'evidence-based identity counseling' and has all these studies to back it up.\"\n2. Faculty Members (Whispered Conversations)\nClue 1: \"Pierce has been publishing prolifically lately, but his methodology is... questionable. He cherry-picks data to support predetermined conclusions.\"\nClue 2: \"The administration loves him because his 'interventions' reduce 'disciplinary incidents' -translation: LGBTQ+ students stop causing 'problems' like requesting inclusive housing or protesting discrimination.\"\n\nClue 3: \"He's been in contact with some controversial figures - that comedian who's been causing trouble downtown, and supposedly others. Building some kind of network.\"\n\n3. Campus Counselors (If approached carefully)\nClue 1: \"We're seeing students who went through Pierce's program. They're not 'cured' - they're traumatized and confused about their own identities.\"\nClue 2: \"He's using legitimate psychological techniques but twisting them. Takes real research about resilience and uses it to justify suppression.\"\nClue 3: \"There's a whole floor of the Psychology building that's been converted to his 'research center.' None of the other faculty are allowed access.\"\n\nKey NPCs\nPROFESSOR ELENA VASQUEZ (Psychology Department, Pierce's Colleague)\n\nMotivation: Protect her students and academic integrity\n\nInformation: Has been documenting Pierce's methodological flaws, knows about his funding sources\nPersonality: Brilliant but cautious, speaks in measured academic tones but with underlying passion\n\nKey Quote: \"Jeremiah started as a good researcher who genuinely wanted to help people. But somewhere along the way, being right became more important than being helpful.\"\n\nRILEY CHEN (Graduate Student, Former Pierce Protégé)\n\nMotivation: Expose what Pierce really does behind closed doors\n\nInformation: Has recordings and documents from inside Pierce's program\n\nPersonality: Nervous but determined, speaks quickly when passionate about something\n\nKey Quote: \"I thought I was helping him help people. But we weren't treating patients - we were manufacturing compliance.\"\n\nMARCUS TORRES (Student, Pierce's \"Success Story\")\n\nMotivation: Desperately wants to believe Pierce helped him\n\nInformation: Still struggling with his identity but afraid to admit the \"treatment\" failed\nPersonality: Polite, controlled, but shows cracks under pressure\nKey Quote: \"Dr. Pierce taught me to think rationally about my... urges. I'm much more stable now.\"\n[clearly not stable]",
+          "tags": [
+            "Academic Authority",
+            "Divided Campus",
+            "Young Minds at Stake",
+            "Bureaucratic Maze"
+          ],
+          "mcGuide": {
+            "pacingTips": "Offer a student, a faculty contact or a paper trail. Let players choose their route.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask Riley which students stopped coming to class."
+              }
+            ],
+            "importantNPCNotes": "Let Vasquez explain the official line and a student describe the cost."
+          }
+        },
+        {
+          "number": 3,
+          "name": "The Psychology Building",
+          "location": "cognitive-wellness-center",
+          "music": [
+            "ominous-quiet-1"
+          ],
+          "npcs": [
+            "dr-jeremiah-pierce",
+            "lost-boys"
+          ],
+          "content": "Environment: Cognitive Wellness Center (5th Floor)\nThe fifth floor of the Psychology building has been transformed into something that feels more like a medical facility than an academic space. Sterile white walls display charts about \"healthy cognitive patterns\" and\n\"adaptive behavioral responses.\" The smell of industrial disinfectant can't quite mask something else - the psychological equivalent of fear sweat.\n\nReception areas feature comfortable chairs arranged to face a large screen cycling through slides about\n\"evidence-based living\" and \"biological realities of human psychology.\" Students sit in these chairs with the particular stillness of people trying very hard to appear normal.\n\nEnvironmental Tags:\n\n\"Clinical Authority\"-3 (ongoing) - Medical/scientific atmosphere enhances Pierce's credibility\n\n\"Surveillance State\" (ongoing) - Cameras and observation everywhere\n\"Enforced Calm\"-2 (ongoing) - Artificial peace that masks underlying tension\n\n\"Academic Respectability\" (ongoing) - Legitimate research mixed with harmful application\n\nMeeting Dr. Pierce\nHow the Encounter Begins: If PCs are investigating openly, Pierce will invite them to his office. If they're sneaking around, he'll catch them with disturbing competence.\n\nDr. Pierce's Office Environment: Pierce's office is a masterclass in academic intimidation. Floor-to-ceiling bookshelves display thousands of psychology texts, while his walls showcase degrees, awards, and photos with prominent academics. A large desk dominates the room, its surface perfectly organized with neat stacks of research papers and a nameplate that reads \"Dr. J. Pierce, Ph.D., Licensed Clinical Psychologist.\"\n\nBut there's something unsettling about the perfection - like a museum exhibit of what an important person's office should look like, rather than a space where actual thinking happens.\n\nPierce's Introduction Speech\nPierce stands as you enter, his posture professionally perfect. He's younger than you expected - maybe early 40s - with the kind of carefully maintained appearance that suggests deep insecurity about aging. His smile never reaches his eyes.\n\n\"Ah, you must be the 'Queerz' I've been hearing about. I've been hoping we'd have a chance to talk.\nYour... intervention... with Mr. Carbone was quite illuminating from a psychological perspective.\n\nYou see, I've made a career of studying maladaptive behavioral patterns and the most effective methods for correcting them. Your approach with Daniel was well-intentioned, I'm sure, but ultimately it failed to address the underlying cognitive errors that created his antisocial behavior.\n\nI represent a more scientific approach. Evidence-based. Sustainable. I don't rely on emotional manipulation or supernatural claims about 'Rainbow Empathy.' I use proven psychological techniques to help people align their self-perception with biological and social realities.\"\n\nHe gestures to charts showing brain scans and behavioral modification data.\n\n\"Would you be interested in participating in a study? I'd love to document how your... unique...\nneurological patterns respond to proper therapeutic intervention.\"\n\nStory Tags Available from This Encounter:\n\"Pierce's Clinical Detachment\"-2 (ongoing) - He sees people as case studies, not individuals\n\n\"Scientific Credibility\"-3 (ongoing) - His approach sounds legitimate to many people\n\n\"Sees PCs as Test Subjects\" (ongoing) - You're not opponents to him, you're data\n\n\"Underlying Insecurity\"-1 (temporary) - Brief glimpses of the man behind the facade\n\nOptional Early Encounter: The Lost Boys Intervention\nTrigger: PCs investigate too openly or refuse Pierce's \"study\" invitation\n\nEnvironment: University Commons - Afternoon\nThe student commons usually buzzes with the chaotic energy of young adults figuring out who they want to become. But today, that energy feels directed, channeled. Groups of male students move through the space with unusual coordination, approaching other students with clipboards and pamphlets.\n\nThese are Pierce's \"Lost Boys\" - young men who found purpose and identity through his program. They're not brainwashed zombies like Danny's Tough Crowd; they're true believers who genuinely think they're helping people.\n\nLost Boys Leader - TYLER BRETT Former student activist turned Pierce convert. Still has the passion of his activist days, but now it's directed toward \"helping\" people accept \"reality.\"\nTyler's Approach: \"Excuse me, but I noticed you asking questions about Dr. Pierce's work. I just wanted to let you know that I was a lot like you once - confused about identity, thinking that feelings mattered more than facts. Dr. Pierce helped me understand the difference between who I thought I was and who I actually am, biologically speaking.\"\n\nHe gestures to his companions, who begin forming a loose circle.\n\n\"We'd love to help you the same way. It's really liberating to stop fighting against your own nature and just...\naccept what's real.\"\n\nCombat Encounter: Lost Boys Collective\nLost Boys Stats:\n\nSize Factor: 1 (2-3 for larger groups)\n\nIgnorance Profile: \"Intellectual\" (same as Pierce)\n\nIgnorance Limit: 4 (collective), 2 (individual)\n\nCustom Moves:\n\nTRUE BELIEVERS: Lost Boys start with convinced-2 status\nPEER PRESSURE: Can attempt to convert bystanders by giving them questioning-their-identity-1\n\nACADEMIC BACKING: All their arguments are supported by \"research\" - resistant to emotional counter-arguments\n\nSoft Moves:\n\nQuote statistics about \"gender dysphoria recovery rates\"\nOffer pamphlets about \"biological realities\"\n\nShare personal testimonies about being \"cured\"\nForm study groups to \"examine the evidence together\"\n\nHard Moves:\n\nIntervention Tactics: Surround a PC and begin \"therapeutic conversation\" (overwhelmed-by-logic-2)\n\nPeer Support Network: Other students begin questioning the PC's \"lifestyle choices\" (socially-isolated-1)\n\nEvidence Bombardment: Flood PC with cherry-picked studies (confused-about-identity-3)\n\nConcerned Friends: Attempt to separate PCs from each other \"for individual treatment\"\n\nSpecial Tag Generation:\nIf PCs defeat Lost Boys without violence: \"Showed Compassion to Misguided Youth\" (ongoing)\nIf PCs use violence: \"Attacked Students\" (ongoing, creates campus PR problems)\n\nIf PCs successfully deprogram any Lost Boys: \"Proof Pierce's Methods Can Be Reversed\"-2 (ongoing)",
+          "tags": [
+            "Clinical Authority",
+            "Surveillance State",
+            "Enforced Calm",
+            "Academic Respectability",
+            "Pierce's Clinical Detachment",
+            "Scientific Credibility",
+            "Sees PCs as Test Subjects",
+            "Underlying Insecurity",
+            "Showed Compassion to Misguided Youth",
+            "Attacked Students",
+            "Proof Pierce’s Methods Can Be Reversed",
+            "Proof Pierce's Methods Can Be Reversed"
+          ],
+          "mcGuide": {
+            "pacingTips": "Use the Commons intervention only if it fits the investigation. Track the students as a collective.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Trace one student’s path through intake."
+              }
+            ],
+            "importantNPCNotes": "Give a Lost Boy a reason to defend the program and a moment of doubt."
+          },
+          "encounter": {
+            "name": "The Psychology Building",
+            "enemies": [
+              {
+                "name": "Lost Boys",
+                "type": "Pawn collective",
+                "ignoranceLimit": 4,
+                "moves": [
+                  {
+                    "name": "Intervention Tactics",
+                    "effect": "Surround a PC and begin \"therapeutic conversation\" (overwhelmed-by-logic-2)",
+                    "statusApplied": [
+                      "overwhelmed-by-logic-2"
+                    ]
+                  },
+                  {
+                    "name": "Peer Support Network",
+                    "effect": "Other students begin questioning the PC's \"lifestyle choices\" (socially-isolated-1)",
+                    "statusApplied": [
+                      "socially-isolated-1"
+                    ]
+                  },
+                  {
+                    "name": "Evidence Bombardment",
+                    "effect": "Flood PC with cherry-picked studies (confused-about-identity-3)",
+                    "statusApplied": [
+                      "confused-about-identity-3"
+                    ]
+                  },
+                  {
+                    "name": "Concerned Friends",
+                    "effect": "Attempt to separate PCs from each other \"for individual treatment\"",
+                    "statusApplied": []
+                  }
+                ],
+                "notes": "Individual limit 2. Use the collective track for the group.",
+                "weaknesses": ""
+              }
+            ],
+            "environmentalTags": [
+              "Clinical Authority",
+              "Surveillance State",
+              "Enforced Calm",
+              "Academic Respectability"
+            ],
+            "quickStatusEffects": {
+              "helpful": [],
+              "harmful": [
+                "overwhelmed-by-logic-2",
+                "socially-isolated-1",
+                "confused-about-identity-3"
+              ]
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "The Research Files",
+          "location": "private-laboratory",
+          "music": [
+            "theater-district-investigation-1"
+          ],
+          "npcs": [
+            "riley-chen",
+            "dr-jeremiah-pierce"
+          ],
+          "content": "Getting Access to Pierce's Private Research\nOption 1: Riley Chen's Help If PCs approached Riley Chen earlier, she provides keycard access and shows them where Pierce keeps his real research.\n\nOption 2: Social Engineering PCs can TALK IT OUT with sympathetic faculty or BE VULNERABLE to sneak in during Pierce's lecture times.\n\nOption 3: Direct Approach Pierce himself might show them his work if he thinks they're potential converts or if he wants to \"demonstrate the superiority of his methods.\"\n\nEnvironment: Pierce's Private Laboratory\nBehind the public face of the Cognitive Wellness Center lies Pierce's real workspace - a combination of research lab and propaganda factory. Multiple monitors display brain scans, behavioral tracking data, and social media analytics. File cabinets line the walls, each labeled with clinical terms that barely mask their sinister contents:\n\"Gender Identity Correction Protocols,\" \"Sexual Orientation Modification Studies,\" \"Family Structure Reinforcement Techniques.\"\n\nBut it's the personal touches that reveal the man behind the science: photos of Pierce with his father, a stern-looking academic; awards that emphasize his early promise; and a framed rejection letter from a prestigious journal, marked \"Do Not Publish - Methodological Concerns.\"\n\nThe Research Files - Key Discoveries\nFile 1: \"Project Rational Response\" - Ignorant Seven Recruitment \"Following the failure of emotional manipulation tactics (see Carbone, D. case study), recommend shifting to intellectual approach. Target population: Academics, professionals, authority figures with unresolved imposter syndrome. Key vulnerability:\nFear of being intellectually inadequate or professionally obsolete.\"\n\nFile 2: \"Conversion Success Metrics\" Charts and graphs showing \"treatment\" outcomes. Success is measured not by patient wellbeing, but by compliance with traditional gender/sexuality norms. Disturbing footnotes reveal high rates of depression and self-harm among \"successful\" cases.\n\nFile 3: \"The Vasquez Problem\" \"Dr. Elena Vasquez continues to interfere with research protocols.\nRecommend administrative pressure and potential disciplinary action. Her 'ethical concerns' are hampering scientific progress. Note: Consider recruiting her graduate students to undermine her influence.\"\n\nFile 4: \"Personal Journal Entries\" (Hidden in locked drawer) \"Father would have been proud of today's results. Helped another confused young man understand his biological role in society. Sometimes I see myself in them - that desperate need for approval, for someone to tell them they're acceptable as they are. But acceptance isn't therapy. Real help means showing people the truth, even when they resist it.\"\n\n\"The 'Queerz' represent everything wrong with modern therapeutic practice - enabling delusion instead of correcting it. If they continue to interfere, I may need to consider more... direct... intervention methods.\"\n\nStory Tags from Research Discovery:\n\"Pierce's Father Issues\"-3 (ongoing) - His need for paternal approval drives everything\n\"Systematic Oppression Evidence\" (ongoing) - Documentation of his harmful methods\n\n\"Vasquez as Ally\" (ongoing) - Potential faculty support against Pierce\n\"Lost Boys Are Victims Too\"-2 (ongoing) - Understanding of their manipulation",
+          "tags": [
+            "Pierce's Father Issues",
+            "Systematic Oppression Evidence",
+            "Vasquez as Ally",
+            "Lost Boys Are Victims Too"
+          ],
+          "mcGuide": {
+            "pacingTips": "Riley, faculty and Pierce himself are different ways into the lab. Keep the journal hidden until someone searches.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Put two accounts of the same treatment side by side."
+              }
+            ],
+            "importantNPCNotes": "Let the evidence explain Pierce’s methods. Leave his motives open to the players."
+          }
+        },
+        {
+          "number": 5,
+          "name": "The Lecture Hall Confrontation",
+          "location": "hamilton-lecture-hall",
+          "music": [
+            "ominous-quiet-1"
+          ],
+          "npcs": [
+            "dr-jeremiah-pierce",
+            "lost-boys"
+          ],
+          "content": "Setting Up the Final Battle\nPierce's Challenge: Pierce doesn't dramatically call out the PCs like Danny did. Instead, he schedules a \"public debate\" about \"Evidence-Based Approaches to Identity Counseling vs. Unqualified Emotional Manipulation.\"\nThe university promotes it as an academic discussion.\n\nEnvironment: Hamilton Lecture Hall - Evening\nHamilton Lecture Hall is Metropolitan University's crown jewel - a 300-seat amphitheater that's hosted Nobel laureates and presidents. Tonight, it's packed beyond capacity, with overflow crowds watching on screens in adjacent rooms. The setting gives Pierce an enormous home field advantage: he's literally lecturing from on high while his opponents sit at a small table on the stage below.\n\nThe audience is split: concerned community members, Pierce's supporters, curious students, and media representatives. Cameras from local news stations set up in the back, treating this as a legitimate academic debate rather than a confrontation with a Justice Knight.\n\nEnvironmental Tags:\n\n\"Academic Theater\"-3 (ongoing) - Pierce controls the setting and format\n\n\"Media Scrutiny\" (ongoing) - Everything is being recorded and broadcast\n\n\"Divided Audience\"-2 (ongoing) - Some support Pierce, others are skeptical\n\"Institutional Authority\" (ongoing) - The university's reputation backs Pierce\n\nPierce's Opening Statement\nPierce approaches the podium with the confidence of someone who's given this presentation hundreds of times.\nHe adjusts his glasses and smiles at the camera before beginning.\n\n\"Ladies and gentlemen, thank you for joining us tonight for what I hope will be an illuminating discussion about mental health, scientific methodology, and social responsibility.\n\nOver the past several weeks, a group calling themselves 'Queerz' has been interfering with legitimate psychological research and therapeutic intervention. They claim to use something called 'Rainbow Empathy' to help people, but their methods are entirely unsupported by scientific literature.\n\nWorse, their intervention with Mr. Daniel Carbone - while emotionally satisfying for some - failed to address the underlying cognitive patterns that created his antisocial behavior. Without proper therapeutic framework, such interventions often result in temporary behavioral changes that mask persistent psychological dysfunction.\"\n\nHe clicks to a slide showing brain scans and behavioral charts.\n\n\"Tonight, I want to discuss evidence-based approaches to identity counseling, the dangers of unqualified therapeutic intervention, and how we can help our community members align their self-perception with biological and social realities.\n\nBecause that's what real compassion looks like - telling people the truth, even when the truth is difficult to accept.\"\n\nThe Debate Begins\nTALK IT OUT Opportunities:\n\nChallenge Pierce's interpretation of his own data\nPresent counter-evidence about LGBTQ+ mental health outcomes\n\nAppeal to the audience's personal experiences with identity and acceptance Question Pierce's motives and funding sources\n\nSLAY Opportunities:\n\nUse Rainbow Word attacks to expose the flaws in his logic (logical-inconsistency-2)\n\nDemonstrate the harm his methods cause through emotional testimony (guilt-about-patients-3)\n\nPresent evidence of his selective data interpretation (credibility-damaged-4) Show the audience examples of his failed \"treatments\" (professional-reputation-attacked-5)\n\nGET A CLUE Mid-Debate:\n\nPierce's tells and nervous habits when challenged\nAudience reactions to different arguments\n\nIdentifying planted supporters vs. genuine attendees\nRecognizing which facts Pierce avoids discussing\n\nPierce's Escalation\nWhen Losing the Debate: As the PCs make effective counter-arguments, Pierce begins losing his clinical composure. His \"rational\" facade cracks, revealing the angry, insecure man underneath.\n\n\"You people don't understand! I've spent years developing these protocols! Years of research, peer review, clinical trials! You can't just walk in here with your feelings and your anecdotes and pretend you know better than science!\"\n\nThe air begins to shimmer with crystalline Ignorance as his emotional control breaks.\n\n\"I've helped hundreds of confused young people accept reality instead of living in fantasy! I've given them structure, purpose, biological truth! And you want to tear that down with what - magic rainbows?\"\n\nConstruct podiums begin materializing throughout the lecture hall, each one bearing Pierce's image as he multiplies his presence.\n\n\"Fine. Let me show you what real psychological intervention looks like. Let me help you understand your own cognitive errors the same way I've helped so many others.\"\n\nCombat Encounter Stats\nDR. JEREMIAH PIERCE - JUSTICE KNIGHT\n\nCustom Moves:\n\nCLINICAL AUTHORITY: Pierce starts with professional-credibility-4\n\nACADEMIC HOME GROUND: All his attacks get +1 tier while in university setting\nPEER REVIEW: Once per scene, Pierce can \"cite research\" to ignore one status by declaring \"The literature clearly shows...\"\n\nCASE STUDY ANALYSIS: Pierce can analyze PC behavior patterns to predict their actions (gives him defended-2 against their next attack)\n\nSoft Moves:\n\"Let me help you understand the psychological roots of your resistance to reality\"\nDiagram constructs begin connecting PCs to pathology charts\n\n\"Your aggressive behavior suggests significant identity confusion\"\nMultiple Pierce-podiums surround individual PCs for \"personalized intervention\"\n\n\"I can see you're in considerable psychological distress - let me help\"\n\nHard Moves:\n\nTherapeutic Restructuring: Forces PC to confront \"cognitive errors\" about their identity (questioning-self-3)\nClinical Diagnosis: Labels PC with pathological condition that affects their self-confidence (diagnosed-as-disordered-4)\nIntervention Protocol: Lecture hall constructs attempt to separate and \"treat\" PCs individually (isolated-for-therapy-2)\n\nEvidence Bombardment: Overwhelming PC with cherry-picked studies and statistics (confused-by-data-3)\n\nProfessional Consultation: Summons Lost Boys who attempt to \"help\" with the intervention (increases their size factor by 1)\n\n\"INTELLECTUAL\" IGNORANCE PROFILE:\n\nImmune to: Emotional arguments, appeals to feelings, \"unscientific\" approaches\nResistant to (-2 tiers): Direct confrontation about being wrong, challenges to his expertise\n\nShattered by (Normal): Rainbow Flash energy attacks, exposing methodological flaws in his research\nVulnerable to (+2 tiers): Showing genuine care for his \"patients,\" revealing the pain his \"help\" causes people he claims to want to help\n\nIgnorance Limit: 6 (scales to 8-9 for large groups)\n\nLost Boys Reinforcements\nIf Combat Goes Poorly for Pierce: The Lost Boys (now revealed as Pawns) storm the lecture hall to \"assist with the intervention.\"\n\nSize Factor: 2 (standard), increases to 3-4 for larger groups Special Tactics in University Setting:\n\nUse lecture hall layout to coordinate pincer movements\nAttempt to \"save\" audience members by converting them to Pawns\n\nQuote Pierce's research to justify their actions\nTry to separate PCs for \"individual therapeutic sessions\"",
+          "tags": [
+            "Academic Theater",
+            "Media Scrutiny",
+            "Divided Audience",
+            "Institutional Authority"
+          ],
+          "mcGuide": {
+            "pacingTips": "Bring in the Lost Boys when Pierce starts losing control of the room.",
+            "stuckPoints": [
+              {
+                "trigger": "The team needs a lead",
+                "suggestion": "Ask who in the audience would recognize a contradiction."
+              }
+            ],
+            "importantNPCNotes": "Give a student the choice to speak. Pierce can retreat behind credentials."
+          },
+          "encounter": {
+            "name": "The Lecture Hall Confrontation",
+            "enemies": [
+              {
+                "name": "Dr. Jeremiah Pierce",
+                "type": "Justice Knight",
+                "ignoranceLimit": 6,
+                "moves": [
+                  {
+                    "name": "Therapeutic Restructuring",
+                    "effect": "Forces PC to confront \"cognitive errors\" about their identity (questioning-self-3)",
+                    "statusApplied": [
+                      "questioning-self-3"
+                    ]
+                  },
+                  {
+                    "name": "Clinical Diagnosis",
+                    "effect": "Labels PC with pathological condition that affects their self-confidence (diagnosed-as-disordered-4)",
+                    "statusApplied": [
+                      "diagnosed-as-disordered-4"
+                    ]
+                  },
+                  {
+                    "name": "Intervention Protocol",
+                    "effect": "Lecture hall constructs attempt to separate and \"treat\" PCs individually (isolated-for-therapy-2)",
+                    "statusApplied": [
+                      "isolated-for-therapy-2"
+                    ]
+                  },
+                  {
+                    "name": "Evidence Bombardment",
+                    "effect": "Overwhelming PC with cherry-picked studies and statistics (confused-by-data-3)",
+                    "statusApplied": [
+                      "confused-by-data-3"
+                    ]
+                  },
+                  {
+                    "name": "Professional Consultation",
+                    "effect": "Summons Lost Boys who attempt to \"help\" with the intervention (increases their size factor by 1)",
+                    "statusApplied": []
+                  }
+                ],
+                "notes": "Academic Home Ground applies on campus. See Peer Review before resolving a status.",
+                "weaknesses": "Immune to: Emotional arguments, appeals to feelings, \"unscientific\" approaches\nResistant to (-2 tiers): Direct confrontation about being wrong, challenges to his expertise\n\nShattered by (Normal): Rainbow Flash energy attacks, exposing methodological flaws in his research\nVulnerable to (+2 tiers): Showing genuine care for his \"patients,\" revealing the pain his \"help\" causes people he claims to want to help"
+              },
+              {
+                "name": "Lost Boys",
+                "type": "Pawn collective",
+                "ignoranceLimit": 4,
+                "moves": [
+                  {
+                    "name": "Intervention Tactics",
+                    "effect": "Surround a PC and begin \"therapeutic conversation\" (overwhelmed-by-logic-2)",
+                    "statusApplied": [
+                      "overwhelmed-by-logic-2"
+                    ]
+                  },
+                  {
+                    "name": "Peer Support Network",
+                    "effect": "Other students begin questioning the PC's \"lifestyle choices\" (socially-isolated-1)",
+                    "statusApplied": [
+                      "socially-isolated-1"
+                    ]
+                  },
+                  {
+                    "name": "Evidence Bombardment",
+                    "effect": "Flood PC with cherry-picked studies (confused-about-identity-3)",
+                    "statusApplied": [
+                      "confused-about-identity-3"
+                    ]
+                  },
+                  {
+                    "name": "Concerned Friends",
+                    "effect": "Attempt to separate PCs from each other \"for individual treatment\"",
+                    "statusApplied": []
+                  }
+                ],
+                "notes": "Individual limit 2. Use the collective track for the group.",
+                "weaknesses": ""
+              }
+            ],
+            "environmentalTags": [
+              "Academic Theater",
+              "Media Scrutiny",
+              "Divided Audience",
+              "Institutional Authority"
+            ],
+            "quickStatusEffects": {
+              "helpful": [],
+              "harmful": [
+                "questioning-self-3",
+                "diagnosed-as-disordered-4",
+                "isolated-for-therapy-2",
+                "confused-by-data-3",
+                "overwhelmed-by-logic-2",
+                "socially-isolated-1",
+                "confused-about-identity-3"
+              ]
+            }
+          }
+        }
+      ],
+      "innerSpace": {
+        "title": "Seeking Father’s Approval",
+        "description": "Entering Pierce's Inner Space\nWhen Pierce's Ignorance finally cracks, the clinical perfection of the lecture hall dissolves like sugar in rain.\nThe sterile white walls melt away, replaced by warm wood paneling and the smell of pipe tobacco. You find yourself in a academic office from decades past - all leather-bound books, heavy furniture, and the particular silence that comes from accumulated authority.\n\nEnvironment: Dr. Marcus Pierce's Office (Pierce's Father, 1985)\nThis office belonged to Dr. Marcus Pierce, Jeremiah's father and a prominent psychology professor in his own right. Everything speaks of old-school academic gravitas: first-edition psychology texts, awards from the 1960s and 70s, and black-and-white photos of conferences where all the attendees are white men in identical suits.\n\nBut the warmth you'd expect from a father's office is absent. Instead, there's a clinical coldness - this was a workplace first, a father's space second. Awards and publications cover every surface, but there are no family photos, no children's drawings pinned to bulletin boards, no evidence that a child was ever welcome here.\n\nEnvironmental Tags:\n\n\"Patriarchal Authority\"-3 (ongoing) - Traditional academic power structure\n\"Emotional Desert\" (ongoing) - No warmth or familial love present\n\"Impossible Standards\"-2 (ongoing) - Everything must be perfect to gain approval\n\n\"Child Not Welcome\" (environmental) - This space was never meant for a young person\n\nThe Ignorance Core Scene\nSetting: Twelve-year-old Jeremiah sits in a chair across from his father's massive desk, holding a report card with straight A's. But his father, Dr. Marcus Pierce, barely glances at it.\n\nYoung Jeremiah: Voice small and hopeful \"Dad, I got all A's again this semester. And my science teacher said my project on behavioral conditioning was graduate-level work.\"\n\nDr. Marcus Pierce: Not looking up from his papers \"Hmm. Good. That's what's expected. Your mother tells me you've been... emotional... lately. Crying about something the other boys said?\"\n\nYoung Jeremiah: Shrinking \"They said I was weird for reading psychology books instead of playing sports.\nAnd when I tried to explain why their teasing was actually a dominance display, they just laughed harder.\"\nDr. Marcus Pierce: Finally looking up, but with disappointment rather than compassion \"Jeremiah, you're never going to succeed in this field if you let emotions cloud your judgment. Science requires objectivity.\nRationality. The moment you start feeling sorry for yourself or others, you've compromised your ability to help anyone.\"\n\nHe stands and towers over his son\n\n\"Real psychologists don't cry about being different. They study difference, categorize it, and help people overcome it when it becomes pathological. If you want to be my son - if you want to carry the Pierce name in this profession - you need to learn to separate emotion from analysis.\"\n\nYoung Jeremiah: Desperately \"I can do that, Dad. I can be rational. I can help people the right way.\"\n\nDr. Marcus Pierce: \"We'll see. Your weakness might be correctable with proper discipline. But until you prove you can put science before sentiment, you're not ready to understand what this profession really demands.\"\n\nThe Queerz' Options in Inner Space\nTALK IT OUT Opportunities:\n\nComfort young Jeremiah and help him understand that emotions enhance rather than compromise empathy Confront Dr. Marcus about the damage his emotional neglect is causing\n\nHelp adult Pierce (who appears as a shadow desperately seeking approval) see that his father's approach was scientifically and ethically flawed\n\nShow young Jeremiah that being \"different\" doesn't need to be pathologized or cured\n\nSLAY Options (Status-giving approaches):\n\nDemonstrate to young Jeremiah that emotional intelligence is a strength (valued-for-who-he-is-2)\n\nChallenge Dr. Marcus's false dichotomy between emotion and reason (logic-includes-compassion-3) Help Pierce see that real science includes studying joy, love, and acceptance (scientific-wonder-restored-2)\n\nShow how his father's \"rationality\" was actually fear-based rigidity (father-was-wrong-4)\n\nCARE Opportunities:\n\nHeal young Jeremiah's emotionally-starved-4 status\n\nRemove the impossible-standards-3 status from the environment\nAddress adult Pierce's desperate-for-approval-5 status that drives all his behavior\n\nComfort the child's need-for-love-5 that never got met\nInner Space Challenge Stats\n\nTHE IGNORANCE CORE Accept-Father's-Flaws Limit: 7 Rational-Denial Limit: 6\n\nSoft Moves:\n\nYoung Jeremiah tries harder to be \"perfectly rational\" to earn approval\n\nDr. Marcus becomes more demanding and critical\n\nAdult Pierce's shadow whispers about maintaining professional credibility The office environment becomes more clinical and less human Awards and publications multiply, creating pressure to achieve\n\nHard Moves:\n\nPerpetual Inadequacy: Young Jeremiah feels he can never be good enough (rational-denial-1)\n\nEmotional Shutdown: The child begins suppressing all feelings to meet his father's approval (rational-denial-2)\nProfessional Pressure: Adult Pierce becomes more invested in being \"right\" than being helpful (rational-denial-1)\nInherited Trauma: Pierce begins treating others the way his father treated him (rational-denial-2)\n\nScientific Superiority: Dismisses anything that can't be quantified or controlled (rational-denial-3)\n\nSpecial Inner Space Mechanics\nThe Father's Ghost: Dr. Marcus Pierce isn't just a memory - he's the internalized voice that drives Pierce's need to prove himself through \"rational\" superiority. As PCs make progress with young Jeremiah, the father becomes more demanding and cruel.\n\nCritical Breakthrough Moment: If PCs can help young Jeremiah express his genuine feelings without shame, it creates a cascade effect where adult Pierce must confront the fact that his entire professional identity was built on suppressing his humanity.",
+        "content": "Entering Pierce's Inner Space\nWhen Pierce's Ignorance finally cracks, the clinical perfection of the lecture hall dissolves like sugar in rain.\nThe sterile white walls melt away, replaced by warm wood paneling and the smell of pipe tobacco. You find yourself in a academic office from decades past - all leather-bound books, heavy furniture, and the particular silence that comes from accumulated authority.\n\nEnvironment: Dr. Marcus Pierce's Office (Pierce's Father, 1985)\nThis office belonged to Dr. Marcus Pierce, Jeremiah's father and a prominent psychology professor in his own right. Everything speaks of old-school academic gravitas: first-edition psychology texts, awards from the 1960s and 70s, and black-and-white photos of conferences where all the attendees are white men in identical suits.\n\nBut the warmth you'd expect from a father's office is absent. Instead, there's a clinical coldness - this was a workplace first, a father's space second. Awards and publications cover every surface, but there are no family photos, no children's drawings pinned to bulletin boards, no evidence that a child was ever welcome here.\n\nEnvironmental Tags:\n\n\"Patriarchal Authority\"-3 (ongoing) - Traditional academic power structure\n\"Emotional Desert\" (ongoing) - No warmth or familial love present\n\"Impossible Standards\"-2 (ongoing) - Everything must be perfect to gain approval\n\n\"Child Not Welcome\" (environmental) - This space was never meant for a young person\n\nThe Ignorance Core Scene\nSetting: Twelve-year-old Jeremiah sits in a chair across from his father's massive desk, holding a report card with straight A's. But his father, Dr. Marcus Pierce, barely glances at it.\n\nYoung Jeremiah: Voice small and hopeful \"Dad, I got all A's again this semester. And my science teacher said my project on behavioral conditioning was graduate-level work.\"\n\nDr. Marcus Pierce: Not looking up from his papers \"Hmm. Good. That's what's expected. Your mother tells me you've been... emotional... lately. Crying about something the other boys said?\"\n\nYoung Jeremiah: Shrinking \"They said I was weird for reading psychology books instead of playing sports.\nAnd when I tried to explain why their teasing was actually a dominance display, they just laughed harder.\"\nDr. Marcus Pierce: Finally looking up, but with disappointment rather than compassion \"Jeremiah, you're never going to succeed in this field if you let emotions cloud your judgment. Science requires objectivity.\nRationality. The moment you start feeling sorry for yourself or others, you've compromised your ability to help anyone.\"\n\nHe stands and towers over his son\n\n\"Real psychologists don't cry about being different. They study difference, categorize it, and help people overcome it when it becomes pathological. If you want to be my son - if you want to carry the Pierce name in this profession - you need to learn to separate emotion from analysis.\"\n\nYoung Jeremiah: Desperately \"I can do that, Dad. I can be rational. I can help people the right way.\"\n\nDr. Marcus Pierce: \"We'll see. Your weakness might be correctable with proper discipline. But until you prove you can put science before sentiment, you're not ready to understand what this profession really demands.\"\n\nThe Queerz' Options in Inner Space\nTALK IT OUT Opportunities:\n\nComfort young Jeremiah and help him understand that emotions enhance rather than compromise empathy Confront Dr. Marcus about the damage his emotional neglect is causing\n\nHelp adult Pierce (who appears as a shadow desperately seeking approval) see that his father's approach was scientifically and ethically flawed\n\nShow young Jeremiah that being \"different\" doesn't need to be pathologized or cured\n\nSLAY Options (Status-giving approaches):\n\nDemonstrate to young Jeremiah that emotional intelligence is a strength (valued-for-who-he-is-2)\n\nChallenge Dr. Marcus's false dichotomy between emotion and reason (logic-includes-compassion-3) Help Pierce see that real science includes studying joy, love, and acceptance (scientific-wonder-restored-2)\n\nShow how his father's \"rationality\" was actually fear-based rigidity (father-was-wrong-4)\n\nCARE Opportunities:\n\nHeal young Jeremiah's emotionally-starved-4 status\n\nRemove the impossible-standards-3 status from the environment\nAddress adult Pierce's desperate-for-approval-5 status that drives all his behavior\n\nComfort the child's need-for-love-5 that never got met\nInner Space Challenge Stats\n\nTHE IGNORANCE CORE Accept-Father's-Flaws Limit: 7 Rational-Denial Limit: 6\n\nSoft Moves:\n\nYoung Jeremiah tries harder to be \"perfectly rational\" to earn approval\n\nDr. Marcus becomes more demanding and critical\n\nAdult Pierce's shadow whispers about maintaining professional credibility The office environment becomes more clinical and less human Awards and publications multiply, creating pressure to achieve\n\nHard Moves:\n\nPerpetual Inadequacy: Young Jeremiah feels he can never be good enough (rational-denial-1)\n\nEmotional Shutdown: The child begins suppressing all feelings to meet his father's approval (rational-denial-2)\nProfessional Pressure: Adult Pierce becomes more invested in being \"right\" than being helpful (rational-denial-1)\nInherited Trauma: Pierce begins treating others the way his father treated him (rational-denial-2)\n\nScientific Superiority: Dismisses anything that can't be quantified or controlled (rational-denial-3)\n\nSpecial Inner Space Mechanics\nThe Father's Ghost: Dr. Marcus Pierce isn't just a memory - he's the internalized voice that drives Pierce's need to prove himself through \"rational\" superiority. As PCs make progress with young Jeremiah, the father becomes more demanding and cruel.\n\nCritical Breakthrough Moment: If PCs can help young Jeremiah express his genuine feelings without shame, it creates a cascade effect where adult Pierce must confront the fact that his entire professional identity was built on suppressing his humanity.",
+        "coreWounds": [],
+        "counters": {
+          "acceptance": {
+            "label": "Accept Father’s Flaws",
+            "outcome": "redeemed",
+            "max": 7,
+            "triggers": [
+              "Make space for young Pierce to need love."
+            ]
+          },
+          "opposition": {
+            "label": "Rational Denial",
+            "outcome": "partial",
+            "max": 6,
+            "triggers": [
+              "Watch for the core using professional detachment as a shield."
+            ]
+          }
+        },
+        "mcGuide": {
+          "pacingTips": "Resolve the breakthrough in the fiction. Confirm the result in Aftermath.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask what the child expected to hear after doing everything right."
+            }
+          ],
+          "importantNPCNotes": "Give young Pierce room to answer before his father’s judgment returns."
+        },
+        "tags": [
+          "Patriarchal Authority",
+          "Emotional Desert",
+          "Impossible Standards",
+          "Child Not Welcome"
+        ]
+      },
+      "aftermath": {
+        "title": "Aftermath",
+        "outcomes": [
+          {
+            "condition": "redeemed",
+            "label": "Redeemed",
+            "description": "Success: Accept-Father's-Flaws Reaches 7\nThe sterile office environment slowly fills with warmth - actual family photos appear on the desk, children's drawings get pinned to the bulletin board that was never there before, and the harsh fluorescent lighting softens to reading lamps that invite rather than interrogate.\nYoung Jeremiah (looking up with wonder): \"Wait... feeling things doesn't make the science wrong, does it? It just makes it... more complete?\"\n\nAdult Pierce (materializing, removing his Star of Ignorance): \"I... oh god. What have I been doing? All those students I 'helped' - I wasn't healing them, I was just passing on my father's poison. Making them as emotionally starved as he made me.\"\n\nHe looks at the PCs with genuine recognition for the first time.\n\n\"My research, my methods - they weren't science, were they? They were just elaborate ways to prove to a dead man that I could be as cold as he wanted me to be.\"\n\nHow Pierce Changes:\n\nBegins reviewing and retracting his harmful publications\nOffers to help deprogram his Lost Boys using actual therapeutic techniques\n\nProvides information about the remaining Fallen Icons, particularly their psychological vulnerabilities\n\nPotential Ongoing Story Tag: \"Reformed Academic Ally\" - insight into institutional power structures",
+            "followUp": "If Pierce Was Redeemed\n\nLocation: Café Greenwich\n\nPierce sits awkwardly at a small table, clearly uncomfortable in the casual environment. His usual perfect posture is gone, replaced by the slightly hunched shoulders of someone carrying new emotional weight. A stack of papers sits before him - retractions and apologies he's preparing to submit to various journals.\n\nPierce to the PCs: \"I've been going through my old files, trying to undo as much damage as possible. But there's something you need to know about the others - the remaining three Icons the Ignorant Seven recruited.\"\n\nHe slides a folder across the table\n\n\"Rex Morrison - the wrestler - he's been in contact with me. His approach is different from Danny's emotional appeals or my intellectual framework. He's targeting children specifically, positioning himself as the 'real hero' they need. And unlike us... he genuinely believes he's still the good guy.\"\n\nStory Tags Gained:\n\n\"Reformed Academic Ally\"-3 (ongoing)\n\"Insider Knowledge of the Seven\" (ongoing)\n\n\"Understanding Childhood Hero Corruption\" (ongoing)",
+            "tags": [
+              "Reformed Academic Ally",
+              "Insider Knowledge of the Seven",
+              "Understanding Childhood Hero Corruption"
+            ],
+            "consequences": [
+              "Redeemed"
+            ],
+            "nextChapterImpact": "Carry this outcome into Chapter 3."
+          },
+          {
+            "condition": "partial",
+            "label": "Partial",
+            "description": "Partial Success: Rational-Denial Reaches 6\nYoung Jeremiah retreats further into his books, while adult Pierce clings desperately to his professional identity.\n\nAdult Pierce: \"No, you don't understand. The science is sound. The methods work. My father was right -emotion compromises judgment. I can't let feelings cloud my responsibility to help people accept reality.\"\n\nThe office becomes more clinical, more sterile.\n\n\"But... perhaps my application has been too aggressive. I should focus on truly voluntary subjects, people who genuinely want to change.\"\n\nResolution: Pierce scales back his operations but doesn't abandon them entirely. His Lost Boys are freed from Ignorance influence, but Pierce himself retreats deeper into academia, potentially returning as a more subtle threat later. He may provide reluctant assistance against worse enemies while still believing his approach is fundamentally correct.",
+            "followUp": "If Pierce Partially Reformed\n\nLocation: University Campus Coffee Shop\n\nPierce maintains his professional appearance but there's something different in his eyes - uncertainty where there used to be absolute conviction. He approaches the PCs cautiously, like someone testing the temperature of water.\n\nPierce: \"I've been... reconsidering some of my methodological approaches. Not abandoning them, you understand, but perhaps being more selective about application. However, I feel I should warn you about what's coming next.\"\nHis clinical tone returns slightly\n\n\"The network I was part of - there are others who won't be as... amenable to discussion as I was. Rex Morrison, for instance. He's targeting children with something he calls 'Hero Training.' It's more dangerous than what I was doing because the children trust him completely.\"\n\nStory Tags Gained:\n\n\"Uneasy Ally Pierce\"-2 (ongoing)\n\n\"Academic Connections\" (ongoing)\n\"Partial Understanding of Children's Vulnerability\"-1 (ongoing)",
+            "tags": [
+              "Uneasy Ally Pierce",
+              "Academic Connections",
+              "Partial Understanding of Children's Vulnerability"
+            ],
+            "consequences": [
+              "Partial"
+            ],
+            "nextChapterImpact": "Carry this outcome into Chapter 3."
+          },
+          {
+            "condition": "lost",
+            "label": "Lost",
+            "description": "Failure: Players Are Ejected\nThe office becomes a sterile laboratory where young Jeremiah is strapped to a chair while Dr. Marcus performs\n\"emotional correction therapy.\" The PCs find themselves back in the lecture hall as Pierce rebuilds his barriers.\n\nPierce: \"As I suspected - your methods are purely emotional manipulation with no scientific rigor. Thank you for providing such a clear demonstration of why qualified professionals must handle psychological intervention.\"\nConsequences: Pierce's influence grows throughout the university system and begins spreading to other academic institutions. His methods become more systematic and harder to counter. The Lost Boys become more fanatical in their devotion.",
+            "followUp": "If Pierce Escaped/Defeated\n\nLocation: House Rainbow Emergency Meeting\n\nThe back room of Club Duckie has become a permanent war room. New reports come in daily of Pierce's expanded influence - other universities, school districts, even government agencies are adopting his \"evidence-based identity counseling\" protocols.\n\nMama Jay Rainbow: \"Sugar, that professor of yours has gone national. He's got politicians talking about 'psychological public health' and 'evidence-based social policies.' But worse than that...\"\n\nShe points to new reports on the bulletin board\n\n\"He's been sharing notes with someone called Rex Morrison. Former wrestling star turned 'youth mentor.' And honey, when you combine Pierce's systematic approach with someone who already has children's trust and admiration...\"\n\nShe shakes her head grimly\n\n\"We might be looking at something bigger than individual healing. We might be looking at stopping an ideology before it becomes an institution.\"\n\nStory Tags Gained:\n\n\"Pierce's Growing Influence\"-3 (ongoing)\n\"Systematic Opposition Needed\" (ongoing)\n\n\"Children at Risk\"-4 (ongoing)\n\"Institutional Corruption Spreading\" (ongoing)",
+            "tags": [
+              "Pierce's Growing Influence",
+              "Systematic Opposition Needed",
+              "Children at Risk",
+              "Institutional Corruption Spreading"
+            ],
+            "consequences": [
+              "Lost"
+            ],
+            "nextChapterImpact": "Carry this outcome into Chapter 3."
+          }
+        ]
+      },
+      "scalingAndPacing": {
+        "title": "Scaling & MC notes",
+        "content": "Chapter 2 Scaling Guidelines\n\n1-2 Players\nFocus Areas: Investigation, Inner Space exploration, academic intrigue\nCombat Adjustments:\nLost Boys size factor 0\nPierce's Ignorance limit drops to 4\n\nRemove lecture hall audience complications\n\nEmphasis: Psychological thriller atmosphere, personal stakes with individual victims\nSuggested Approach: More detective work uncovering Pierce's files, extended conversations with victims\n\n3-4 Players\nStandard Encounters: As written above\nBalance: Equal mix of investigation, social challenges, and combat\n\nPacing: University investigation (40%), Pierce confrontation (40%), Inner Space resolution (20%)\n\n5-6 Players\nEnhanced Encounters:\nLost Boys size factor 2-3\n\nPierce's Ignorance limit increases to 7-8\nAdd faculty Pawns who've been converted by Pierce's influence\n\nMulti-location campus chase sequence\n\nAdditional Elements:\nParallel action: Some PCs infiltrate research lab while others debate Pierce publicly\nCampus-wide consequences: Student protests, media attention, administration politics\n\nEnvironmental challenges: University security, bureaucratic obstacles\n\n7+ Players\nEpic Scale Encounters:\nUniversity-wide incident affecting multiple departments\n\nPierce has converted department heads and administration officials\n\nMulti-stage encounter across different campus locations\nMedia circus with national attention\nCounter-protests from both sides creating crowd control issues\n\nExtended Consequences:\nActions affect other educational institutions city-wide\nGovernment officials take notice of the conflict\n\nSets up systemic opposition for later chapters",
+        "partySize": {
+          "1–2": {
+            "ignoranceLimit": 4,
+            "pawns": "Size 0",
+            "difficulty": "Detective work and individual victims"
+          },
+          "3–4": {
+            "ignoranceLimit": 6,
+            "pawns": "Standard",
+            "difficulty": "Campus investigation and debate"
+          },
+          "5–6": {
+            "ignoranceLimit": "7–8",
+            "pawns": "Size 2–3",
+            "difficulty": "Add faculty and parallel scenes"
+          },
+          "7+": {
+            "ignoranceLimit": "See notes",
+            "pawns": "Multiple departments",
+            "difficulty": "Campus-wide incident"
+          }
+        }
+      },
+      "combatEncounters": [
+        {
+          "name": "The Psychology Building",
+          "enemies": [
+            {
+              "name": "Lost Boys",
+              "type": "Pawn collective",
+              "ignoranceLimit": 4,
+              "moves": [
+                {
+                  "name": "Intervention Tactics",
+                  "effect": "Surround a PC and begin \"therapeutic conversation\" (overwhelmed-by-logic-2)",
+                  "statusApplied": [
+                    "overwhelmed-by-logic-2"
+                  ]
+                },
+                {
+                  "name": "Peer Support Network",
+                  "effect": "Other students begin questioning the PC's \"lifestyle choices\" (socially-isolated-1)",
+                  "statusApplied": [
+                    "socially-isolated-1"
+                  ]
+                },
+                {
+                  "name": "Evidence Bombardment",
+                  "effect": "Flood PC with cherry-picked studies (confused-about-identity-3)",
+                  "statusApplied": [
+                    "confused-about-identity-3"
+                  ]
+                },
+                {
+                  "name": "Concerned Friends",
+                  "effect": "Attempt to separate PCs from each other \"for individual treatment\"",
+                  "statusApplied": []
+                }
+              ],
+              "notes": "Individual limit 2. Use the collective track for the group.",
+              "weaknesses": ""
+            }
+          ],
+          "environmentalTags": [
+            "Clinical Authority",
+            "Surveillance State",
+            "Enforced Calm",
+            "Academic Respectability",
+            "Pierce's Clinical Detachment",
+            "Scientific Credibility",
+            "Sees PCs as Test Subjects",
+            "Underlying Insecurity",
+            "Showed Compassion to Misguided Youth",
+            "Attacked Students",
+            "Proof Pierce’s Methods Can Be Reversed"
+          ]
+        },
+        {
+          "name": "The Lecture Hall Confrontation",
+          "enemies": [
+            {
+              "name": "Dr. Jeremiah Pierce",
+              "type": "Justice Knight",
+              "ignoranceLimit": 6,
+              "moves": [
+                {
+                  "name": "Therapeutic Restructuring",
+                  "effect": "Forces PC to confront \"cognitive errors\" about their identity (questioning-self-3)",
+                  "statusApplied": [
+                    "questioning-self-3"
+                  ]
+                },
+                {
+                  "name": "Clinical Diagnosis",
+                  "effect": "Labels PC with pathological condition that affects their self-confidence (diagnosed-as-disordered-4)",
+                  "statusApplied": [
+                    "diagnosed-as-disordered-4"
+                  ]
+                },
+                {
+                  "name": "Intervention Protocol",
+                  "effect": "Lecture hall constructs attempt to separate and \"treat\" PCs individually (isolated-for-therapy-2)",
+                  "statusApplied": [
+                    "isolated-for-therapy-2"
+                  ]
+                },
+                {
+                  "name": "Evidence Bombardment",
+                  "effect": "Overwhelming PC with cherry-picked studies and statistics (confused-by-data-3)",
+                  "statusApplied": [
+                    "confused-by-data-3"
+                  ]
+                },
+                {
+                  "name": "Professional Consultation",
+                  "effect": "Summons Lost Boys who attempt to \"help\" with the intervention (increases their size factor by 1)",
+                  "statusApplied": []
+                }
+              ],
+              "notes": "Academic Home Ground applies on campus. See Peer Review before resolving a status.",
+              "weaknesses": "Immune to: Emotional arguments, appeals to feelings, \"unscientific\" approaches\nResistant to (-2 tiers): Direct confrontation about being wrong, challenges to his expertise\n\nShattered by (Normal): Rainbow Flash energy attacks, exposing methodological flaws in his research\nVulnerable to (+2 tiers): Showing genuine care for his \"patients,\" revealing the pain his \"help\" causes people he claims to want to help"
+            },
+            {
+              "name": "Lost Boys",
+              "type": "Pawn collective",
+              "ignoranceLimit": 4,
+              "moves": [
+                {
+                  "name": "Intervention Tactics",
+                  "effect": "Surround a PC and begin \"therapeutic conversation\" (overwhelmed-by-logic-2)",
+                  "statusApplied": [
+                    "overwhelmed-by-logic-2"
+                  ]
+                },
+                {
+                  "name": "Peer Support Network",
+                  "effect": "Other students begin questioning the PC's \"lifestyle choices\" (socially-isolated-1)",
+                  "statusApplied": [
+                    "socially-isolated-1"
+                  ]
+                },
+                {
+                  "name": "Evidence Bombardment",
+                  "effect": "Flood PC with cherry-picked studies (confused-about-identity-3)",
+                  "statusApplied": [
+                    "confused-about-identity-3"
+                  ]
+                },
+                {
+                  "name": "Concerned Friends",
+                  "effect": "Attempt to separate PCs from each other \"for individual treatment\"",
+                  "statusApplied": []
+                }
+              ],
+              "notes": "Individual limit 2. Use the collective track for the group.",
+              "weaknesses": ""
+            }
+          ],
+          "environmentalTags": [
+            "Academic Theater",
+            "Media Scrutiny",
+            "Divided Audience",
+            "Institutional Authority"
+          ]
+        }
+      ],
+      "mcNotes": "Channeling Academic Horror\n\nEnvironmental Storytelling Techniques\nInstitutional Power: Use the university setting to show how authority can be used to harm vulnerable people\n\nAcademic Language: Pierce speaks in clinical terms even when being cruel - this makes him more unsettling than obviously evil villains\n\nBureaucratic Horror: The system protects Pierce because his methods look legitimate on paper\n\nCharacter Voice Guidelines for Pierce\nNever Loses Clinical Tone: Even when angry, Pierce maintains professional language\nGenuinely Believes He's Helping: This isn't cynical manipulation - he really thinks he's curing people\n\nFather Issues Drive Everything: Every interaction traces back to seeking approval from his deceased father\n\nQuotes Research: Uses real psychological terms but twists their application\n\nBrennan Lee Mulligan-Style Thematic Depth\nSystemic Issues: Pierce represents how institutional authority can be used to suppress marginalized identities\nGenerational Trauma: His father's emotional neglect created someone who perpetuates that neglect\n\"scientifically\"\n\nThe Banality of Evil: Pierce isn't a monster - he's a hurt person with degrees and institutional backing\n\nMatt Mercer-Style Emotional Engagement\nEvery NPC Has Stakes: Riley Chen isn't just an info dump - she's risking her career to do the right thing\n\nEnvironmental Details Matter: The sterile perfection of Pierce's office tells his whole story\nConsequences Are Personal: Focus on individual students hurt by Pierce's methods, not abstract policy debates\nKey Emotional Beats for Chapter 2\n1. Discovery: Uncovering the scope of Pierce's influence and methodology\n\n2. Institutional Challenge: Confronting authority backed by credentials and systems\n\n3. Personal Stakes: Meeting the victims of Pierce's \"help\"\n4. Public Confrontation: The debate format forces PCs to argue their worldview\n5. Inner Truth: Pierce's child-self reveals the pain behind the clinical facade\n\n6. Resolution: Choosing healing vs. punishment, understanding vs. condemnation\n\nConnecting to Broader Campaign\nPierce's Research: His files contain psychological profiles of the other Fallen Icons\n\nMethodology Matters: The PCs' approach here sets the tone for how they'll handle more powerful opponents\nInstitutional Power: This chapter introduces themes of systemic oppression that become crucial in later chapters\nAcademic Credibility: Pierce's defeat (or escape) affects how seriously authorities take the PCs' future warnings\n\nImprovisation Hooks\nAny University Department: Can become relevant if PCs show interest - Art, Literature, History all offer different angles on identity and expression\n\nStudent Organizations: LGBTQ+ groups, academic clubs, activist organizations can all be allies or targets\n\nFaculty Politics: Department rivalries, tenure pressures, and academic gossip create rich social dynamics\n\nResearch Applications: Pierce's methods could theoretically be applied to any \"deviant\" behavior, creating multiple potential victim groups\n\nThis chapter structure builds naturally from Chapter 1's outcomes while escalating the threat level and introducing themes of institutional power that will be crucial for the remaining chapters. The university setting allows for complex social dynamics and gives Pierce significant advantages that pure charisma or street-level influence couldn't provide.\n\nThe Inner Space sequence focuses on father-child relationships and the damage caused by emotional neglect - themes that will resonate differently with each PC based on their own family experiences. This creates opportunities for personal growth alongside the main plot.\nMost importantly, Pierce represents the danger of good intentions corrupted by unhealed trauma and unchecked authority - a more subtle but potentially more harmful threat than Danny's obvious anger. This sets up the escalating pattern for the remaining Fallen Icons."
+    }
+  ],
+  "storyTags": {
+    "investigation": [
+      "Academic Authority",
+      "Divided Campus",
+      "Young Minds at Stake",
+      "Bureaucratic Maze",
+      "Clinical Authority",
+      "Surveillance State",
+      "Enforced Calm",
+      "Academic Respectability",
+      "Pierce's Clinical Detachment",
+      "Scientific Credibility",
+      "Sees PCs as Test Subjects",
+      "Underlying Insecurity",
+      "Showed Compassion to Misguided Youth",
+      "Attacked Students",
+      "Proof Pierce’s Methods Can Be Reversed",
+      "Proof Pierce's Methods Can Be Reversed",
+      "Pierce's Father Issues",
+      "Systematic Oppression Evidence",
+      "Vasquez as Ally",
+      "Lost Boys Are Victims Too",
+      "Academic Theater",
+      "Media Scrutiny",
+      "Divided Audience",
+      "Institutional Authority"
+    ],
+    "innerSpace": [
+      "Patriarchal Authority",
+      "Emotional Desert",
+      "Impossible Standards",
+      "Child Not Welcome"
+    ]
+  },
+  "statusTags": {
+    "beneficial": [],
+    "harmful": [
+      "overwhelmed-by-logic-2",
+      "socially-isolated-1",
+      "confused-about-identity-3",
+      "questioning-self-3",
+      "diagnosed-as-disordered-4",
+      "isolated-for-therapy-2",
+      "confused-by-data-3"
+    ]
+  },
+  "checkpoints": [
+    {
+      "description": "Follow the opening lead",
+      "optional": false
+    },
+    {
+      "description": "Investigate the university",
+      "optional": false
+    },
+    {
+      "description": "Meet Pierce",
+      "optional": false
+    },
+    {
+      "description": "Examine the research",
+      "optional": false
+    },
+    {
+      "description": "Resolve the lecture hall",
+      "optional": false
+    },
+    {
+      "description": "Enter the inner office",
+      "optional": false
+    },
+    {
+      "description": "Confirm Pierce’s outcome",
+      "optional": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "cafe-greenwich",
+      "name": "Café Greenwich",
+      "description": "Appears in Scene 1",
+      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/locations/cafe-greenwich.jpg"
+    },
+    {
+      "id": "metropolitan-university",
+      "name": "Metropolitan University",
+      "description": "Appears in Scene 2",
+      "imageUrl": ""
+    },
+    {
+      "id": "cognitive-wellness-center",
+      "name": "Cognitive Wellness Center",
+      "description": "Appears in Scene 3",
+      "imageUrl": ""
+    },
+    {
+      "id": "private-laboratory",
+      "name": "Private Laboratory",
+      "description": "Appears in Scene 4",
+      "imageUrl": ""
+    },
+    {
+      "id": "hamilton-lecture-hall",
+      "name": "Hamilton Lecture Hall",
+      "description": "Appears in Scene 5",
+      "imageUrl": ""
+    },
+    {
+      "id": "theater-district-coffee-cart",
+      "name": "Theater District Coffee Cart",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    },
+    {
+      "id": "house-rainbow",
+      "name": "House Rainbow",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    },
+    {
+      "id": "university-commons",
+      "name": "University Commons",
+      "imageUrl": "",
+      "description": "Available on a conditional path"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "danny-carbone",
+      "name": "Danny Carbone",
+      "description": "Appears in Scene 1",
+      "imageUrl": ""
+    },
+    {
+      "id": "mama-jay",
+      "name": "Mama Jay",
+      "description": "Appears in Scene 1",
+      "imageUrl": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/images/characters/mama-jay-portrait.png"
+    },
+    {
+      "id": "professor-elena-vasquez",
+      "name": "Professor Elena Vasquez",
+      "description": "Has been documenting Pierce's methodological flaws, knows about his funding sources",
+      "imageUrl": "",
+      "motivation": "Protect her students and academic integrity",
+      "personality": "Brilliant but cautious, speaks in measured academic tones but with underlying passion",
+      "keyQuote": "\"Jeremiah started as a good researcher who genuinely wanted to help people. But somewhere along the way, being right became more important than being helpful.\""
+    },
+    {
+      "id": "riley-chen",
+      "name": "Riley Chen",
+      "description": "Has recordings and documents from inside Pierce's program",
+      "imageUrl": "",
+      "motivation": "Expose what Pierce really does behind closed doors",
+      "personality": "Nervous but determined, speaks quickly when passionate about something",
+      "keyQuote": "\"I thought I was helping him help people. But we weren't treating patients - we were manufacturing compliance.\""
+    },
+    {
+      "id": "marcus-torres",
+      "name": "Marcus Torres",
+      "description": "Still struggling with his identity but afraid to admit the \"treatment\" failed",
+      "imageUrl": "",
+      "motivation": "Desperately wants to believe Pierce helped him",
+      "personality": "Polite, controlled, but shows cracks under pressure",
+      "keyQuote": "\"Dr. Pierce taught me to think rationally about my... urges. I'm much more stable now.\""
+    },
+    {
+      "id": "dr-jeremiah-pierce",
+      "name": "Dr. Jeremiah Pierce",
+      "description": "Appears in Scene 3, Scene 4, Scene 5",
+      "imageUrl": ""
+    },
+    {
+      "id": "lost-boys",
+      "name": "Lost Boys",
+      "description": "Appears in Scene 3, Scene 5",
+      "imageUrl": ""
+    },
+    {
+      "id": "maria",
+      "name": "Maria",
+      "description": "Available on a conditional path",
+      "imageUrl": ""
+    }
+  ],
+  "music": [
+    {
+      "name": "Theater District Investigation 1",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/theater-district-investigation-1.mp3",
+      "id": "theater-district-investigation-1"
+    },
+    {
+      "name": "Theater District Investigation 2",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/theater-district-investigation-2.mp3",
+      "id": "theater-district-investigation-2"
+    },
+    {
+      "name": "Ominous Quiet 1",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/ominous-quiet-1.mp3",
+      "id": "ominous-quiet-1"
+    },
+    {
+      "name": "Ominous Quiet 2",
+      "category": "location",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/locations/ominous-quiet-2.mp3",
+      "id": "ominous-quiet-2"
+    },
+    {
+      "name": "Inner Space Theme 1",
+      "category": "emotional",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-1.mp3",
+      "id": "inner-space-theme-1"
+    },
+    {
+      "name": "Inner Space Theme 2",
+      "category": "emotional",
+      "url": "https://raw.githubusercontent.com/benwieler-commits/queerz-mc-app/main/music/emotional-themes/inner-space-theme-2.mp3",
+      "id": "inner-space-theme-2"
+    }
+  ],
+  "continuity": {
+    "openings": {
+      "A": {
+        "number": 1,
+        "name": "Café Greenwich - One Week Later",
+        "location": "cafe-greenwich",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "danny-carbone",
+          "mama-jay"
+        ],
+        "content": "Danny sits more comfortably now at his corner table, though he still flinches slightly when new customers enter.\nHis notebook lies open, filled with material that finds humor in shared struggles rather than individual failings.\nThe morning light catches the reading glasses that replaced his Star of Ignorance, making him look more like a college professor than a hardened comedian.\n\nRead to Players: \"The morning routine at Café Greenwich has a new rhythm now. Danny's become an unlikely regular, workshopping gentler material with anyone willing to listen. But this morning, something's different.\nHis phone buzzes insistently, and with each message, his expression grows more troubled.\n\nMama Jay notices first, the way she notices everything that matters. 'Sugar, you look like someone walked over your grave. What's got you spooked?'\"\n\nDanny's Information: \"It's... it's messages from the Ignorant Seven. Well, what's left of them. This Dr. Pierce character - he's been reaching out to my old contacts, the other 'cancelled' folks they recruited. But his approach is different than theirs was with me.\"\n\nHe shows his phone - clinical, professional messages with psychological terminology.\n\n\"He's not appealing to anger or nostalgia. He's offering 'evidence-based solutions to cultural degeneracy.' Making it sound scientific, respectable. And some of the people responding... they're not angry burnouts like I was. They're academics, professionals, people who think they're being logical.\"\n\nStory Tags Gained:\n\n\"Danny's Network\"-2 (ongoing) - Access to Pierce's recruitment targets\n\"Understanding the Seven's Methods\" (ongoing) - Insight into their varied approaches\n\n\"Academic Threat Rising\"-1 (ongoing) - Pierce is building intellectual credibility",
+        "tags": [
+          "Danny's Network",
+          "Understanding the Seven's Methods",
+          "Academic Threat Rising"
+        ],
+        "mcGuide": {
+          "pacingTips": "Let the witness reveal how the threat has changed. Follow the lead to Metropolitan University.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask whose story the team needs to hear first."
+            }
+          ],
+          "importantNPCNotes": "Let the previous ending decide who makes contact. Give the group a lead to the campus."
+        }
+      },
+      "B": {
+        "number": 1,
+        "name": "Theater District Coffee Cart - Morning",
+        "location": "theater-district-coffee-cart",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "maria"
+        ],
+        "content": "The coffee cart sits in the shadow of Elevated, where Moretti's basement still holds its secrets. The vendor, Maria, has become an unexpected information hub since the \"comedy incident\" - everyone wants to process what happened, and coffee makes people talkative.\n\nRead to Players: \"Maria's coffee cart has developed an unusual morning crowd - not just the usual theater workers and tourists, but social workers, community organizers, and people who look like they're carrying clipboards with Important Purposes. The buzz of conversation has an academic edge today, peppered with terms like 'psychological intervention' and 'corrective therapy.'\"\n\nMaria's Warning: \"You know, those Queerz kids who helped with that comedian problem? They should know - there's been this professor type asking questions about 'what went wrong' with Danny's 'rehabilitation process.' Says he's writing a paper about 'failed intervention strategies in ideological correction.'\"\n\nShe lowers her voice conspiratorially.\n\n\"But between you and me? I think he's less interested in understanding what you did right and more interested in figuring out how to do it 'better.' Whatever that means.\"\n\nStory Tags Gained:\n\n\"Pierce's Research Interest\" (ongoing) - You're on his radar as a case study\n\n\"Community Concern\"-1 (ongoing) - People are worried about this new threat\n\n\"Incomplete Victory Haunts\"-2 (temporary) - Doubt about your methods with Danny",
+        "tags": [
+          "Pierce's Research Interest",
+          "Community Concern",
+          "Incomplete Victory Haunts"
+        ],
+        "mcGuide": {
+          "pacingTips": "Let the witness reveal how the threat has changed. Follow the lead to Metropolitan University.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask whose story the team needs to hear first."
+            }
+          ],
+          "importantNPCNotes": "Let the previous ending decide who makes contact. Give the group a lead to the campus."
+        }
+      },
+      "C": {
+        "number": 1,
+        "name": "House Rainbow Emergency Meeting · Club Duckie’s",
+        "location": "house-rainbow",
+        "music": [
+          "theater-district-investigation-1"
+        ],
+        "npcs": [
+          "mama-jay"
+        ],
+        "content": "Club Duckie's back room has been converted into an impromptu war room. Maps of the city cover the walls, marked with colored pins showing locations of \"incidents.\" The atmosphere is tense - this isn't the usual pre-show energy, but the focused urgency of a community under siege.\n\nRead to Players: \"Mama Jay stands before a map that looks like a disease spreading through the city. Red pins mark Danny's Tough Crowd incidents, but new blue pins are appearing faster than the red ones. Each blue pin represents what witnesses describe as 'educational interventions' - groups of well-dressed people with clipboards 'helping' community members understand their 'cognitive errors.'\"\n\nMama Jay's Briefing: \"Danny's bad enough, sugar, but he's got himself a new best friend. Dr. Jeremiah Pierce - psychology professor at the university. And unlike Danny's emotional approach, this man's got a system. He's treating your failure to 'cure' Danny as a case study in how 'unqualified amateurs' make things worse.\"\n\nShe taps one of the blue pins ominously.\n\"He's positioning himself as the 'scientific solution' to what he calls 'ideological deviance.' And he's got credentials, publications, the whole nine yards. People listen to him in ways they never listened to Danny.\"\n\nStory Tags Gained:\n\n\"Danny's Alliance with Pierce\"-2 (ongoing) - Two threats working together\n\n\"Scientific Credibility Gap\" (ongoing) - Pierce has academic authority you lack\n\"Community Under Systematic Threat\"-3 (ongoing) - Organized, methodical suppression",
+        "tags": [
+          "Danny's Alliance with Pierce",
+          "Scientific Credibility Gap",
+          "Community Under Systematic Threat"
+        ],
+        "mcGuide": {
+          "pacingTips": "Let the witness reveal how the threat has changed. Follow the lead to Metropolitan University.",
+          "stuckPoints": [
+            {
+              "trigger": "The team needs a lead",
+              "suggestion": "Ask whose story the team needs to hear first."
+            }
+          ],
+          "importantNPCNotes": "Let the previous ending decide who makes contact. Give the group a lead to the campus."
+        }
+      }
+    }
+  }
+}

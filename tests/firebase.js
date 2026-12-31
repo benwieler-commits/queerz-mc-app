@@ -13,15 +13,16 @@ export function onAuthStateChanged(_, cb) {
 export const orderByKey = () => {};
 export const limitToLast = n => n;
 export const query = (path, order, limit) => ({ path, limit });
-export const ref = (_, path) => path;
+export const ref = (_, path) => path.replace(/\/$/, '');
 export function push(path) {
     const key = 'event' + String(++bus.sequence).padStart(6, '0');
     return { key, path: path + '/' + key };
 }
 
 function snapshot(path, limit) {
-    let value = path === '.info/connected' ? bus.online :
-        path.split('/').reduce((obj, key) => obj?.[key], bus.data);
+    let value = path === '.info/connected' ? bus.online
+        : path === '.info/serverTimeOffset' ? (bus.serverTimeOffset ?? 0)
+        : path.split('/').reduce((obj, key) => obj?.[key], bus.data);
     if (value && limit) value = Object.fromEntries(Object.entries(value).slice(-limit));
     return { exists: () => value != null, val: () => JSON.parse(JSON.stringify(value ?? null)) };
 }
@@ -81,3 +82,11 @@ function write(source, data, patch, quiet = false) {
 export const set = async (source, data) => write(source, data, false);
 export const update = async (source, data) => write(source, data, true);
 export const remove = async source => write(source, null, false);
+
+// Single-threaded test double. Contention and access are tested with RTDB.
+export async function runTransaction(source, transform) {
+    const value = transform(snapshot(source).val());
+    if (value === undefined) return { committed:false };
+    write(source,value,false);
+    return {committed:true, snapshot:snapshot(source)};
+}

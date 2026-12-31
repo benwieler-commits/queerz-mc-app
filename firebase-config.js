@@ -44,8 +44,13 @@ try {
 // goOnline() alone says nothing about whether sign-in or reads succeeded.
 let auth;
 let connected = false;
+let serverTimeOffset = 0;
 const failures = new Set();
 window.currentUserId = null;
+
+export function serverNow() {
+    return Date.now() + serverTimeOffset;
+}
 
 function refreshBadge() {
     const badge = document.getElementById('connBadge');
@@ -77,6 +82,10 @@ if (database) {
         connected = snapshot.val() === true;
         tableConnection(window.currentUserId, connected);
         refreshBadge();
+    });
+    onValue(ref(database, '.info/serverTimeOffset'), snapshot => {
+        const offset = snapshot.val();
+        serverTimeOffset = Number.isFinite(offset) ? offset : 0;
     });
     onAuthStateChanged(auth, user => {
         window.currentUserId = user?.uid || null;
