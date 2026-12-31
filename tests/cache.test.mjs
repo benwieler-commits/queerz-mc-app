@@ -10,7 +10,7 @@ const player = resolve(process.env.PLAYER_APP || resolve(mc, '../queerz-player-a
 for (const [name, root] of Object.entries({ mc, player })) {
     test(name + ' activates without clearing other apps on this origin', async () => {
         const handlers = {};
-        const current = new Set(['unrelated', 'queerz-player-v1', 'queerz-mc-v1']);
+        const current = new Set(['unrelated', 'queerz-player-v1', 'queerz-mc-v1', 'queerz-' + name + '-v2.2.0-r14']);
         const other = name === 'mc' ? 'player' : 'mc';
         const scope = 'https://example.org/queerz-' + name + '-app/';
         const caches = {
@@ -19,7 +19,10 @@ for (const [name, root] of Object.entries({ mc, player })) {
             open: async key => {
                 current.add(key);
                 return { addAll: async paths => {
-                    for (const path of paths) await readFile(resolve(root, path === './' ? 'index.html' : path));
+                    const config = paths.find(item => item instanceof Request);
+                    assert.equal(config?.url, scope + 'firebase-config.js');
+                    assert.equal(config.cache, 'reload');
+                    for (const path of paths.map(item => item === config ? './firebase-config.js' : item)) await readFile(resolve(root, path === './' ? 'index.html' : path));
                 } };
             }
         };
@@ -30,14 +33,14 @@ for (const [name, root] of Object.entries({ mc, player })) {
             skipWaiting() {},
             addEventListener(type, fn) { handlers[type] = fn; }
         };
-        runInNewContext(await readFile(resolve(root, 'service-worker.js'), 'utf8'), { caches, self, URL });
+        runInNewContext(await readFile(resolve(root, 'service-worker.js'), 'utf8'), { caches, self, URL, Request });
         for (const event of ['install', 'activate']) {
             let wait;
             handlers[event]({ waitUntil(value) { wait = value; } });
             await wait;
         }
         assert.ok(claimed);
-        const revision = '2.2.0-r14';
+        const revision = '2.2.0-r14.1';
         assert.deepEqual(current, new Set(['unrelated', 'queerz-' + other + '-v1', 'queerz-' + name + '-v' + revision]));
         for (const request of [
             { method: 'GET', url: 'https://example.org/other/app.js' },

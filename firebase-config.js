@@ -10,7 +10,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gsta
 
 // Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyDOeJQjTm0xuFDAhhLaWP6d_kK_hNwRY58",
+  apiKey: "AIzaSyAk8cxSvK2l2Tn3DV788j3cqrqYa9gBMHc",
   authDomain: "queerz-mc-live.firebaseapp.com",
   databaseURL: "https://queerz-mc-live-default-rtdb.firebaseio.com",
   projectId: "queerz-mc-live",
