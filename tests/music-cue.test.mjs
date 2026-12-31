@@ -1,3 +1,4 @@
+import { chapters } from '../arc.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -41,7 +42,7 @@ test('Rejects unsafe or invalid audio URLs and actions', () => {
 });
 
 test('Bundled campaigns have valid media paths and no dangling art or multi-URL tracks', () => {
-    const campaignFiles = ['campaign-chapter1-kaylin-vale.json', 'jesters-last-laugh-campaign.json'];
+    const campaignFiles = ['campaign-chapter1-kaylin-vale.json', 'jesters-last-laugh-campaign.json', ...chapters];
     const usedMusic = new Set();
     const usedImages = new Set();
     for (const file of campaignFiles) {

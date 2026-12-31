@@ -17,7 +17,7 @@ async function client(app, uid) {
     const w = frame.contentWindow;
     const el = selector => w.document.querySelector(selector);
     for (let i = 0; i < 60; i++) {
-        if (w.currentUserId && (app === 'mc' ? el('#campaignSelect').options.length > 1 : w.characterData)) break;
+        if (w.currentUserId && (app === 'mc' ? el('#arcTools') && el('#campaignSelect').options.length > 1 : w.characterData)) break;
         await wait(40);
     }
     if (errors.length || !w.currentUserId) throw Error('Loading ' + app + ': ' + errors.join(', '));
@@ -260,7 +260,7 @@ async function run() {
     mc.close();
     await wait(60);
     const reopened = await client('mc','director');
-    await wait(35);
+    for (let i=0; i<100 && code(reopened)!==room; i++) await wait(25);
     check(code(reopened) === room, 'An MC reload resumes the same open table in this tab');
     check(reopened.el('#downtimeBtn').classList.contains('active'), 'MC reload retains downtime');
     check(reopened.w.recentRolls.length === 3 && !reopened.el('.roll-notification'), 'An MC reload does not replay old prompts');

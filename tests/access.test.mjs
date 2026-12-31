@@ -64,6 +64,8 @@ const cases = [
     [true, 'hero', one + '/requests/hero', {token:'a'.repeat(36),id:'r',characterId:'custom',action:'choose'}],
     [false, 'hero', one + '/requests/other', {token:'a'.repeat(36),id:'r',characterId:'custom',action:'choose'}],
     [false, 'hero', one + '/requests'],
+    [false, 'hero', one + '/requests/hero', {token:'a'.repeat(36),id:'r',characterId:'custom',action:'choose',reply:{ok:true}}],
+    [true, 'hero', one + '/requests/hero', null],
     [false, 'hero', one + '/requests/hero', {token:'a'.repeat(36),id:'old',characterId:'custom',action:'choose'}],
     [false, 'mc2', one + '/playerRolls/hero'],
     [false, 'hero', one + '/playerRolls/hero'],

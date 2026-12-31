@@ -75,8 +75,50 @@
           ".read": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
           ".write": "auth != null && data.parent().child('info/owner').val() === auth.uid && data.parent().child('info/open').val() === true",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true",
-            ".validate": "newData.child('token').isString() && newData.child('token').val().length === 36 && newData.child('id').val() === root.child('tables').child($code).child('desk/round/id').val() && newData.child('characterId').isString() && newData.child('characterId').val() === root.child('tables').child($code).child('playerCharacters').child($uid).child('characterId').val() && newData.child('action').val().matches(/^(choose|withdraw|ack)$/)"
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('tables').child($code).child('info/open').val() === true && root.child('tables').child($code).child('members').child($uid).val() === true))",
+            ".validate": "newData.child('token').isString() && newData.child('token').val().length === 36 && newData.child('id').val() === root.child('tables').child($code).child('desk/round/id').val() && newData.child('characterId').isString() && newData.child('characterId').val() === root.child('tables').child($code).child('playerCharacters').child($uid).child('characterId').val() && newData.child('action').val().matches(/^(choose|withdraw|ack)$/) && newData.child('id').isString()",
+            "token": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "id": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "characterId": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "action": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "key": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "kind": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "slot": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "theme": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "effect": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "both": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "clues": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "other": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "note": {
+              ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 256)"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }

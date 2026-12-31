@@ -3837,9 +3837,10 @@ console.log('   🌙 Downtime toggle: toggleDowntime()');
 console.log('   📥 Campaign import: importCampaignProgress()');
 console.log('   📤 Campaign export: exportCampaignProgress()');
 
-const playerLink = ['localhost','127.0.0.1'].includes(location.hostname) && location.protocol.startsWith('http') && location.port
-    ? new URL('../player/creator.html', location.href).href
-    : 'https://benwieler-commits.github.io/queerz-player-app/creator.html';
+// The matching Player site can also be hosted on another domain.
+const playerLink = location.hostname==='127.0.0.1' && location.pathname.startsWith('/mc/')
+    ? new URL('../player/creator.html?play=1', location.href).href
+    : document.getElementById('copyCreator').dataset.playerUrl;
 document.getElementById('copyCreator').onclick=async()=>{
     try {await navigator.clipboard.writeText(playerLink);showFeedback('Player link copied. Share the table code separately.','success');}
     catch {prompt('Copy the player link',playerLink);}
