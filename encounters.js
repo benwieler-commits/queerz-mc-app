@@ -26,6 +26,29 @@ export function resolution(data, clocks, state) {
     return full.length > 1 ? 'review' : full[0] || '';
 }
 
+// Danny's memory gives itself shutting-you-out-1. Equal tiers bump,
+// lower tiers mark pips. Store the tier separately for existing saves.
+export function shiftRejection(state, delta) {
+    const step = state.ejection === 3 ? 4 :
+        state.ejection === 2 && state.rejectionPip ? 3 : Number(state.ejection)||0;
+    const next = Math.min(4, Math.max(0, step + Math.sign(delta)));
+    state.ejection = [0,1,2,2,3][next];
+    state.rejectionPip = next === 3;
+}
+
+// In older sessions the second counter measured opposition, never a rescue.
+// Keep the old readings for the MC, and leave confirmed arc choices alone.
+export function prepareRescue(state, clocks) {
+    if (state.rescueEdition) return;
+    if (clocks.proveYourWorth || state.ejection || state.moments?.length) {
+        state.oldApartment = {rejection: clocks.proveYourWorth, ejection: state.ejection||0, moments:state.moments||[]};
+        clocks.proveYourWorth = 0;
+        state.ejection = 0;
+        state.moments = [];
+    }
+    state.rescueEdition = true;
+}
+
 export function shiftPressure(state, max, delta) {
     state.ejection = Math.max(0, Math.min(max, (Number(state.ejection)||0) + delta));
 }

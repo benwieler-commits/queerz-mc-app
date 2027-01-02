@@ -13,17 +13,17 @@ test('The full Jester manuscript keeps investigation, optional encounters and th
     const c=first.chapters[0];
     const [cafe,street,cellar,show]=c.scenes;
     assert.match(cafe.content,/third incident this week/);
-    assert.equal(street.content.match(/Clue [123]:/g).length,9);
+    assert.equal(street.content.match(/Reply [123]:/g).length,9);
     assert.deepEqual(street.encounter.enemies.map(v=>v.ignoranceLimit),[2,2]);
     assert.ok(street.tags.includes('Early Warning'));
     assert.match(cellar.content,/Hostess \(Sarah\)/);
     assert.equal(cellar.content.match(/Entry \d/g).length,3);
     assert.equal(cellar.encounter,undefined);
-    assert.deepEqual(show.encounter.enemies.map(v=>v.ignoranceLimit),[5,3]);
+    assert.deepEqual(show.encounter.enemies.map(v=>v.ignoranceLimit),[5,3,2]);
     assert.equal(c.innerSpace.number,5);
     assert.match(c.innerSpace.description,/Queens, circa 1978/);
     assert.match(c.mcNotes,/Improvisation Hooks/);
-    assert.match(c.scalingAndPacing.content,/7\+ Players/);
+    assert.match(c.scalingAndPacing.content,/Six or more/);
     for(const s of c.scenes){
         assert(first.locations.some(l=>l.id===s.location));
         assert(s.npcs.every(id=>first.npcs.some(n=>n.id===id)));
@@ -83,3 +83,16 @@ test('Invalid manuscripts stop before registration',()=>{
     }
 });
 
+
+test('The editable Chapter 1 imports as the bundled chapter with all tag menus and a separate failure track',()=>{
+    const md=readFileSync('campaigns/Jesters-Last-Laugh-Playtest.md','utf8');
+    const {data}=compileChapter(md,first);
+    assert.deepEqual(data,first);
+    const c=data.chapters[0], inner=c.innerSpace;
+    assert.deepEqual([...c.scenes,inner].map(s=>s.tags.length),[3,8,6,6,6]);
+    assert.ok([...Object.values(data.storyTags).flat(),...c.aftermath.outcomes.flatMap(o=>o.tags)].every(tag=>!/-\d+$/.test(tag)));
+    assert.deepEqual(Object.values(inner.counters).map(s=>[s.label,s.max,s.outcome]),
+        [['Accept Himself',6,'redeemed'],['Let Them Go',5,'partial']]);
+    assert.deepEqual(inner.threats,[['Crushing Reality · one hero','overwhelmed-2']]);
+    assert.equal(c.scenes[3].encounter.enemies[2].moves[0].statusApplied[0],'restrained-2');
+});

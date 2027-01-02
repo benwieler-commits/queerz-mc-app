@@ -1,5 +1,13 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## Chapter 1 · playtest edition
+
+The [editable chapter](campaigns/Jesters-Last-Laugh-Playtest.md) and bundled JSON run the same adventure. Export progress and save any local Markdown before testing. **Restore bundled chapter** removes a local override. Use a fresh session for the revised checklist. Older saves retain their confirmed outcomes. The two changed Inner Space counters start fresh, with previous readings shown for reference. The street microphone now has its own counter.
+
+The Creator Guide (pp. 121–125) sets out the Limits, countdown and Ignorance profile rules. The 2021 demo (pp. 23–25) covers stacking and story tags. Use the supplied Player Guide for Slay. The sign, recording, numeric choices and two possible rescues are adventure design. Track the spent sign, one-use awards and lower-tier pips on the main goals in your notes. Apply a temporary story tag only when relevant and remove it after use. The desk does not adjudicate the fiction.
+
+In Scene 5 set the resulting tier for **Accept Himself** (6, A) or **Let Them Go** (5, B). Use **Apply shutting-you-out-1** for a hard move by the memory. Four such moves reach Rejection 3 (C), including the pip after tier 2. **Undo step** backs up one move. Confirm the first Limit reached in Aftermath. Crushing Reality threatens one hero separately.
+
 ## V18 · Chapter library
 
 The Fallen Icons now opens with the full **Jester’s Last Laugh** narrative. The scouts and Danny’s early appearance are optional in Scene 2. Scene 3 covers Elevated, Sarah and the journal. The showdown is Scene 4. Scene 5 opens Inner Space in Queens in 1978. Use **Aftermath** to choose the ending and **Scaling** for group size. Chapter 2 offers the selected ending’s story tags for the MC to award. Tags with a tier in the manuscript retain their names. They do not silently modify a roll or apply a status.
