@@ -40,7 +40,7 @@ for (const [name, root] of Object.entries({ mc, player })) {
             await wait;
         }
         assert.ok(claimed);
-        const revision = name === 'player' ? '2.2.0-r16.1' : '2.2.0-r16';
+        const revision = '2.2.0-r16.2';
         assert.deepEqual(current, new Set(['unrelated', 'queerz-' + other + '-v1', 'queerz-' + name + '-v' + revision]));
         for (const request of [
             { method: 'GET', url: 'https://example.org/other/app.js' },

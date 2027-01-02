@@ -762,6 +762,34 @@ async function separateTables(first, original, a, b) {
     await join(first, original);
     check(first.el('#sessionList h4') && first.el('#campaignSelect').value && first.w.players.length === 3 &&
         first.w.recentRolls.length === 10, 'Returning restores only that table’s saves and roster');
+    // Simulate a stale login from a file with no stable character ID. Only the
+    // MC can decide if two namesakes belong to the same person.
+    const room = bus.data.tables[original];
+    const seat = first.w.players.find(p => p.sessionId === 'uid-one');
+    const archived = { ...room.playerCharacters['uid-one'], sessionId: 'old-browser', characterId:'different-id' };
+    room.playerCharacters['old-browser'] = archived;
+    const refresh = path => {
+        for (const notify of [...bus.listeners]) notify('tables/' + original + '/' + path);
+    };
+    refresh('playerCharacters');
+    const old = () => first.w.players.findIndex(p => p.sessionId === 'old-browser');
+    check(old() >= 0 && first.w.players.length === 4, 'An away namesake with a different character ID stays separate');
+    first.edit('#spotlightPicker', String(first.w.players.indexOf(seat)), 'change');
+    first.click('.remove-player[data-index="' + old() + '"]');
+    refresh('playerCharacters');
+    check(old() < 0 && first.w.players.length === 3 && !first.el('#revealAway').hidden &&
+        first.w.players[Number(first.el('#spotlightPicker').value)] === seat,
+        'Hiding an old seat survives roster updates and preserves the selected player');
+    first.click('#leaveTable');
+    await join(first, original);
+    check(old() < 0 && !first.el('#revealAway').hidden, 'The MC desk remembers the hidden seat when resumed');
+    first.click('#revealAway');
+    check(old() >= 0 && first.w.players.length === 4 && first.el('#revealAway').hidden, 'Show hidden recovers the original seat');
+    first.click('.remove-player[data-index="' + old() + '"]');
+    room.presence['old-browser'] = { returning:archived.characterId };
+    refresh('presence');
+    check(old() >= 0 && first.w.players.length === 4 && first.el('#revealAway').hidden,
+        'Reconnecting the old login automatically brings back its hidden seat');
     check([...bus.reads, ...bus.paths].every(path => path === '.info/connected' || path === '.info/serverTimeOffset' ||
         path.startsWith('users/') || /^tables\/[A-HJ-NP-Z2-9]{16}\//.test(path)),
         'No app uses global campaign, roster, broadcast or roll paths');

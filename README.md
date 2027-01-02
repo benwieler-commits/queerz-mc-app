@@ -1,5 +1,11 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## V16.2 · An Online hero also appears as Away
+
+If a player changes browser logins and reopens the same character ID, the desk hides the Away copy when it sees the live sheet. Both seats remain visible if both logins are online. A shared name alone never hides a seat.
+
+For older imports with different IDs, verify the live seat with the player. Click **×** on the **Away** copy and confirm. **Show hidden** brings it back for review. Hidden seats are saved with the MC session and reappear when that login reconnects. A hidden copy keeps its MC tags and history under its original login. Check any pending requests before reissuing them and reapply needed MC tags to the new seat. For a planned browser change, export the sheet and use **Save & leave** before switching.
+
 ## V16 · Who is at the table?
 
 Before merging either V16 app, back up the current rules, compare them with [database.rules.json](database.rules.json) and publish the complete reviewed rules in Realtime Database. The new presence path sits under each table. Deploy both apps, reopen them and run the [three-player rehearsal](tests/README.md).
