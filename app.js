@@ -6,7 +6,7 @@ import {preparation,rootId,icons,labels,results,chapters as chapterFiles,route,v
 import {driveText,slayBudget,triggered} from './shared/move-rewards.js';
 import {weaknessPanel,showInbox} from './weakness.js';
 import { pickBurnout, eligible } from './shared/burnout.js';
-import {changeEncounter, getEnemyKey, resolution, shiftPressure} from './encounters.js';
+import {changeEncounter, getEnemyKey, resolution, shiftPressure, shiftRejection, prepareRescue} from './encounters.js';
 import { awardGroups } from './quick-awards.js';
 import {setupStage,watchMusic,preview,scenePayload,announceScene,clearQueue} from './stage.js';
 // ===================================
@@ -684,6 +684,8 @@ function loadCampaignScript(campaignId, restoring = false) {
 
     // Store chapter reference
     currentScriptState.chapterId = chapter.number;
+    if (chapter.innerSpace?.ejection?.mode === 'rejection-tier-one')
+        prepareRescue(currentScriptState, innerSpaceClocks);
 
     // Create tabs - individual tabs for each scene
     scriptTabs.innerHTML = '';
@@ -2664,7 +2666,7 @@ function renderEncounterPanel() {
 
     if (currentScriptState.tab === 'innerSpace') {
         if(localChapter()){container.textContent='Scene counters paused during Inner Space.';return;}
-        container.innerHTML = inArc()&&currentChapter>1?'<p>Scene counters paused. Use the two chapter clocks for changes to the core. Confirm the ending in Aftermath.</p>':'<p>Inner Space is active. Scene counters are paused. These moves target heroes. Rejection on a hero does not advance the scene clock.</p>';
+        container.innerHTML = inArc()&&currentChapter>1?'<p>Scene counters paused. Use the two chapter clocks for changes to the core. Confirm the ending in Aftermath.</p>':'<p>Inner Space is active. Scene counters are paused. These moves target heroes. A status on a hero does not advance the scene countdown.</p>';
         for (const [name, status] of innerSpaceClocks.data?.threats || []) {
             const line = document.createElement('p');
             line.textContent = name;
@@ -3781,7 +3783,7 @@ function renderInnerSpaceClocks() {
                 <div class="clock you-are-enough">
                     <h3>${progress.label}</h3>
                     <div class="clock-description">
-                        Healing and redemption
+                        ${escapeHtml(progress.description || 'Healing and redemption')}
                     </div>
                     <div class="clock-track">
                         ${renderClockBoxes(innerSpaceClocks.youAreEnough, youAreEnoughMax, 'success')}
@@ -3801,7 +3803,7 @@ function renderInnerSpaceClocks() {
                 <div class="clock prove-your-worth">
                     <h3>${opposition.label}</h3>
                     <div class="clock-description">
-                        Ignorance fighting back
+                        ${escapeHtml(opposition.description || 'Ignorance fighting back')}
                     </div>
                     <div class="clock-track">
                         ${renderClockBoxes(innerSpaceClocks.proveYourWorth, proveYourWorthMax, 'danger')}
@@ -3874,32 +3876,40 @@ const endings = {
 function renderDecision(data, recap = false) {
     const box = document.getElementById('innerDecision');
     if (!box || !data?.ejection) return;
-    const {max, moments, beats} = data.ejection;
+    const {max, moments, beats, mode} = data.ejection;
+    const rescue = mode === 'rejection-tier-one';
     const state = currentScriptState;
     const value = state.ejection || 0;
     const result = resolution(data, innerSpaceClocks, state);
     const confirmed = state.branchChoices.aftermath;
     const seen = state.moments || [];
     const clocks = Object.values(data.counters);
+    const pip = rescue && value === 2 && state.rejectionPip;
+    const pressure = rescue ? 'Rejection' : 'Ejection';
+    const previous = rescue && state.oldApartment;
+    const routes = escapeHtml(clocks[0].label) + ' leads to Redeemed, ' +
+        escapeHtml(clocks[1].label) + ' to Partial and ' + pressure + ' to Lost.';
     box.className = 'inner-decision';
     box.innerHTML = `
-        <strong>${clocks[0].label} ${innerSpaceClocks.youAreEnough}/${clocks[0].max} · ${clocks[1].label} ${innerSpaceClocks.proveYourWorth}/${clocks[1].max} · Ejection ${value}/${max}</strong>
+        <strong>${clocks[0].label} ${innerSpaceClocks.youAreEnough}/${clocks[0].max} · ${clocks[1].label} ${innerSpaceClocks.proveYourWorth}/${clocks[1].max} · ${pressure} ${value}/${max}${pip?' + 1 pip':''}</strong>
+        ${previous ? `<p>Earlier edition · Rejection ${Number(previous.rejection)}/5 and Ejection ${Number(previous.ejection)}/3. Both changed tracks start fresh. Review the scene before continuing. Confirmed endings are retained.</p>` : ''}
         ${recap ? '' : `
             <div class="pressure-controls">
                 <button type="button" data-shift="-1" ${!value?'disabled':''}>Undo step</button>
-                <button type="button" data-shift="1" ${value>=max?'disabled':''}>Advance ejection</button>
+                <button type="button" data-shift="1" ${value>=max?'disabled':''}>${rescue?'Apply shutting-you-out-1':'Advance ejection'}</button>
             </div>
-            <p>${value ? escapeHtml(beats[value-1]) : 'Warn the players when the apartment starts to close in.'}</p>
-            <p>Optional MC clock. Advance once when a Hard Move cuts the team off from Danny. A missed roll alone costs nothing. Use Rejection for hurtful choices. Avoid counting the same consequence twice.</p>
+            <p>${pip ? 'The boy’s face disappears. One more push ejects the heroes.' : value ? escapeHtml(beats[value-1]) : 'Warn the players when the apartment starts to close in.'}</p>
+            <p>${rescue ? 'Only apply this when a hard move shuts the heroes out. The memory takes the status. A miss alone adds nothing. Four pushes reach tier 3.' : 'Advance Ejection when a hard move cuts the group off. Follow the chapter’s triggers.'}</p>
             <fieldset><legend>Moments to remember · no points added</legend>
             ${moments.map((label,i)=>`<label><input type="checkbox" data-moment="${i}" ${seen.includes(i)?'checked':''}> ${escapeHtml(label)}</label>`).join('')}
             </fieldset>
-            <p>Use the clock triggers to award progress once per breakthrough. Any approach that reaches Danny counts.</p>`}
+            <p>${rescue ? 'Choose the goal first. Set the resulting tier, keeping lower-tier pips for the two goals in your notes.' : 'Follow the clock triggers for this chapter.'}</p>`}
         ${recap && seen.length ? `<p>${moments.filter((_,i)=>seen.includes(i)).map(escapeHtml).join(' · ')}</p>` : ''}
-        <p role="status">${result ? endings[result] : 'First limit wins. Acceptance leads to Redeemed, Rejection to Partial, and Ejection to Lost.'}</p>
+        <p role="status">${result ? endings[result] : 'First Limit wins. ' + routes}</p>
         <p>${confirmed ? 'Saved outcome · ' + escapeHtml(confirmed) + '. ' : ''}${recap?'Choose the final outcome below.':'Confirm or change the ending in Aftermath.'}</p>`;
     for (const btn of box.querySelectorAll('[data-shift]')) btn.onclick = () => {
-        shiftPressure(state, max, Number(btn.dataset.shift));
+        if (rescue) shiftRejection(state, Number(btn.dataset.shift));
+        else shiftPressure(state, max, Number(btn.dataset.shift));
         innerSpaceClocks.active = true;
         syncClocks();
         box.querySelector('[data-shift="'+btn.dataset.shift+'"]:enabled')?.focus({preventScroll:true});
@@ -3947,6 +3957,8 @@ function unloadInnerSpaceData() {
 
 window.resetInnerSpace = function() {
     currentScriptState.ejection = 0;
+    currentScriptState.rejectionPip = false;
+    delete currentScriptState.oldApartment;
     currentScriptState.moments = [];
     innerSpaceClocks.youAreEnough = 0;
     innerSpaceClocks.proveYourWorth = 0;

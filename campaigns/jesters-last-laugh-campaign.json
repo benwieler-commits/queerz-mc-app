@@ -1,7 +1,7 @@
 {
   "id": "jesters-last-laugh-ch1-enhanced",
   "name": "The Jester's Last Laugh",
-  "description": "Mama Jay asks House Rainbow to investigate the intimidation of queer venues. Follow the witnesses to Elevated and the abandoned cellar, read Danny’s journal and face the Tough Crowd at the restored Moretti’s. In Queens in 1978, help Danny remember why he first made his mother laugh.",
+  "description": "Mama Jay asks House Rainbow to help the Theater District. Follow the witnesses to Moretti’s, break the hold of the APPLAUSE sign and find out why eleven seconds in a kitchen in Queens mattered so much to Danny.",
   "arc": "The Fallen Icons",
   "currentChapter": 1,
   "theme": "Comedy as connection vs. comedy as cruelty",
@@ -9,7 +9,7 @@
     {
       "number": 1,
       "name": "The Jester's Last Laugh",
-      "overview": "Mama Jay asks House Rainbow to investigate the intimidation of queer venues. Follow the witnesses to Elevated and the abandoned cellar, read Danny’s journal and face the Tough Crowd at the restored Moretti’s. In Queens in 1978, help Danny remember why he first made his mother laugh.",
+      "overview": "The Fallen Icons • MC playtest edition • 1–3 heroes to start\n\nAt Café Greenwich, somebody has started making queer venues unsafe. At Moretti’s, a man who used to make people laugh has found a way to make a whole room laugh on command. In Queens in 1978, an eight-year-old boy is about to learn the wrong lesson from the best joke he ever told.\n\nDanny wants to prove he can make a soft city tough. He needs to know his mother's laugh counted, even though the bills were still on the table. His Twisted Justice is “If you can take a joke, the world can’t hurt you.” His plan is to turn tonight’s audience into a chorus that carries that lesson to every club in the district. Let the heroes stop that plan even if they can’t heal him today.\n\nBefore play mention targeted harassment, alcohol misuse and a parent verbally abusing a child. Offer a fade, pause or rewrite. The father can be a shadow behind a kitchen door. No player needs to disclose their own history or perform comedy. Ask what comfortable distance looks like tonight.\n\nFor the MC Read the setting and dialogue as needed. The guidance, mechanics, alternate lines and award menus are private. The @ lines configure the MC importer. At the table, offer tags when someone establishes or earns them. A name on a menu gives nobody a bonus by itself. Keep the profiles and the limits behind the screen.\n\nAt the desk use the two main tracks for the heroes’ goals. Use Rejection only when the memory pushes them out. Keep other pips and one-use reminders in MC notes. On an older desk that still says Ejection, set it to the Rejection tier manually and follow this scene’s instructions instead of the old helper text.\n\nRules and playtest choices · Use the Creator Guide, pp. 121–125, for Limits, profiles and countdowns. Use the supplied Player Guide Slay spread for Slay and the demo, pp. 23–25, for stacking and story tags. The targets, exact tiers, memories, APPLAUSE move, proposed scene awards and party adjustments here are specific to this adventure. Let the table discover its own answers.",
       "scenes": [
         {
           "number": 1,
@@ -19,10 +19,11 @@
             "mama-jay"
           ],
           "tags": [
-            "Mama Jay's Blessing",
-            "Theater District Mission"
+            "Mama Jay's Introduction",
+            "Rainbow Rose Playbill",
+            "Café Back Room"
           ],
-          "content": "The familiar warmth of Café Greenwich wraps around you like a well-worn leather jacket. Steam rises from mismatched mugs while indie music plays softly over conversations between artists, activists, and the beautifully ordinary people who make this neighborhood home. Mama Jay Rainbow moves between tables with practiced grace, her silver hair catching the morning light as she refills coffee cups and dispenses wisdom in equal measure.\n\nRead to Players:\n\"The morning news drones from the vintage TV mounted in the corner, but something makes Mama Jay reach for the remote with unusual urgency. The volume rises just as a reporter's voice cuts through the café's gentle hum:\n\n'...third incident this week involving what witnesses describe as aggressive street performers in the Theater District. Business owners report customers being harassed by individuals making crude jokes and demanding audiences 'toughen up' or face consequences. Police are investigating what appears to be organized intimidation tactics targeting LGBTQ+ establishments and community centers...'\"\n\nMama Jay's Response:\nShe turns to face you, her expression mixing concern with determination.\n\n\"Well, sugar, sounds like someone's trying to turn humor into a weapon. The Theater District's been good to House Rainbow over the years - we've got friends there, venues that gave us stages when nobody else would. Time to return the favor.\"\n\nKey NPCs Introduction\n\nMAMA JAY RAINBOW\n- Motivation: Protect the community spaces that support queer artists\n- Information: Has contacts in the Theater District, knows the area's history\n- Personality: Maternal but fierce, speaks in metaphors about performance and authenticity\n- Key Quote: \"Real comedy builds bridges, baby. What we're seeing sounds more like someone trying to burn them down.\"",
+          "content": "The familiar warmth of Café Greenwich wraps around you like a well-worn leather jacket. Steam rises from mismatched mugs while indie music plays softly over conversations between artists, activists, and the beautifully ordinary people who make this neighborhood home. Mama Jay Rainbow moves between tables with practiced grace, her silver hair catching the morning light as she refills coffee cups and dispenses wisdom in equal measure.\n\nRead to Players:\n\"The morning news drones from the vintage TV mounted in the corner, but something makes Mama Jay reach for the remote with unusual urgency. The volume rises just as a reporter's voice cuts through the café's gentle hum:\n\n'...third incident this week involving what witnesses describe as aggressive street performers in the Theater District. Business owners report customers being harassed by individuals making crude jokes and demanding audiences 'toughen up' or face consequences. Police are investigating what appears to be organized intimidation tactics targeting LGBTQ+ establishments and community centers...'\"\n\nMama Jay's Response:\nShe turns to face you, her expression mixing concern with determination.\n\n\"Well, sugar, sounds like someone's trying to turn humor into a weapon. The Theater District's been good to House Rainbow over the years - we've got friends there, venues that gave us stages when nobody else would. Time to return the favor.\"\n\nKey NPCs Introduction\n\nMAMA JAY RAINBOW\n- Motivation: Protect the community spaces that support queer artists\n- Information: Has contacts in the Theater District, knows the area's history\n- Personality: Maternal but fierce, speaks in metaphors about performance and authenticity\n- Key Quote: \"Real comedy builds bridges, baby. What we're seeing sounds more like someone trying to burn them down.\"\n\nGive the House a choice\n\nMama Jay raps a spoon against her mug. “Hey. You remember the first time somebody let you get up on a stage? Who was it?”\n\nLet a hero answer, invent a place or pass. Mama Jay unfolds a cabaret program. Someone has drawn a tiny umbrella over every performer’s name.\n\n“Rosa does that when the weather’s bad. Means nobody walks to the train alone. Last night she drew one over the whole damn page.”\n\nOffer an opening that fits the action. Use these when someone takes the invitation, the object or the responsibility.\n\n- Mama Jay's Introduction · Give to the caller when Jay phones Rosa ahead. Use once to establish trust with a venue owner. A threat or a demand for confidential names ends the introduction.\n- Rainbow Rose Playbill · Give to its keeper if they ask about the marks. It lists performers and a safe meeting point. Keep it while the information is current. It can identify Marcus later.\n- Café Back Room · A shared place to take a witness who asks for privacy. Use while the room is available. It gives no help on a rooftop chase.\n\nIf they stall Jay taps the umbrella beside Marcus’s name. “Card tricks. Rainbow suspenders. Kid can find your queen anywhere in the deck. Ask him what he saw.”\n\nIf they want to rush in “Going in blind is how you get hurt. Or worse, hurt someone else.” Tell them where Elevated is if they already have the lead. Let them go. Bring the eyewitnesses to the queue outside the show if needed.",
           "music": [
             "cafe-greenwich-1",
             "cafe-greenwich-2"
@@ -34,8 +35,8 @@
                 "suggestion": "Let Mama Jay offer her contacts in the district."
               }
             ],
-            "importantNPCNotes": "She protects the venues that gave House Rainbow a stage.",
-            "pacingTips": "Give the group a chance to respond to the broadcast."
+            "importantNPCNotes": "Let the players name a venue they love. Offer one concrete lead and ask who wants to use it. If they head straight for the cellar, let them.",
+            "pacingTips": "Let the heroes tell you who gave them their first chance."
           }
         },
         {
@@ -46,20 +47,23 @@
             "performers",
             "owners",
             "patrons",
+            "local-11",
+            "local-12",
+            "local-13",
             "tough-crowd-members",
             "danny-civilian"
           ],
           "tags": [
-            "Creative Energy",
-            "Nervous Tension-2",
-            "Lots of Witnesses",
             "Crowded Streets",
+            "Lots of Witnesses",
+            "Busker's Sightline",
+            "Rosa's Trust",
+            "Safe Walk Home",
             "Early Warning",
-            "Seen the Enemy-2",
-            "Knows His Moves-1",
+            "Knows His Tell",
             "Public Spectacle"
           ],
-          "content": "Environment: The Theater District\n\nThe Theater District buzzes with its usual chaotic energy, but there's an undercurrent of tension you can feel in your bones. Street performers juggle fire while tourists snap photos, but vendors keep glancing over their shoulders. The smell of hot dogs and possibility usually fills the air here, but today it's tinged with something sour - like milk left too long in the sun.\n\nNeon signs advertise everything from Shakespeare to stand-up comedy, their colors bleeding together in the afternoon light. The sidewalks pulse with the rhythm of a hundred different dreams, but some of those dreams look a little more like nightmares today.\n\nAvailable Story Tags for the Area:\n- Creative Energy (ongoing) - The district thrums with artistic passion\n- Nervous Tension-2 (ongoing) - Everyone's on edge about recent incidents  \n- Lots of Witnesses (ongoing) - Perfect for gathering information\n- Crowded Streets (ongoing) - Easy to blend in, hard to single out threats\n\nInvestigation Opportunities\n\nGET A CLUE Options:\n\n1. Street Performers \n   - Clue 1: \"Yeah, these guys showed up three days ago. Not from around here - they got this weird, old-school vibe but mean, you know? Like comedy from when it was okay to punch down.\"\n   - Clue 2: \"They're not trying to make money - that's what's weird. Real performers, we're hustling for tips. These guys just want to... I don't know, prove a point?\"\n   - Clue 3: \"Heard their leader's some washed-up comic from way back. Danny something? Used to pack the big rooms before people stopped laughing at that kind of thing.\"\n\n2. Venue Owners\n   - Clue 1: \"My comedy nights used to be packed. Now half my regulars are scared to come down here. These Tough Crowd guys heckle anyone who doesn't fit their idea of 'real' comedy.\"\n   - Clue 2: \"They've been targeting the queer-friendly spaces specifically. Like they're trying to push us back into hiding.\"\n   - Clue 3: \"The leader, Danny - he keeps talking about 'when comedy was honest.' Keeps mentioning some place called Moretti's, like it was sacred or something.\"\n\n3. Frightened Patrons\n   - Clue 1: \"I just wanted to see a show with my girlfriend. These guys surrounded us, started making jokes about... about us. But they weren't funny. They were cruel.\"\n   - Clue 2: \"The leader has these intense eyes behind all the swagger. Like he's not really seeing us as people, just... obstacles to his truth.\"\n   - Clue 3: \"When someone tried to defend us, he got this look - part hurt, part rage. Said something about 'soft people making the world weak.'\"\n\nOptional Early Encounter: The Scouting Party\n\nTrigger: If players spend too long investigating openly or fail a crucial Get a Clue roll\n\nEnvironment Shift:\nThe crowd around you seems to shift like a living thing, and suddenly you realize you're surrounded. Three members of the Tough Crowd emerge from the mass of people, Stars of Ignorance glinting over their eyes like dark sunglasses. Their leader - a middle-aged man in a faded Mets jersey - cracks his knuckles.\n\nTough Crowd Scout Leader: \n\"Well, well. Look what we got here. Bunch of snowflakes asking questions about the King. You kids want a real comedy education? Class is in session.\"\n\nCombat Notes:\n- This is a Tough Crowd (Size Factor 0) encounter - use reduced stats\n- Ignorance: 2 instead of full 3\n- If defeated quickly (within 3 rounds), players gain Story Tag: \"Early Warning\" \n- If combat takes longer than 4 rounds, Danny makes his early appearance (see Special Event below)\n\n\n\nSpecial Event: Danny's Early Entrance\n\nTrigger: Early encounter with Tough Crowd runs long, OR players make too much noise\n\nEnvironmental Shift:\nThe air itself seems to change - conversations die mid-sentence as a figure steps into the intersection ahead. He's older than you expected, wearing a leather jacket that's seen better decades and jeans that might have been fashionable when your parents were young. But there's power in his stance, and when he adjusts the microphone clipped to his collar, his voice carries to every corner of the district.\n\nDanny \"Dice\" Carbone's Entrance Monologue:\n\"What's all the commotion? Oh, I see - we got some concerned citizens asking questions about my boys. That's beautiful, that's really beautiful. You know what your problem is? You've forgotten how to laugh at yourselves. Everything's gotta be 'sensitive' and 'appropriate.'\"\n\nHe gestures broadly, and crystalline Ignorance begins forming microphone stands around him.\n\n\"I'm gonna teach you kids what real comedy looks like. The kind that makes you stronger, not weaker. The kind that tells the truth instead of hiding behind pretty lies.\"\n\nSpecial Tags Generated by This Event:\n- \"Seen the Enemy\"-2 (temporary) - Bonus to future actions against Danny\n- \"Knows His Moves\"-1 (ongoing) - Bonus to Resist against his signature attacks\n- \"Public Spectacle\" (environmental) - Lots of witnesses, but also civilians in danger\n\nDanny's Stats for Early Encounter:\n- Ignorance: 2 (reduced)  \n- Will flee after taking 2 points of damage\n- Parting Shot: \"You kids got spirit, I'll give you that. But spirit without wisdom is just chaos. I'll see you when you're ready for the real lesson.\"",
+          "content": "Environment: The Theater District\n\nThe Theater District buzzes with its usual chaotic energy, but there's an undercurrent of tension you can feel in your bones. Street performers juggle fire while tourists snap photos, but vendors keep glancing over their shoulders. The smell of hot dogs and possibility usually fills the air here, but today it's tinged with something sour - like milk left too long in the sun.\n\nNeon signs advertise everything from Shakespeare to stand-up comedy, their colors bleeding together in the afternoon light. The sidewalks pulse with the rhythm of a hundred different dreams, but some of those dreams look a little more like nightmares today.\n\nWhat the street gives you\n\n- Crowded Streets · Shared until you leave. It helps a hero disappear and hinders someone trying to see across the block. Ask which direction it cuts.\n- Lots of Witnesses · Shared while people stay. It helps someone compare accounts and can hinder a discreet conversation. Give a witness privacy if they ask.\n- If the group brings street performers together, describe their creative energy. Someone who takes the lead can Strike a Pose to turn the performance into a specific boost. Spend Juice as the move permits. Nervous tension is in the narration unless a move actually creates a condition.\n\nThree doors into the same mystery\n\nKeep the route open. Point out the name Moretti’s on a torn old sticker outside the cabaret. A venue owner knows the place became Elevated. The question worth spending a Clue on is what still draws Danny there.\n\nGet a Clue when a hero investigates. A hit earns Clues equal to Power, with the Player app’s minimum of one on a hit. Spend one per question. Give an honest answer that fits their method. Use any of the nine replies below in any order or improvise. On 7–9 the answer still stands. For instance, a witness asks who will escort them home as the hecklers round the corner. That is the complication. Give the player the choice before doing anything else.\n\nA question and an award are separate. “Danny comes here after closing” is information. If Marcus actually takes a hero up to his lookout, Busker's Sightline becomes useful. Award it for the access, once, to pick out the scout or trace his signal. No second roll just to collect it.\n\nMarcus, street magician thumbs a bent queen back into his deck. His hands shake. Somehow the queen still ends up inside your sleeve. “They keep saying they miss the old neighborhood. Baby, we’ve ALWAYS been here.”\n\n1. Street Performers\n   - Reply 1: \"Yeah, these guys showed up three days ago. Not from around here - they got this weird, old-school vibe but mean, you know? Like comedy from when it was okay to punch down.\"\n   - Reply 2: \"They're not trying to make money - that's what's weird. Real performers, we're hustling for tips. These guys just want to... I don't know, prove a point?\"\n   - Reply 3: \"Heard their leader's some washed-up comic from way back. Danny something? Used to pack the big rooms before people stopped laughing at that kind of thing.\"\n\nIf asked about Danny alone, Marcus lowers his voice. “After they ran those kids off, he looked like he was gonna cry. Then one of his boys came back. Right back on went the smile.”\n\n2. Venue Owners\n   - Reply 1: \"My comedy nights used to be packed. Now half my regulars are scared to come down here. These Tough Crowd guys heckle anyone who doesn't fit their idea of 'real' comedy.\"\n   - Reply 2: \"They've been targeting the queer-friendly spaces specifically. Like they're trying to push us back into hiding.\"\n   - Reply 3: \"The leader, Danny - he keeps talking about 'when comedy was honest.' Keeps mentioning some place called Moretti's, like it was sacred or something.\"\n\nRosa, Rainbow Rose Cabaret holds the door steady as each patron leaves. “You want to help? Take the next walk with us. The show ends at ten. The trouble starts at ten-oh-five.”\n\nEarn Rosa's Trust by honoring what she asks, including her boundaries about names. It lasts while she trusts that hero. It can get a call returned or an old booking record opened.\n\n3. Frightened Patrons\n   - Reply 1: \"I just wanted to see a show with my girlfriend. These guys surrounded us, started making jokes about... about us. But they weren't funny. They were cruel.\"\n   - Reply 2: \"The leader has these intense eyes behind all the swagger. Like he's not really seeing us as people, just... obstacles to his truth.\"\n   - Reply 3: \"When someone tried to defend us, he got this look - part hurt, part rage. Said something about 'soft people making the world weak.'\"\n\nOffer an escort without requiring a story in exchange. Safe Walk Home belongs to the escorts while they have a clear route and people looking out for each other. It helps protect someone exposed on that route.\n\nIf the trail goes cold Detective Chen unfolds a map on the hood of her car. “Every call comes from a different door. You know what’s funny? Every group walks back to the same one.” Her pencil stops at Elevated. Alternatively, a newly freed scout remembers carrying fresh flowers downstairs.\n\nOn a miss the witness gets somewhere safe but the scouts see who helped. Give the heroes the address on the dropped florist’s receipt. Now somebody else knows where they are headed.\n\nOptional Early Encounter: The Scouting Party\n\nOptional trigger Use on a fitting miss or show the scouts watching an exposed witness. If the heroes get people out unnoticed, skip the encounter. The clock on the wall never summons an enemy.\n\nEnvironment Shift:\nThe crowd around you seems to shift like a living thing, and suddenly you realize you're surrounded. Three members of the Tough Crowd emerge from the mass of people, Stars of Ignorance glinting over their eyes like dark sunglasses. Their leader - a middle-aged man in a faded Mets jersey - cracks his knuckles.\n\nTough Crowd Scout Leader:\n\"Well, well. Look what we got here. Bunch of snowflakes asking questions about the King. You kids want a real comedy education? Class is in session.\"\n\nThe last two words come out of three mouths at once. A second later they all start the same speech again, down to the breath.\n\nScout leader • Nostalgic Ignorance 2. Track the one scout with the microphone. The other two mirror him and scatter if his Star breaks. They are background threats here. Use no collective bonus on the leader’s move. They repeat a script until freed. They cannot negotiate as a group. Let the heroes distract, bypass or protect people without requiring a fight. A Slay aimed at the Stars uses the Scene 4 profile. At the Limit his Star breaks. Ask him who he was before Danny found him. If someone helps either of the two isolated Pawns, use Ignorance 1 for each.\n\nClose the circle · The leader edges a hero up against a rolling shutter. If he closes off the last lane, threaten boxed-in-1. A way past the shutter ends the status.\n\nShow the risk One scout lifts a microphone. “Boss? We got a live one.” Pause. If nobody interrupts the call after a fair warning, or a fitting miss gives it away, bring Danny on. If a hero cuts the signal, award that hero Early Warning for one relevant interception at the show. Protecting the witness and losing the signal race can both happen.\n\nSpecial Event: Danny's Early Entrance\n\nEnvironmental Shift:\nThe air itself seems to change - conversations die mid-sentence as a figure steps into the intersection ahead. He's older than you expected, wearing a leather jacket that's seen better decades and jeans that might have been fashionable when your parents were young. But there's power in his stance, and when he adjusts the microphone clipped to his collar, his voice carries to every corner of the district.\n\nDanny \"Dice\" Carbone's Entrance Monologue:\n\"What's all the commotion? Oh, I see - we got some concerned citizens asking questions about my boys. That's beautiful, that's really beautiful. You know what your problem is? You've forgotten how to laugh at yourselves. Everything's gotta be 'sensitive' and 'appropriate.'\"\n\nHe gestures broadly, and crystalline Ignorance begins forming microphone stands around him.\n\n\"I'm gonna teach you kids what real comedy looks like. The kind that makes you stronger, not weaker. The kind that tells the truth instead of hiding behind pretty lies.\"\n\nWhat is actually at stake Danny stands across the intersection. His crystalline street rig is drawing every voice into the same cruel laugh. A delivery bike swerves as two people stumble into the road. Ask who goes for the crowd and who goes for the rig.\n\nStreet microphone • Construct 2. The feedback rises before it hits. On a hard move, threaten one exposed hero with rattled-1 and resolve Resist. At 2 the rig shatters. Danny loses his audience and leaves on foot. No damage to Danny. If they cut the power, get people clear or give him no audience, let that solve the immediate problem too.\n\nIf someone reaches Danny himself use his actual Scene 4 profile and carry any resulting tier and pips forward. The street rig is separate from the stage rig. If the heroes shatter his mask now, honor the finish. Let Rainbow Empathy take them to Scene 5 from the intersection. Drop the basement reference at the transition. The journal can surface after the scene. Never reset a defeated Knight to defend the planned set piece.\n\n- Knows His Tell · A hero who notices Danny taps the mic twice before directing a Snake can use this once to interrupt or Resist that cue. Show the tell here if the hero watches. No bonus against unrelated moves.\n- Public Spectacle · Shared while phones are out. It can help rally help or obstruct getting someone to safety discreetly.\n\n- Parting Shot: \"You kids got spirit, I'll give you that. But spirit without wisdom is just chaos. I'll see you when you're ready for the real lesson.\"",
           "music": [
             "theater-district-investigation-1",
             "theater-district-investigation-2",
@@ -73,55 +77,47 @@
                 "suggestion": "Venue owners can point them toward Moretti’s."
               }
             ],
-            "importantNPCNotes": "Pick a witness and use one answer per question.",
-            "pacingTips": "Both encounters are optional. The scout and early Danny tracks are separate."
+            "importantNPCNotes": "No initiative rounds. Ask where the heroes look. The scouts threaten witnesses. Danny only appears if the warning reaches him. The second counter belongs to his equipment.",
+            "pacingTips": "Only bring Danny in if alerted. The second tracker is the street mic."
           },
           "encounter": {
             "type": "combat",
             "enemies": [
               {
                 "name": "Tough Crowd Scouts",
-                "type": "Optional · Size Factor 0",
+                "type": "Encounter",
                 "ignoranceLimit": 2,
-                "notes": "Use reduced stats. Within three rounds offer Early Warning. After round four Danny can arrive.",
                 "moves": [
                   {
-                    "name": "Boo You Off Stage",
-                    "effect": "Collective heckling shakes confidence.",
+                    "name": "Close the circle",
                     "statusApplied": [
-                      "self-doubting-2"
-                    ]
-                  },
-                  {
-                    "name": "Rush the Stage",
-                    "effect": "The crowd closes in.",
-                    "statusApplied": [
-                      "overwhelmed-2"
-                    ]
-                  },
-                  {
-                    "name": "Spread the Word",
-                    "effect": "Try to convert bystanders into Pawns.",
-                    "statusApplied": []
+                      "boxed-in-1"
+                    ],
+                    "effect": "The last escape route closes around one hero."
                   }
                 ]
               },
               {
-                "name": "Danny Carbone",
-                "type": "Optional early entrance",
+                "name": "Street microphone Construct",
+                "type": "Encounter",
                 "ignoranceLimit": 2,
-                "notes": "Only if the fight runs long or the group attracts attention. Danny flees at 2. Save the full confrontation for Scene 4.",
-                "moves": []
+                "moves": [
+                  {
+                    "name": "Feedback",
+                    "statusApplied": [
+                      "rattled-1"
+                    ],
+                    "effect": "The amplifier throws a hero’s own words back at them."
+                  }
+                ]
               }
             ],
-            "environmentalTags": [
-              "Public Spectacle"
-            ],
+            "environmentalTags": [],
             "quickStatusEffects": {
               "helpful": [],
               "harmful": [
-                "self-doubting-2",
-                "overwhelmed-2"
+                "boxed-in-1",
+                "rattled-1"
               ]
             }
           }
@@ -134,13 +130,14 @@
             "sarah"
           ],
           "tags": [
-            "Danny's Shrine-2",
-            "Working Class Roots",
-            "Fresh Grief-3",
-            "Sacred Ground",
-            "Read Danny's Journal"
+            "Sarah's Permission",
+            "Service Stairs",
+            "Old Show Poster",
+            "Fresh Flowers",
+            "Read Danny's Journal",
+            "Danny's First Bit"
           ],
-          "content": "Finding the Location\n\nGET A CLUE successful investigation reveals:\n- Moretti's Comedy Cellar closed fifteen years ago\n- It was in the basement of what's now a trendy gastropub called \"Elevated\"\n- Danny performed there regularly in his heyday\n- The basement is supposedly sealed off, but locals report strange sounds at night\n\nEnvironment: Elevated Gastropub\n\nElevated sits where working-class dreams used to live. The gastropub's exposed brick and Edison bulb aesthetic can't quite hide the bones of what this place used to be. Young professionals sip craft cocktails where dock workers once nursed beers between shifts. The hostess, all bright smile and practiced customer service, seems genuinely confused when you ask about the basement.\n\nHostess (Sarah): \"Oh, you mean the old comedy club? That's been sealed up for years - health code violations or something. We just use it for storage now. Why, are you... oh no, you're not with the city inspector, are you?\"\n\nTALK IT OUT opportunity: Convince Sarah to let you \"check for health code issues\"\n\nBE VULNERABLE opportunity: Sneak down when she's distracted\n\nEnvironment: Moretti's Comedy Cellar (Abandoned)\n\nThe basement hits you like a time machine set to \"regret.\" Red velvet curtains hang in tatters, and the ghost of cigarette smoke still clings to everything despite years of abandonment. The stage - if you can call the small raised platform a stage - sits empty except for a single stool and a microphone stand corroded green with age.\n\nBut there's something else here, something that makes the air itself feel thick and nostalgic. As your eyes adjust to the dim light filtering down from the street-level windows, you realize this isn't just an abandoned venue - it's a shrine.\n\nEnvironmental Details:\n- Old posters line the walls: \"DANNY CARBONE - COMEDY'S WORKING CLASS HERO\"\n- Newspaper clippings yellowed with age tell the story of his rise and fall\n- Fresh flowers sit on the bar - someone's been maintaining this place\n- A journal lies open on the bar, filled with Danny's handwriting\n\nThe Journal - Key Clues\n\nEntry 1 (Recent):\n\"Came back here tonight. Can't sleep again. Keep thinking about that review in the Voice - 'outdated,' 'problematic,' 'a relic of less enlightened times.' Less enlightened? I was telling the truth about how hard life is, how you gotta laugh or you'll cry. When did that become a crime?\"\n\nEntry 2 (One week ago):\n\"The Seven found me here. Said they understood. Said there were others like me, pushed out by a world too weak to handle real talk. They're not wrong. People today are soft. They need to be reminded what real strength looks like.\"\n\nEntry 3 (Three days ago):\n\"Started gathering the boys. Not hard to find people who remember when comedy meant something. When it was okay to push back against the world pushing you down. Tonight we start teaching. Tonight we start making people strong again.\"\n\nStory Tags Available from Investigation:\n- \"Danny's Shrine\"-2 (ongoing) - Understanding of his motivations\n- \"Working Class Roots\" (ongoing) - Connection to his original audience  \n- \"Fresh Grief\"-3 (temporary) - His pain is recent and raw\n- \"Sacred Ground\" (environmental) - This place holds power for him",
+          "content": "Finding the Location\n\nWhat the neighborhood can tell them\n\n- Moretti's Comedy Cellar closed fifteen years ago\n- It was in the basement of what's now a trendy gastropub called \"Elevated\"\n- Danny performed there regularly in his heyday\n- The basement is supposedly sealed off, but locals report strange sounds at night\n\nEnvironment: Elevated Gastropub\n\nElevated sits where working-class dreams used to live. The gastropub's exposed brick and Edison bulb aesthetic can't quite hide the bones of what this place used to be. Young professionals sip craft cocktails where dock workers once nursed beers between shifts. The hostess, all bright smile and practiced customer service, seems genuinely confused when you ask about the basement.\n\nHostess (Sarah): \"Oh, you mean the old comedy club? That's been sealed up for years - health code violations or something. We just use it for storage now. Why, are you... oh no, you're not with the city inspector, are you?\"\n\nIf they explain the risk Sarah can simply offer to show them. If she is worried about her job and willing to discuss it, Talk It Out. A mixed hit could mean she insists on coming too. If they slip through a watched door with real stakes, Be Vulnerable. On a mixed hit they get downstairs, but the manager hears the latch. On a miss Sarah catches them. Give her a reason to listen. “Hang on. You hear the audience too?”\n\n- Sarah's Permission · The spokesperson can get back through the door for this visit. Sarah can withdraw it if they betray her trust.\n- Service Stairs · Anyone who walks the route knows a second way out while it stays open. This makes an evacuation possible later. It is a different advantage from permission to enter.\n\nEnvironment: Moretti's Comedy Cellar (Abandoned)\n\nThe basement hits you like a time machine set to \"regret.\" Red velvet curtains hang in tatters, and the ghost of cigarette smoke still clings to everything despite years of abandonment. The stage - if you can call the small raised platform a stage - sits empty except for a single stool and a microphone stand corroded green with age.\n\nBut there's something else here, something that makes the air itself feel thick and nostalgic. As your eyes adjust to the dim light filtering down from the street-level windows, you realize this isn't just an abandoned venue - it's a shrine.\n\nEnvironmental Details:\n- Old posters line the walls: \"DANNY CARBONE - COMEDY'S WORKING CLASS HERO\"\n- Newspaper clippings yellowed with age tell the story of his rise and fall\n- Fresh flowers sit on the bar - someone's been maintaining this place\n- A journal lies open on the bar, filled with Danny's handwriting\n\nThe Journal - Key Clues\n\nEntry 1 (Recent):\n\"Came back here tonight. Can't sleep again. Keep thinking about that review in the Voice - 'outdated,' 'problematic,' 'a relic of less enlightened times.' Less enlightened? I was telling the truth about how hard life is, how you gotta laugh or you'll cry. When did that become a crime?\"\n\nEntry 2 (One week ago):\n\"The Seven found me here. Said they understood. Said there were others like me, pushed out by a world too weak to handle real talk. They're not wrong. People today are soft. They need to be reminded what real strength looks like.\"\n\nEntry 3 (Three days ago):\n\"Started gathering the boys. Not hard to find people who remember when comedy meant something. When it was okay to push back against the world pushing you down. Tonight we start teaching. Tonight we start making people strong again.\"\n\nWhat can actually help later?\n\nThe journal smells of beer. The paper beneath the newest page is dented where the pen nearly went through. Tip it toward the streetlight and a line comes up in the grain.\n\n“But why does protecting the past hurt so much? Why do I feel worse every day?”\n\n- Old Show Poster · A hero who saves the poster or a photo can show the audience who used to share the bill. Keep it until it is lost or the audience no longer cares.\n- Fresh Flowers · A florist’s ribbon gives the investigator one lead to follow. The florist remembers Danny buying a single extra stem for his mother. Use once.\n- Read Danny's Journal · The reader can use a specific insight once when anticipating Danny’s response or speaking to his fear. Reading it gives no blanket advantage against him.\n- Danny's First Bit · An old tape under the stool or a conversation with Rosa can reveal it. Play this if they look for the kind of comic he used to be. Anyone who learns it can bring it back for one fitting action. An original bit that does the same emotional work is just as good.\n\nThe tape hisses. A younger Danny says, “Ma said we couldn’t afford a vacation. So I drew a beach on the back of the gas bill. She put it on the fridge. We spent a week in the kitchen.” A woman laughs before he gets to the last word. Danny starts laughing too. The tape runs another eleven seconds. He never does get to the next joke.\n\nGet a Clue can reveal that he waits for one particular laugh, that he still brings flowers here or how the applause circuit works. Offer the interpretation the hero investigated. A fact can point straight to his Vulnerability without also earning a tag. Do not count the same bit twice under two labels.\n\nIf they refuse to read a private journal respect it. The poster, tape, flowers and willing witnesses each give them a way forward. If they leave the cellar untouched, have Rosa recognize the joke when Danny starts it on stage.",
           "music": [
             "ominous-quiet-1",
             "ominous-quiet-2"
@@ -152,8 +149,8 @@
                 "suggestion": "Ask what they say to Sarah or how they slip past her."
               }
             ],
-            "importantNPCNotes": "Sarah is worried about the city inspector.",
-            "pacingTips": "Switch the environment from Elevated to Moretti’s downstairs. Let the three entries land before the challenge."
+            "importantNPCNotes": "Let the players decide what to do with the journal. Reading a page does not require a roll. If they walk away, an old recording can carry the same emotional clue.",
+            "pacingTips": "Give the choice of the journal, recording or an original idea."
           }
         },
         {
@@ -162,15 +159,19 @@
           "location": "morettis-cellar",
           "npcs": [
             "danny-justice-knight",
-            "tough-crowd-members"
+            "tough-crowd-members",
+            "local-12",
+            "local-11"
           ],
           "tags": [
-            "Danny's Domain-3",
-            "Nostalgic Perfection",
+            "Cramped Quarters",
             "Hostile Audience",
-            "Cramped Quarters-1"
+            "Service Stairs",
+            "House Light Switch",
+            "Open Mic",
+            "Room Laughing Together"
           ],
-          "content": "Setting Up the Final Battle\n\nHow Danny Calls Them Out:\nAfter the investigation, Danny will challenge the PCs publicly. His voice echoes through hidden speakers throughout the Theater District:\n\n\"Alright, enough playing around. I know you've been digging into my business, asking questions about me and my boys. You want to see what real comedy looks like? You want to understand what I'm trying to teach this soft city? Meet me tonight at Moretti's. Time for the main event.\"\n\nEnvironment: Moretti's - Night of the Show\n\nMoretti's has been transformed. Somehow, impossibly, it looks like it did in its heyday - the velvet curtains are rich and red again, the stage gleams under proper spotlights, and the bar shines like it's been polished by decades of pride instead of worn down by abandonment. But this beauty comes with a cost: crystalline Ignorance glints from every surface, and the Tough Crowd fills every seat like a jury of the past.\n\nDanny stands center stage, looking more alive than he has in years. The Star of Ignorance over his eyes gleams like a twisted crown.\n\nEnvironmental Tags:\n- \"Danny's Domain\"-3 (ongoing) - He's powered up in his sacred space\n- \"Nostalgic Perfection\" (ongoing) - Everything looks like his memories\n- \"Hostile Audience\" (ongoing) - The Tough Crowd jeers at anything they don't like\n- \"Cramped Quarters\"-1 (environmental) - Limited maneuvering space\n\nDanny's Opening Monologue\n\nHe taps the microphone twice, and the sound reverberates with crystalline power.\n\n\"Ladies, gentlemen, and... whatever you kids are calling yourselves these days. Welcome to a real comedy show. See, I been watching you, and I gotta say - you got no idea what real strength looks like. You think being different makes you special? You think your feelings matter more than the truth?\"\n\nHe gestures, and Microphone Snake constructs begin slithering from the walls.\n\n\"I'm gonna teach you what my old man taught me: Life hits hard, and you either hit back or you get knocked down. Tonight, you learn to laugh at the hard stuff, or you learn what happens when you're too weak to handle the real world.\"\n\nCombat Begins - Danny's First Action:\n\"Let's start with some audience participation! Boys - show 'em how we handle hecklers in the real world!\"\n\nCombat Encounter Stats\n\nDANNY \"DICE\" CARBONE - JUSTICE KNIGHT\n\nCustom Moves:\n- KING OF THE ROOM: Danny starts with commanding-presence-3\n- OLD SCHOOL COOL: Once per scene, Danny can ignore one status by declaring \"I've heard worse from tougher crowds\"\n- HOME FIELD ADVANTAGE: All his attacks get +1 tier while in Moretti's\n\nSoft Moves:\n- \"You kids remind me of every soft audience I ever had to break\"\n- Microphone Snakes slither closer, hissing with feedback\n- Spotlight constructs blind and disorient\n- \"Let me tell you about the real world, princess/prince/your majesty\"\n\nHard Moves:\n- Reality Check Bombardment: Unleashes cutting insults that force targets to confront their insecurities (insecure-2 to targeted PC)\n- Tough Love Treatment: Microphone Snakes wrap around PC (restrained-3, can only be broken by Danny taking damage or PC burning a tag)\n- School of Hard Knocks: Creates a construct that forces PC to \"prove their toughness\" or take brutally-honest-2\n- The Crowd Goes Wild: Tough Crowd Pawns surge forward (increases their size factor by 1)\n\n\"NOSTALGIC\" IGNORANCE PROFILE:\n- Immune to: Appeals to modern values, \"politically correct\" approaches\n- Resistant to (-2 tiers): Gentle emotional appeals, telling him he's wrong\n- Shattered by (Normal): Rainbow Flash energy attacks, showing how humor can unite instead of divide\n- Vulnerable to (+2 tiers): Genuine appreciation for his original intent, demonstrating strength through vulnerability\n\nIgnorance Limit: 5 (scales to 7-8 for large groups)\n\nTough Crowd Collective\n\nSize Factor: 1 (standard), increases to 2-3 for larger groups\n\nSoft Moves:\n- Monotonic chanting: \"Tell it like it is! Tell it like it is!\"\n- Jeering and heckling anyone who doesn't conform\n- Throwing bottles and debris (all misses, but intimidating)\n\nHard Moves:  \n- Boo You Off Stage: Collective heckling that forces confidence checks (self-doubting-2)\n- Rush the Stage: Physical intimidation (overwhelmed-2)\n- Spread the Word: Attempt to convert bystanders into more Pawns\n\nIgnorance Limit: 3 (collective), individual Pawns have limit of 1",
+          "content": "Setting Up the Final Battle\n\nHow Danny Calls Them Out:\nAfter the investigation, Danny will challenge the PCs publicly. His voice echoes through hidden speakers throughout the Theater District:\n\n\"Alright, enough playing around. I know you've been digging into my business, asking questions about me and my boys. You want to see what real comedy looks like? You want to understand what I'm trying to teach this soft city? Meet me tonight at Moretti's. Time for the main event.\"\n\nEnvironment: Moretti's - Night of the Show\n\nMoretti's has been transformed. Somehow, impossibly, it looks like it did in its heyday - the velvet curtains are rich and red again, the stage gleams under proper spotlights, and the bar shines like it's been polished by decades of pride instead of worn down by abandonment. But this beauty comes with a cost: crystalline Ignorance glints from every surface, and the Tough Crowd fills every seat like a jury of the past.\n\nDanny stands center stage, looking more alive than he has in years. The Star of Ignorance over his eyes gleams like a twisted crown.\n\nStage picture A red APPLAUSE sign hangs by a single wire over the microphone. The front row is laughing. A woman tries to stop and clamps both hands over her mouth. The laugh keeps coming through the speakers. Under the stage a Snake threads its cable through the handle of the fire door.\n\nTell the table before anyone rolls “The sign is repeating whatever gets a laugh, loud enough to drown out the next voice. You could get at the sign, reach those people or go straight for Danny. What do you do?”\n\nDanny's Opening Monologue\n\nHe taps the microphone twice, and the sound reverberates with crystalline power.\n\n\"Ladies, gentlemen, and... whatever you kids are calling yourselves these days. Welcome to a real comedy show. See, I been watching you, and I gotta say - you got no idea what real strength looks like. You think being different makes you special? You think your feelings matter more than the truth?\"\n\nHe gestures, and Microphone Snake constructs begin slithering from the walls.\n\n\"I'm gonna teach you what my old man taught me: Life hits hard, and you either hit back or you get knocked down. Tonight, you learn to laugh at the hard stuff, or you learn what happens when you're too weak to handle the real world.\"\n\nCombat Begins - Danny's First Action:\n\"Let's start with some audience participation! Boys - show 'em how we handle hecklers in the real world!\"\n\nA room with three problems\n\nUse the opening line as a threat. Let a hero act. Put the response of the room in the fiction before returning to the next player. No initiative cycle and no free opening volley.\n\nDanny • Justice Knight • Nostalgic Ignorance 5. He wants the room to chant his lesson until they take it out into the street. A hero can challenge the lesson with a Rainbow Word, a Rainbow Flash or another fitting form of Slay. Ask what the attack does to the glass or to the lie it protects. A physical action that breaks a Snake or shields a patron matters too.\n\nOld School Cool • proposed custom move, once per show. When the first positive-tier Slay status would land on Danny’s Ignorance while the sign is working, the audience repeats his laugh. After the profile, reduce that incoming tier by one, minimum zero. Mark this trick spent. The APPLAUSE bulb bursts. Do not erase his existing progress. Cutting the sign’s power or breaking the rig first bypasses the trick. Tell the players the sign will soften the first hit. Show them the plug before they roll. No extra home-field tier, opening penalty or free veto.\n\nThe Tough Crowd • collective Ignorance 3, size 1. Only the handful leading the chant form this collective. The rest of the audience are bystanders. At 3 their Stars break and the voices come apart. Size reduces a normal-scale incoming status by one and increases the collective’s outgoing tier against one ordinary target by one. The two Crowd buttons already include this increase. If the attack reaches the whole handful at matching scale, use no mismatch adjustment. Ask how More Coverage reaches everyone. Count the scale advantage only once. An isolated Pawn can be freed at 1 without freeing the whole room.\n\nMicrophone Snakes • one Construct, Ignorance 2. The mic, sign and cables share a rig. At 2, feedback stops, the sign fails and restraints sustained by those Snakes end. The heroes can also cut a single loop, get someone out or flip a reachable switch. That solves the stated problem without automatically destroying the whole rig. A hero trapped in the loop can still speak. Burning a tag is never the price of being released.\n\nNostalgic Ignorance • one profile for Danny, his Pawns and Constructs\n\nApply one matching response to the Slay status after the roll and upgrades. Show how the glass reacts. Let players discover this through play or Get a Clue. An unfamiliar approach normally works.\n\n- Immune · Humiliate someone to prove that cruelty makes them stronger. The glass plays the insult back to a roar of approval. No status reaches this Limit.\n- Resistant, −2 tiers · Demand respect solely on the strength of popularity, respectability or the new rules of show business. He has heard the reviews before. Floor at zero.\n- Normal · Rainbow Flash, a direct boundary, a shield turning feedback back onto the sign, an argument about who was actually hurt. The Star gets a hairline crack. A gentle voice works.\n- Vulnerable, +2 tiers · Show someone getting through hardship because they could laugh together without making a new victim. A projected kitchen beach, a wordless sight gag or a scared hero asking the front row to help finish a joke can all do it. An affectionate compliment alone is insufficient. The recorded applause falters and one genuine laugh comes through.\n\nTell the hero what changed. On a small crack, Danny misses his cue. As the mask gives way, he reaches for the stool. A moment before it breaks, the crowd hears his breath through the mic. These are descriptions of progress. Never require the players to clear every prop, say a prescribed line or take a minimum number of turns.\n\nGive the table something to work with\n\n- Cramped Quarters · Shared while the chairs are in place. They hinder a running start but help someone wedge a loose cable under a leg.\n- Hostile Audience · Shared while the hecklers dominate. It hinders a quiet appeal to the room. Never charge for the same crowd twice when its size already accounts for the difficulty.\n- Service Stairs · Bring forward the known route. Someone can learn it now by following a server. Use it for an escape or evacuation.\n- House Light Switch · Shared when somebody finds the booth. Show the hand-lettered label “WORK LIGHTS.” Bringing up the lights can reveal the wires. A hero can then pull the plug if they can reach it.\n- Open Mic · Give to the hero who wins the mic, gets handed it or takes it with a suitable Slay upgrade. It lasts until the room loses the feed or the mic changes hands.\n- Room Laughing Together · If someone gives the audience a genuine choice and earns that first unscripted laugh, offer this once to whoever builds on it. Use it on a later action. Never pay out the same breakthrough twice on the same roll.\n\nWhat the MC does next\n\nPair each warning with a consequence it can actually cause. A miss, a clearly ignored threat or an opening for a Slay counterattack can authorize a hard move. A mixed hit uses its own move text. Pick one fitting consequence for this introductory fight. A hero who already acted still gets the automatic Resist response when applicable. A resolved consequence is not a fresh excuse to start an endless chain.\n\n- Reality Check Bombardment · Danny squints at one hero. “They let you in on the joke, right?” If he gets his opening, make the hero doubt their place, insecure-2. On a 10+ Resist let them finish his setup. On a mixed Resist it lands at tier 1.\n- Tough Love Treatment · A cable lifts off the floor, hissing with feedback. If it closes, restrained-2. Ask what the hero can still reach. Once the rig is gone this move is gone.\n- School of Hard Knocks · “Go ahead. Tell ’em the nice thing. See how long they keep you around.” A Star shines on the speaker’s tongue. Threaten afraid-to-show-softness-2 if it takes hold. Let the player decide what fear looks like.\n- Boo You Off Stage · The Crowd rocks forward together. “Tell it like it is! Tell it like it is!” If it drowns someone out, self-doubting-2.\n- Rush the Stage · Bottles bounce off the empty boards. Chairs move toward the aisle. If the surge reaches one hero, overwhelmed-2. No separate confidence check.\n- The Crowd Goes Wild · The exit sign vanishes behind raised hands. If nobody protects that lane, the crowd cuts off the main exit. Let someone reach the service stairs. Offer the choice of escorting people out or keeping hold of the mic. No automatic extra wave.\n\nDanny if they only swing at him “This place, these people … we’re just the punchline to a joke nobody wants to hear anymore.” His thumb is rubbing a nick in the stool. Let the hero redirect an attack at the glass. If they already hit the glass, resolve the hit.\n\nIf they try talking Distinguish a forceful Rainbow Word from a genuine negotiation. A violent Danny may need a hero to Be Vulnerable before he will listen. Under the demo rules give a still-masked Danny entrenched-5 for Talk It Out or conversational Get a Clue with him. Account for this as an opposing status only where relevant. It does not penalize Slay, witnesses or searching the room. Honor a qualifying Talk It Out Overdrive result that admits the House to Inner Space.\n\nA callback to keep in your pocket · As the sign catches the first laugh Danny sneers, “I’ve heard worse from tougher crowds.” Then the bulb pops. For once the room can hear the little hitch between “tougher” and “crowds.” If someone pulled the plug first, let them hear that hitch right away.\n\nWhen the Star breaks give the finishing Rainbow Empathy moment to the hero. Ask, “What does Danny hear in the second the room falls silent?” The remaining Constructs fall away as the stage goes dark. Carry the answer into the apartment. If someone freed the crowd earlier, show those people helping each other to the door.",
           "music": [
             "danny-battle-1",
             "danny-battle-2",
@@ -184,89 +185,78 @@
                 "suggestion": "Ask how the action challenges Danny’s idea of strength. Use his Ignorance profile."
               }
             ],
-            "importantNPCNotes": "Danny begins with audience participation.",
-            "pacingTips": "The two limits are independent. Enter Inner Space when Danny’s Ignorance shatters."
+            "importantNPCNotes": "Ask who controls the laugh. Telegraph the sign before the first roll. Invite a visual or spoken answer. If Danny loses his mask in one excellent move, give the hero the finish.",
+            "pacingTips": "Danny 5, crowd 3, rig 2. Defeating the rig or freeing the audience is optional."
           },
           "encounter": {
             "type": "combat",
             "enemies": [
               {
                 "name": "Danny “Dice” Carbone",
-                "type": "Justice Knight",
+                "type": "Encounter",
                 "ignoranceLimit": 5,
-                "notes": "Starts with commanding-presence-3. Ignore one status once per scene with Old School Cool. Buttons show base tiers. At Moretti’s increase Danny’s attacks by one tier in Resist.",
                 "moves": [
                   {
                     "name": "Reality Check Bombardment",
-                    "effect": "Cutting insults force a hero to confront an insecurity.",
                     "statusApplied": [
                       "insecure-2"
-                    ]
-                  },
-                  {
-                    "name": "Tough Love Treatment",
-                    "effect": "Microphone Snakes wrap around a hero. See the script for release options.",
-                    "statusApplied": [
-                      "restrained-3"
-                    ]
+                    ],
+                    "effect": "Cuts at one hero’s uncertainty about belonging."
                   },
                   {
                     "name": "School of Hard Knocks",
-                    "effect": "Prove your toughness or face the construct.",
                     "statusApplied": [
-                      "brutally-honest-2"
-                    ]
-                  },
-                  {
-                    "name": "The Crowd Goes Wild",
-                    "effect": "Increase the Tough Crowd size factor by one.",
-                    "statusApplied": []
+                      "afraid-to-show-softness-2"
+                    ],
+                    "effect": "His argument makes kindness look dangerous to one hero."
                   }
-                ],
-                "weaknesses": "Appreciate his original intent or show strength through vulnerability (+2 tiers). See his full Ignorance profile in the script."
+                ]
               },
               {
                 "name": "Tough Crowd Members",
-                "type": "Collective · Size Factor 1",
+                "type": "Encounter",
                 "ignoranceLimit": 3,
-                "notes": "Individual Pawns have limit 1. See Scaling for other group sizes.",
                 "moves": [
                   {
                     "name": "Boo You Off Stage",
-                    "effect": "Collective heckling shakes confidence.",
                     "statusApplied": [
                       "self-doubting-2"
-                    ]
+                    ],
+                    "effect": "Includes size 1 against one hero. Base tier 1."
                   },
                   {
                     "name": "Rush the Stage",
-                    "effect": "The crowd closes in.",
                     "statusApplied": [
                       "overwhelmed-2"
-                    ]
-                  },
+                    ],
+                    "effect": "Includes size 1 against one hero. Base tier 1."
+                  }
+                ]
+              },
+              {
+                "name": "Microphone Snakes and applause rig",
+                "type": "Encounter",
+                "ignoranceLimit": 2,
+                "moves": [
                   {
-                    "name": "Spread the Word",
-                    "effect": "Try to convert bystanders into Pawns.",
-                    "statusApplied": []
+                    "name": "Tough Love Treatment",
+                    "statusApplied": [
+                      "restrained-2"
+                    ],
+                    "effect": "One cable coils around a hero. Cutting the cable, freeing them or breaking the rig can end it."
                   }
                 ]
               }
             ],
-            "environmentalTags": [
-              "Danny's Domain-3",
-              "Nostalgic Perfection",
-              "Hostile Audience",
-              "Cramped Quarters-1"
-            ],
+            "environmentalTags": [],
             "quickStatusEffects": {
               "helpful": [],
               "harmful": [
                 "insecure-2",
-                "restrained-3",
-                "brutally-honest-2",
+                "afraid-to-show-softness-2",
                 "self-doubting-2",
-                "overwhelmed-2"
+                "overwhelmed-2",
+                "restrained-2"
               ]
             }
           }
@@ -275,8 +265,8 @@
       "innerSpace": {
         "number": 5,
         "title": "The Inner Space - \"First Time On Stage\"",
-        "description": "Entering Danny's Inner Space\n\nWhen Danny's Ignorance finally shatters, the crystalline facade of perfected Moretti's cracks like old glass. Reality bleeds through, and suddenly you're not in a basement comedy club anymore - you're in the living room of a working-class apartment in Queens, circa 1978.\n\nEnvironment: Danny's Childhood Home\n\nThe apartment smells like cigarette smoke, cheap beer, and the kind of desperation that comes from bills piling up faster than paychecks. The furniture is mismatched but clean, and family photos line the mantle - a younger Danny with his parents at Coney Island, everyone smiling like the world makes sense.\n\nBut that warmth is shattered by the sound of arguing from the kitchen, and cowering in the corner is eight-year-old Danny, clutching a joke book he got from the library. His father's voice booms through the thin walls, slurred with alcohol and sharp with disappointment.\n\nEnvironmental Tags:\n- \"Safe Haven Destroyed\" (ongoing) - This should have been Danny's refuge\n- \"Working Class Pride\" (ongoing) - Despite everything, there's dignity here\n- \"Child's Terror\"-2 (ongoing) - Young Danny is terrified and needs protection\n- \"Broken Dreams\" (environmental) - Adult hopes crushed by harsh reality\n\nThe Ignorance Core Scene\n\nSetting: Young Danny has just told his first successful joke to his mother, making her laugh for the first time in weeks. But his father comes home drunk and angry about being laid off.\n\nFather's Rage: \n\"What's all this laughing? You think something's funny? You think our problems are a joke? Life ain't funny, boy - life is hard, and the sooner you learn that, the better. People who laugh when they should be worried are weak. You want to be weak like your mother?\"\n\nYoung Danny's Response:\n\"I... I was just trying to make Mom smile. She looked so sad...\"\n\nFather's Crushing Blow:\n\"Sad? She should be sad! We might lose the apartment, and you're up here playing comedian. You want to help? Learn to be tough. Learn to make other people tougher. Stop this soft stuff.\"\n\nThe Queerz' Options\n\nTALK IT OUT Opportunities:\n- Comfort young Danny and help him understand his father's pain doesn't make cruelty okay\n- Speak to the father about taking out his fear on his family\n- Help adult Danny (who appears as a shadow) see how this moment shaped his twisted view of strength\n\nSLAY Options (Status-giving approaches):\n- Show Danny that making people laugh is a form of strength (empowered-2)\n- Demonstrate that vulnerability and comedy can coexist (understood-1)\n- Help him realize his father's \"toughness\" was actually weakness (enlightened-3)\n\nCARE Opportunities:\n- Heal young Danny's hurt-3 status from his father's cruelty\n- Remove the crushing-expectations-4 status from the environment\n- Help adult Danny's self-loathing-5 status that's driving the whole scene\n\nInner Space Challenge Stats\n\nTHE IGNORANCE CORE\nAccept-Himself Limit: 6\nRejection Limit: 5\n\nSoft Moves:\n- Young Danny absorbs more criticism and pain\n- Adult Danny's shadow whispers about how cruel the world is\n- The father's voice gets louder and more demanding\n- Family photos begin cracking and fading\n\nHard Moves:\n- Cycle of Pain: Young Danny starts mimicking his father's cruelty (rejection-1)\n- Defensive Walls: Adult Danny builds more barriers (rejection-1) \n- Crushing Reality: The weight of expectations increases (overwhelmed-2 to all PCs)\n- Escape into Cruelty: Danny begins transforming kindness into \"strength training\" for others (rejection-2)",
-        "content": "Entering Danny's Inner Space\n\nWhen Danny's Ignorance finally shatters, the crystalline facade of perfected Moretti's cracks like old glass. Reality bleeds through, and suddenly you're not in a basement comedy club anymore - you're in the living room of a working-class apartment in Queens, circa 1978.\n\nEnvironment: Danny's Childhood Home\n\nThe apartment smells like cigarette smoke, cheap beer, and the kind of desperation that comes from bills piling up faster than paychecks. The furniture is mismatched but clean, and family photos line the mantle - a younger Danny with his parents at Coney Island, everyone smiling like the world makes sense.\n\nBut that warmth is shattered by the sound of arguing from the kitchen, and cowering in the corner is eight-year-old Danny, clutching a joke book he got from the library. His father's voice booms through the thin walls, slurred with alcohol and sharp with disappointment.\n\nEnvironmental Tags:\n- \"Safe Haven Destroyed\" (ongoing) - This should have been Danny's refuge\n- \"Working Class Pride\" (ongoing) - Despite everything, there's dignity here\n- \"Child's Terror\"-2 (ongoing) - Young Danny is terrified and needs protection\n- \"Broken Dreams\" (environmental) - Adult hopes crushed by harsh reality\n\nThe Ignorance Core Scene\n\nSetting: Young Danny has just told his first successful joke to his mother, making her laugh for the first time in weeks. But his father comes home drunk and angry about being laid off.\n\nFather's Rage: \n\"What's all this laughing? You think something's funny? You think our problems are a joke? Life ain't funny, boy - life is hard, and the sooner you learn that, the better. People who laugh when they should be worried are weak. You want to be weak like your mother?\"\n\nYoung Danny's Response:\n\"I... I was just trying to make Mom smile. She looked so sad...\"\n\nFather's Crushing Blow:\n\"Sad? She should be sad! We might lose the apartment, and you're up here playing comedian. You want to help? Learn to be tough. Learn to make other people tougher. Stop this soft stuff.\"\n\nThe Queerz' Options\n\nTALK IT OUT Opportunities:\n- Comfort young Danny and help him understand his father's pain doesn't make cruelty okay\n- Speak to the father about taking out his fear on his family\n- Help adult Danny (who appears as a shadow) see how this moment shaped his twisted view of strength\n\nSLAY Options (Status-giving approaches):\n- Show Danny that making people laugh is a form of strength (empowered-2)\n- Demonstrate that vulnerability and comedy can coexist (understood-1)\n- Help him realize his father's \"toughness\" was actually weakness (enlightened-3)\n\nCARE Opportunities:\n- Heal young Danny's hurt-3 status from his father's cruelty\n- Remove the crushing-expectations-4 status from the environment\n- Help adult Danny's self-loathing-5 status that's driving the whole scene\n\nInner Space Challenge Stats\n\nTHE IGNORANCE CORE\nAccept-Himself Limit: 6\nRejection Limit: 5\n\nSoft Moves:\n- Young Danny absorbs more criticism and pain\n- Adult Danny's shadow whispers about how cruel the world is\n- The father's voice gets louder and more demanding\n- Family photos begin cracking and fading\n\nHard Moves:\n- Cycle of Pain: Young Danny starts mimicking his father's cruelty (rejection-1)\n- Defensive Walls: Adult Danny builds more barriers (rejection-1) \n- Crushing Reality: The weight of expectations increases (overwhelmed-2 to all PCs)\n- Escape into Cruelty: Danny begins transforming kindness into \"strength training\" for others (rejection-2)",
+        "description": "Entering Danny's Inner Space\n\nWhen Danny's Ignorance finally shatters, the crystalline facade of perfected Moretti's cracks like old glass. Reality bleeds through, and suddenly you're not in a basement comedy club anymore - you're in the living room of a working-class apartment in Queens, circa 1978.\n\nEnvironment: Danny's Childhood Home\n\nThe apartment smells like cigarette smoke, cheap beer, and the kind of desperation that comes from bills piling up faster than paychecks. The furniture is mismatched but clean, and family photos line the mantle - a younger Danny with his parents at Coney Island, everyone smiling like the world makes sense.\n\nBut that warmth is shattered by the sound of arguing from the kitchen, and cowering in the corner is eight-year-old Danny, clutching a joke book he got from the library. His father's voice booms through the thin walls, slurred with alcohol and sharp with disappointment.\n\nMC only This is a memory. Nobody has to make the father kinder or change what happened. The heroes can change what Danny learns from it. The child starts frightened-2. It impedes his attempts to speak or feel safe when that matters. It never penalizes every hero for being in the room.\n\nA detail from another night A milk crate holds a box TV playing static. On top of it sits an answering machine from a decade that hasn’t arrived yet. Its little red light blinks in time with the applause sign.\n\nBEEP. “Danny, it’s your father. Heard you’re doing that comedy thing again. When are you going to get a real job?”\n\nUse this echo only if it helps. It belongs to adult Danny. Someone can press STOP. Let the silence work. If the table wants less intensity, fade the father's speech and give the next line to the child.\n\nThe Ignorance Core Scene\n\nSetting: Young Danny has just told his first successful joke to his mother, making her laugh for the first time in weeks. But his father comes home drunk and angry about being laid off.\n\nFather's Rage:\n\"What's all this laughing? You think something's funny? You think our problems are a joke? Life ain't funny, boy - life is hard, and the sooner you learn that, the better. People who laugh when they should be worried are weak. You want to be weak like your mother?\"\n\nYoung Danny's Response:\n\"I... I was just trying to make Mom smile. She looked so sad...\"\n\nFather's Crushing Blow:\n\"Sad? She should be sad! We might lose the apartment, and you're up here playing comedian. You want to help? Learn to be tough. Learn to make other people tougher. Stop this soft stuff.\"\n\nThe moment under the joke\n\nAdult Danny stands in the doorway, his shadow too big for the room. “My old man used to say only weak men cry. I figured if I could get the laugh in first, nobody’d know.”\n\nThe boy looks at the doorway. “Did she stop being sad forever?”\n\nLet someone answer. If nobody does, Danny shakes his head. “No. About eleven seconds.”\n\nGive the table two promises, in Danny’s words. “I could let those people go. That’s easy.” He looks down at his hands. “I don’t know if I can let that kid off the hook.”\n\nThings they can reach\n\n- Library Joke Book · Shared when the child lets someone sit with him. He has dog-eared every joke that made his mother laugh. Useful while he wants to share it.\n- Coney Island Photograph · Shared on the mantel. Someone can find the same ridiculous paper hat on father and son. It offers a way to speak about tenderness without excusing abuse.\n- Kitchen Door · Shared. Closing it can give the boy privacy or hinder a conversation through it. Keeping someone safe is a complete action.\n- Mom's Real Laugh · Once. Someone who listens past the argument hears the remembered laugh. The tape can help find it, but isn’t required. Give it to the hero who can bring it into the next moment.\n- Beach on the Fridge · Once. Award when somebody draws the beach again or gives the family a new ordinary joy. It can be a different drawing. Let the player describe it.\n- Space Beside Danny · Shared while the group honors the boy’s invitation to stay. He can withdraw that invitation. Ask permission before touching him.\n\nDecide what the action is doing\n\nGet a Clue · “Who is he looking at when the joke lands?” His mother. “Why does he repeat his dad's words?” He believes humiliation first will keep the world from surprising anyone later. “What does he need?” To hear that eleven seconds mattered.\n\nCare · Soothe frightened-2 or remove a later harmful condition within the move’s effect. At zero let the boy choose to read from the book. On 7–9 apply the move’s own tier-1 side effect without Resist. Care can transform the conversation without adding free score.\n\nBe Vulnerable · Risk entering the father's line of fire to stand beside Danny. Give the hero what a hit promises. A mixed hit might let their voice come through on the machine too, exposing something the hero chooses to reveal about their character.\n\nTalk It Out · Listen to adult Danny or bargain with him. Ask what he is willing to promise. On a hit honor the chosen progress, deal or bond. If a genuine agreement settles the issue, play it through. A relationship status is not automatically progress on a second track.\n\nStrike a Pose · Give an ally a boost or make a memory tangible with Juice. Let the fridge light become a spotlight, if that is how a hero’s powers work. Spend the Juice once. A pose alone does not score a Limit.\n\nSlay · When a hero makes a decisive statement or spectacular demonstration, ask what it is meant to change. Name one target before resolving. Use the resulting status tier including chosen upgrades. The outer mask has shattered. Do not apply the Nostalgic profile again.\n\nThe three possible finishes\n\nAccept Himself 6 • full success Give the memory a status like free-to-be-tender or proud-of-that-kid. Show Danny that a laugh could be a kindness even when nothing got fixed. A hero can tell a story, make a silent movie out of kitchen shadows or simply share the stool. When it fills, the adult sits beside the child.\n\nLet Them Go 5 • partial success Target Danny’s urge to toughen other people by force. Give it a status like willing-to-stop. This is a deliberate choice to protect the audience while Danny still doubts himself. When it fills he releases anyone still held and ends the show. If everyone is already safe, he calls off tomorrow’s attacks. Do not move this track as punishment for an imperfect attempt at healing.\n\nRejection 3 • ejection and loss This is the sole failure countdown. On an earned hard move the memory gives itself shutting-you-out-1. Stack it as a status. From empty, four identical tier-1 consequences give 1, 2, 2 with one pip, then 3. Choose Apply shutting-you-out-1 once per such hard move. The revised desk tracks that pip and can undo the last step. At 3 Danny pushes the group out. Never charge for elapsed minutes, a player taking time to think or a disclosure someone declines.\n\nChoose the first Limit actually reached. Stop and describe the ending. Keep progress separate. A miss offers the MC a move. A mixed hit already has an outcome. No automatic penalty for either. If the House is close to a breakthrough, let them see the change in Danny before asking what they do.\n\nWarnings and consequences inside the memory\n\n- Cycle of Pain · The boy starts to mouth the words with his father. If the warning goes unanswered and he finishes the sentence, give the memory shutting-you-out-1. At tier 1 the book closes.\n- Defensive Walls · Adult Danny reaches for the answering machine. If the loop starts, apply shutting-you-out-1. At tier 2 the photos turn to mirrors. At the extra pip the boy's face briefly disappears.\n- Crushing Reality · The unpaid bills peel from the fridge and circle one hero. On a hard move threaten that hero with overwhelmed-2. Use automatic Resist. Do not also advance Rejection.\n- Escape into Cruelty · Danny starts rewriting a kind remark as an insult. If he gets to deliver it on a hard move, apply shutting-you-out-1. At tier 3 every mirror holds his father's face. This is a status on the memory. It never goes through a player’s Resist menu.\n\nIf the group is stuck Young Danny whispers, “Please stop yelling. I already know what he sounds like.” Ask, “What’s something he’s never heard?” Let a player’s original idea replace any prop or line here.",
+        "content": "Entering Danny's Inner Space\n\nWhen Danny's Ignorance finally shatters, the crystalline facade of perfected Moretti's cracks like old glass. Reality bleeds through, and suddenly you're not in a basement comedy club anymore - you're in the living room of a working-class apartment in Queens, circa 1978.\n\nEnvironment: Danny's Childhood Home\n\nThe apartment smells like cigarette smoke, cheap beer, and the kind of desperation that comes from bills piling up faster than paychecks. The furniture is mismatched but clean, and family photos line the mantle - a younger Danny with his parents at Coney Island, everyone smiling like the world makes sense.\n\nBut that warmth is shattered by the sound of arguing from the kitchen, and cowering in the corner is eight-year-old Danny, clutching a joke book he got from the library. His father's voice booms through the thin walls, slurred with alcohol and sharp with disappointment.\n\nMC only This is a memory. Nobody has to make the father kinder or change what happened. The heroes can change what Danny learns from it. The child starts frightened-2. It impedes his attempts to speak or feel safe when that matters. It never penalizes every hero for being in the room.\n\nA detail from another night A milk crate holds a box TV playing static. On top of it sits an answering machine from a decade that hasn’t arrived yet. Its little red light blinks in time with the applause sign.\n\nBEEP. “Danny, it’s your father. Heard you’re doing that comedy thing again. When are you going to get a real job?”\n\nUse this echo only if it helps. It belongs to adult Danny. Someone can press STOP. Let the silence work. If the table wants less intensity, fade the father's speech and give the next line to the child.\n\nThe Ignorance Core Scene\n\nSetting: Young Danny has just told his first successful joke to his mother, making her laugh for the first time in weeks. But his father comes home drunk and angry about being laid off.\n\nFather's Rage:\n\"What's all this laughing? You think something's funny? You think our problems are a joke? Life ain't funny, boy - life is hard, and the sooner you learn that, the better. People who laugh when they should be worried are weak. You want to be weak like your mother?\"\n\nYoung Danny's Response:\n\"I... I was just trying to make Mom smile. She looked so sad...\"\n\nFather's Crushing Blow:\n\"Sad? She should be sad! We might lose the apartment, and you're up here playing comedian. You want to help? Learn to be tough. Learn to make other people tougher. Stop this soft stuff.\"\n\nThe moment under the joke\n\nAdult Danny stands in the doorway, his shadow too big for the room. “My old man used to say only weak men cry. I figured if I could get the laugh in first, nobody’d know.”\n\nThe boy looks at the doorway. “Did she stop being sad forever?”\n\nLet someone answer. If nobody does, Danny shakes his head. “No. About eleven seconds.”\n\nGive the table two promises, in Danny’s words. “I could let those people go. That’s easy.” He looks down at his hands. “I don’t know if I can let that kid off the hook.”\n\nThings they can reach\n\n- Library Joke Book · Shared when the child lets someone sit with him. He has dog-eared every joke that made his mother laugh. Useful while he wants to share it.\n- Coney Island Photograph · Shared on the mantel. Someone can find the same ridiculous paper hat on father and son. It offers a way to speak about tenderness without excusing abuse.\n- Kitchen Door · Shared. Closing it can give the boy privacy or hinder a conversation through it. Keeping someone safe is a complete action.\n- Mom's Real Laugh · Once. Someone who listens past the argument hears the remembered laugh. The tape can help find it, but isn’t required. Give it to the hero who can bring it into the next moment.\n- Beach on the Fridge · Once. Award when somebody draws the beach again or gives the family a new ordinary joy. It can be a different drawing. Let the player describe it.\n- Space Beside Danny · Shared while the group honors the boy’s invitation to stay. He can withdraw that invitation. Ask permission before touching him.\n\nDecide what the action is doing\n\nGet a Clue · “Who is he looking at when the joke lands?” His mother. “Why does he repeat his dad's words?” He believes humiliation first will keep the world from surprising anyone later. “What does he need?” To hear that eleven seconds mattered.\n\nCare · Soothe frightened-2 or remove a later harmful condition within the move’s effect. At zero let the boy choose to read from the book. On 7–9 apply the move’s own tier-1 side effect without Resist. Care can transform the conversation without adding free score.\n\nBe Vulnerable · Risk entering the father's line of fire to stand beside Danny. Give the hero what a hit promises. A mixed hit might let their voice come through on the machine too, exposing something the hero chooses to reveal about their character.\n\nTalk It Out · Listen to adult Danny or bargain with him. Ask what he is willing to promise. On a hit honor the chosen progress, deal or bond. If a genuine agreement settles the issue, play it through. A relationship status is not automatically progress on a second track.\n\nStrike a Pose · Give an ally a boost or make a memory tangible with Juice. Let the fridge light become a spotlight, if that is how a hero’s powers work. Spend the Juice once. A pose alone does not score a Limit.\n\nSlay · When a hero makes a decisive statement or spectacular demonstration, ask what it is meant to change. Name one target before resolving. Use the resulting status tier including chosen upgrades. The outer mask has shattered. Do not apply the Nostalgic profile again.\n\nThe three possible finishes\n\nAccept Himself 6 • full success Give the memory a status like free-to-be-tender or proud-of-that-kid. Show Danny that a laugh could be a kindness even when nothing got fixed. A hero can tell a story, make a silent movie out of kitchen shadows or simply share the stool. When it fills, the adult sits beside the child.\n\nLet Them Go 5 • partial success Target Danny’s urge to toughen other people by force. Give it a status like willing-to-stop. This is a deliberate choice to protect the audience while Danny still doubts himself. When it fills he releases anyone still held and ends the show. If everyone is already safe, he calls off tomorrow’s attacks. Do not move this track as punishment for an imperfect attempt at healing.\n\nRejection 3 • ejection and loss This is the sole failure countdown. On an earned hard move the memory gives itself shutting-you-out-1. Stack it as a status. From empty, four identical tier-1 consequences give 1, 2, 2 with one pip, then 3. Choose Apply shutting-you-out-1 once per such hard move. The revised desk tracks that pip and can undo the last step. At 3 Danny pushes the group out. Never charge for elapsed minutes, a player taking time to think or a disclosure someone declines.\n\nChoose the first Limit actually reached. Stop and describe the ending. Keep progress separate. A miss offers the MC a move. A mixed hit already has an outcome. No automatic penalty for either. If the House is close to a breakthrough, let them see the change in Danny before asking what they do.\n\nWarnings and consequences inside the memory\n\n- Cycle of Pain · The boy starts to mouth the words with his father. If the warning goes unanswered and he finishes the sentence, give the memory shutting-you-out-1. At tier 1 the book closes.\n- Defensive Walls · Adult Danny reaches for the answering machine. If the loop starts, apply shutting-you-out-1. At tier 2 the photos turn to mirrors. At the extra pip the boy's face briefly disappears.\n- Crushing Reality · The unpaid bills peel from the fridge and circle one hero. On a hard move threaten that hero with overwhelmed-2. Use automatic Resist. Do not also advance Rejection.\n- Escape into Cruelty · Danny starts rewriting a kind remark as an insult. If he gets to deliver it on a hard move, apply shutting-you-out-1. At tier 3 every mirror holds his father's face. This is a status on the memory. It never goes through a player’s Resist menu.\n\nIf the group is stuck Young Danny whispers, “Please stop yelling. I already know what he sounds like.” Ask, “What’s something he’s never heard?” Let a player’s original idea replace any prop or line here.",
         "location": "dannys-inner-space",
         "npcs": [
           "danny-father-voice",
@@ -288,34 +278,42 @@
           "inner-space-theme-2"
         ],
         "tags": [
-          "Safe Haven Destroyed",
-          "Working Class Pride",
-          "Child's Terror-2",
-          "Broken Dreams"
+          "Library Joke Book",
+          "Coney Island Photograph",
+          "Kitchen Door",
+          "Mom's Real Laugh",
+          "Beach on the Fridge",
+          "Space Beside Danny"
         ],
-        "coreWounds": [],
+        "coreWounds": [
+          {
+            "name": "A laugh could not pay the bills",
+            "description": "Danny thinks the eleven seconds he gave his mother meant nothing. Ask what happened in those seconds."
+          }
+        ],
         "counters": {
-          "acceptHimself": {
+          "progress": {
             "label": "Accept Himself",
             "max": 6,
             "outcome": "redeemed",
             "triggers": [
-              "Comfort young Danny, address his father’s fear or show adult Danny that laughter can be a kindness."
-            ]
+              "Set the resulting status tier. A moment of kindness alone adds no automatic points."
+            ],
+            "description": "Redeemed · he accepts himself"
           },
-          "rejection": {
-            "label": "Rejection",
+          "opposition": {
+            "label": "Let Them Go",
             "max": 5,
             "outcome": "partial",
             "triggers": [
-              "Cycle of Pain or Defensive Walls · +1",
-              "Escape into Cruelty · +2"
-            ]
+              "Set the resulting tier of his willingness to stop. Never advance this because a hero missed."
+            ],
+            "description": "Partial · he calls off the attacks"
           }
         },
         "threats": [
           [
-            "Crushing Reality · all PCs",
+            "Crushing Reality · one hero",
             "overwhelmed-2"
           ]
         ],
@@ -326,29 +324,30 @@
           ]
         },
         "ejection": {
+          "mode": "rejection-tier-one",
           "max": 3,
           "beats": [
-            "The room begins to reflect the father’s face.",
-            "The reflections surround the team.",
-            "The heroes are ejected into Moretti’s."
+            "The joke book closes.",
+            "The photographs turn to mirrors.",
+            "Every mirror holds his father’s face. The heroes are ejected."
           ],
           "moments": [
             "Comforted young Danny",
-            "Spoke to his father",
+            "Answered his father",
             "Reached adult Danny",
-            "Addressed crushing expectations",
-            "Helped Danny see laughter as strength"
+            "Asked him to call off the attacks",
+            "Made room for a genuine laugh"
           ]
         },
         "mcGuide": {
           "stuckPoints": [
             {
-              "trigger": "What can we change?",
-              "suggestion": "Offer Talk It Out, Slay or Care using the options in the script."
+              "trigger": "They have no idea how to help.",
+              "suggestion": "The child knows how his father sounds. Ask what he has never heard. Offer to protect the audience instead."
             }
           ],
-          "importantNPCNotes": "Young Danny wants to make Mom smile. Adult Danny appears as a shadow.",
-          "pacingTips": "Rejection advances the scene clock. Crushing Reality threatens all PCs. Ejection is a separate ending."
+          "importantNPCNotes": "The second path is a deliberate rescue. Ask which promise a hero wants Danny to make. Only a hard move against the memory advances Rejection. Neither helping the child nor a missed roll automatically advances a Limit.",
+          "pacingTips": "Choose one consequence. Put pressure on one hero or on the memory. Stop as soon as a Limit fills."
         }
       },
       "aftermath": {
@@ -358,42 +357,38 @@
             "condition": "redeemed",
             "label": "Redeemed",
             "nextVariation": "A",
-            "description": "Success: Accept-Himself Reaches 6\n\nThe apartment transforms slowly, like watching a photograph develop in reverse. The harsh fluorescent lighting softens to warm yellow bulbs. The arguing voices fade, replaced by the distant sound of a television playing old variety shows. Young Danny looks up at you with eyes that hold both pain and possibility.\n\nAdult Danny (materializing): \"I... I just wanted to help people laugh through the hard stuff. Like my mom did that one time. But somewhere I turned it into... into what my father did to me. Making people smaller so I could feel bigger.\"\n\nYoung Danny: \"Is it okay to be scared and still try to make people smile?\"\n\nHow Danny Changes:\n- Removes his Star of Ignorance voluntarily\n- His Tough Crowd Pawns are freed from their brainwashing\n- Offers to help the PCs understand other \"old school\" entertainers who might be struggling\n- Potential Ongoing Story Tag: \"Reformed Comedian Ally\"",
+            "description": "Success: Accept Himself reaches 6\n\nThe apartment transforms slowly, like watching a photograph develop in reverse. The harsh fluorescent lighting softens to warm yellow bulbs. The arguing voices fade, replaced by the distant sound of a television playing old variety shows. Young Danny looks up at you with eyes that hold both pain and possibility.\n\nAdult Danny (materializing): \"I... I just wanted to help people laugh through the hard stuff. Like my mom did that one time. But somewhere I turned it into... into what my father did to me. Making people smaller so I could feel bigger.\"\n\nYoung Danny: \"Is it okay to be scared and still try to make people smile?\"\n\nThe answering machine clicks once. There’s room on the tape for another message. Let the hero decide whether to leave one.\n\nBack in Moretti’s Danny sets down the mic. The place where his Star used to be stays clear. Any remaining Pawns are freed. He asks Rosa what he can do to repair the damage.\n\n“Start by walking the last performer home,” she says. “Then ask me tomorrow.”",
             "tags": [
               "Reformed Comedian Ally",
-              "Reformed Comedian Contact-2",
-              "Understanding Fallen Icons",
               "Theater District Allies"
             ],
             "followUp": "If Danny is Redeemed\n\nScene: Three Days Later - Café Greenwich\n\nDanny sits awkwardly at a corner table, still wearing his leather jacket but with the Star of Ignorance replaced by reading glasses as he flips through a notebook. Mama Jay refills his coffee with the same warmth she shows everyone, but her eyes stay watchful.\n\nDanny to the PCs: \"So, uh... turns out there are four more like me. Got contacted by this Ignorant Seven group when I was at my lowest. They said they understood about being 'cancelled' by a world that got too soft. But after what you kids showed me...\"\n\nHe closes the notebook - it's full of new material, gentler material that finds humor in shared human struggles rather than targeting the vulnerable.\n\n\"I think maybe the world didn't get too soft. Maybe I got too hard. Anyway, there's this professor type - Dr. Pierce - who's been making noise about 'fixing' people's thinking. Sounds like he might be next on your list.\"",
             "followUpLabel": "Three days later · Café Greenwich",
-            "nextChapterImpact": "If Successful:\n- \"Reformed Comedian Contact\"-2 (ongoing) - Danny helps with future investigations\n- \"Understanding Fallen Icons\" (ongoing) - Bonus to relating to other corrupted celebrities\n- \"Theater District Allies\" (ongoing) - The entertainment community trusts the PCs"
+            "nextChapterImpact": "If Successful:\n- \"Theater District Allies\" (ongoing) - Rosa can put the House in touch with a willing venue owner while that trust holds. Offer this only if they built that relationship.\n\nThe desk also offers Reformed Comedian Ally. Give it when Danny agrees to help, for access to his experience or contacts. Treat him as one ally even if a later chapter gives the same connection another name. He cannot speak for his victims."
           },
           {
             "condition": "partial",
             "label": "Partial",
             "nextVariation": "B",
-            "description": "Partial Success: Rejection Reaches 5\n\nYoung Danny flinches away from both his father and the Queerz, retreating into the corner with his joke book clutched protectively.\n\nAdult Danny: \"You... you don't understand. The world is cruel. At least my way, people learn to take a hit before life really knocks them down. I'm protecting them.\"\n\nResolution: Danny flees but his Pawns are freed. He may return later in the campaign, possibly as a reluctant ally who helps against worse threats while still struggling with his own demons.",
+            "description": "Partial Success: Let Them Go reaches 5\n\nYoung Danny flinches away from both his father and the Queerz, retreating into the corner with his joke book clutched protectively.\n\nAdult Danny: \"You... you don't understand. The world is cruel. At least my way, people learn to take a hit before life really knocks them down. I'm protecting them.\"\n\nGive him one more line before he goes.\n\n“But you’re right about one thing. They never asked me to teach ’em.” He pulls the cable out of the wall. For the first time tonight, the audience gets to decide whether to clap.\n\nDanny flees but his Pawns are freed. He may return as a reluctant ally against worse threats while still struggling with his own demons. No one must forgive him. Let the heroes decide who they stay with when he leaves.",
             "tags": [
-              "Complicated History with Danny",
-              "Reputation in Theater District-1"
+              "Complicated History with Danny"
             ],
             "followUp": "",
             "followUpLabel": "Three days later · Café Greenwich",
-            "nextChapterImpact": "If Partial Success:\n- \"Complicated History with Danny\" (ongoing) - Mixed reactions in future encounters\n- \"Reputation in Theater District\"-1 (ongoing) - Some progress made"
+            "nextChapterImpact": "If Partial Success:\n- \"Complicated History with Danny\" (ongoing) - A hero who reached him can get him to take a call. Bringing up the show may also close a door. Retire this when the relationship changes."
           },
           {
             "condition": "lost",
             "label": "Lost",
             "nextVariation": "C",
-            "description": "Failure: Players Are Ejected\n\nThe apartment becomes a house of mirrors, all reflecting Danny's father's disappointed face. The Queerz find themselves back in the present-day Moretti's as Danny rebuilds his Ignorance barriers.\n\nDanny: \"Nice try, kids. But some lessons can only be learned the hard way. Maybe next time you'll be ready for the truth.\"\n\nConsequences: Danny escapes to spread his influence further. The Theater District remains under threat, and his methods become more aggressive.",
+            "description": "Failure: Players Are Ejected\n\nThe apartment becomes a house of mirrors, all reflecting Danny's father's disappointed face. The Queerz find themselves back in the present-day Moretti's as Danny rebuilds his Ignorance barriers.\n\nDanny: \"Nice try, kids. But some lessons can only be learned the hard way. Maybe next time you'll be ready for the truth.\"\n\nConsequences: Danny escapes to spread his influence further. The Theater District remains under threat, and his methods become more aggressive.\n\nShow one thing the House saved. Marcus palms the queen and offers it to the kid who was afraid to go home. If they freed Pawns, those people stay free. If someone got Rosa’s performers out, tell the table where they are now. A failed rescue cannot erase the work the heroes actually did.",
             "tags": [
-              "Danny's Vendetta",
-              "Theater District Under Threat-2"
+              "Danny's Vendetta"
             ],
             "followUp": "",
             "followUpLabel": "Three days later · Café Greenwich",
-            "nextChapterImpact": "If Failed:\n- \"Danny's Vendetta\" (ongoing) - He specifically targets the PCs in future\n- \"Theater District Under Threat\"-2 (ongoing) - Ongoing problem to resolve"
+            "nextChapterImpact": "If Failed:\n- \"Danny's Vendetta\" (ongoing) - Use when Danny actively targets a hero or their contacts. It may make a trap easier to predict. Remove it when he calls off the pursuit.\n\nChoose the corresponding ending in Aftermath. The Professor’s Prescription opens one week after the show. A brings Danny to Café Greenwich, B leaves his willingness in doubt, C gives him a new alliance with Pierce. Only A gets the three-day café scene."
           }
         ],
         "location": "cafe-greenwich",
@@ -405,12 +400,11 @@
           "hero-rises",
           "tide-turns"
         ],
-        "content": "Resolution Paths\n\nSuccess: Accept-Himself Reaches 6\n\nThe apartment transforms slowly, like watching a photograph develop in reverse. The harsh fluorescent lighting softens to warm yellow bulbs. The arguing voices fade, replaced by the distant sound of a television playing old variety shows. Young Danny looks up at you with eyes that hold both pain and possibility.\n\nAdult Danny (materializing): \"I... I just wanted to help people laugh through the hard stuff. Like my mom did that one time. But somewhere I turned it into... into what my father did to me. Making people smaller so I could feel bigger.\"\n\nYoung Danny: \"Is it okay to be scared and still try to make people smile?\"\n\nHow Danny Changes:\n- Removes his Star of Ignorance voluntarily\n- His Tough Crowd Pawns are freed from their brainwashing\n- Offers to help the PCs understand other \"old school\" entertainers who might be struggling\n- Potential Ongoing Story Tag: \"Reformed Comedian Ally\"\n\nPartial Success: Rejection Reaches 5\n\nYoung Danny flinches away from both his father and the Queerz, retreating into the corner with his joke book clutched protectively.\n\nAdult Danny: \"You... you don't understand. The world is cruel. At least my way, people learn to take a hit before life really knocks them down. I'm protecting them.\"\n\nResolution: Danny flees but his Pawns are freed. He may return later in the campaign, possibly as a reluctant ally who helps against worse threats while still struggling with his own demons.\n\nFailure: Players Are Ejected\n\nThe apartment becomes a house of mirrors, all reflecting Danny's father's disappointed face. The Queerz find themselves back in the present-day Moretti's as Danny rebuilds his Ignorance barriers.\n\nDanny: \"Nice try, kids. But some lessons can only be learned the hard way. Maybe next time you'll be ready for the truth.\"\n\nConsequences: Danny escapes to spread his influence further. The Theater District remains under threat, and his methods become more aggressive.\n\n\n\nAftermath and Connections\n\nIf Danny is Redeemed\n\nScene: Three Days Later - Café Greenwich\n\nDanny sits awkwardly at a corner table, still wearing his leather jacket but with the Star of Ignorance replaced by reading glasses as he flips through a notebook. Mama Jay refills his coffee with the same warmth she shows everyone, but her eyes stay watchful.\n\nDanny to the PCs: \"So, uh... turns out there are four more like me. Got contacted by this Ignorant Seven group when I was at my lowest. They said they understood about being 'cancelled' by a world that got too soft. But after what you kids showed me...\"\n\nHe closes the notebook - it's full of new material, gentler material that finds humor in shared human struggles rather than targeting the vulnerable.\n\n\"I think maybe the world didn't get too soft. Maybe I got too hard. Anyway, there's this professor type - Dr. Pierce - who's been making noise about 'fixing' people's thinking. Sounds like he might be next on your list.\"\n\nStory Tags for Future Chapters\n\nIf Successful:\n- \"Reformed Comedian Contact\"-2 (ongoing) - Danny helps with future investigations\n- \"Understanding Fallen Icons\" (ongoing) - Bonus to relating to other corrupted celebrities\n- \"Theater District Allies\" (ongoing) - The entertainment community trusts the PCs\n\nIf Partial Success:\n- \"Complicated History with Danny\" (ongoing) - Mixed reactions in future encounters\n- \"Reputation in Theater District\"-1 (ongoing) - Some progress made\n\nIf Failed:\n- \"Danny's Vendetta\" (ongoing) - He specifically targets the PCs in future\n- \"Theater District Under Threat\"-2 (ongoing) - Ongoing problem to resolve"
+        "content": "Success: Accept Himself reaches 6\n\nThe apartment transforms slowly, like watching a photograph develop in reverse. The harsh fluorescent lighting softens to warm yellow bulbs. The arguing voices fade, replaced by the distant sound of a television playing old variety shows. Young Danny looks up at you with eyes that hold both pain and possibility.\n\nAdult Danny (materializing): \"I... I just wanted to help people laugh through the hard stuff. Like my mom did that one time. But somewhere I turned it into... into what my father did to me. Making people smaller so I could feel bigger.\"\n\nYoung Danny: \"Is it okay to be scared and still try to make people smile?\"\n\nThe answering machine clicks once. There’s room on the tape for another message. Let the hero decide whether to leave one.\n\nBack in Moretti’s Danny sets down the mic. The place where his Star used to be stays clear. Any remaining Pawns are freed. He asks Rosa what he can do to repair the damage.\n\n“Start by walking the last performer home,” she says. “Then ask me tomorrow.”\n\nIf Danny is Redeemed\n\nScene: Three Days Later - Café Greenwich\n\nDanny sits awkwardly at a corner table, still wearing his leather jacket but with the Star of Ignorance replaced by reading glasses as he flips through a notebook. Mama Jay refills his coffee with the same warmth she shows everyone, but her eyes stay watchful.\n\nDanny to the PCs: \"So, uh... turns out there are four more like me. Got contacted by this Ignorant Seven group when I was at my lowest. They said they understood about being 'cancelled' by a world that got too soft. But after what you kids showed me...\"\n\nHe closes the notebook - it's full of new material, gentler material that finds humor in shared human struggles rather than targeting the vulnerable.\n\n\"I think maybe the world didn't get too soft. Maybe I got too hard. Anyway, there's this professor type - Dr. Pierce - who's been making noise about 'fixing' people's thinking. Sounds like he might be next on your list.\"\n\nIf Successful:\n- \"Theater District Allies\" (ongoing) - Rosa can put the House in touch with a willing venue owner while that trust holds. Offer this only if they built that relationship.\n\nThe desk also offers Reformed Comedian Ally. Give it when Danny agrees to help, for access to his experience or contacts. Treat him as one ally even if a later chapter gives the same connection another name. He cannot speak for his victims.\n\nPartial Success: Let Them Go reaches 5\n\nYoung Danny flinches away from both his father and the Queerz, retreating into the corner with his joke book clutched protectively.\n\nAdult Danny: \"You... you don't understand. The world is cruel. At least my way, people learn to take a hit before life really knocks them down. I'm protecting them.\"\n\nGive him one more line before he goes.\n\n“But you’re right about one thing. They never asked me to teach ’em.” He pulls the cable out of the wall. For the first time tonight, the audience gets to decide whether to clap.\n\nDanny flees but his Pawns are freed. He may return as a reluctant ally against worse threats while still struggling with his own demons. No one must forgive him. Let the heroes decide who they stay with when he leaves.\n\nIf Partial Success:\n- \"Complicated History with Danny\" (ongoing) - A hero who reached him can get him to take a call. Bringing up the show may also close a door. Retire this when the relationship changes.\n\nFailure: Players Are Ejected\n\nThe apartment becomes a house of mirrors, all reflecting Danny's father's disappointed face. The Queerz find themselves back in the present-day Moretti's as Danny rebuilds his Ignorance barriers.\n\nDanny: \"Nice try, kids. But some lessons can only be learned the hard way. Maybe next time you'll be ready for the truth.\"\n\nConsequences: Danny escapes to spread his influence further. The Theater District remains under threat, and his methods become more aggressive.\n\nShow one thing the House saved. Marcus palms the queen and offers it to the kid who was afraid to go home. If they freed Pawns, those people stay free. If someone got Rosa’s performers out, tell the table where they are now. A failed rescue cannot erase the work the heroes actually did.\n\nIf Failed:\n- \"Danny's Vendetta\" (ongoing) - Use when Danny actively targets a hero or their contacts. It may make a trap easier to predict. Remove it when he calls off the pursuit.\n\nChoose the corresponding ending in Aftermath. The Professor’s Prescription opens one week after the show. A brings Danny to Café Greenwich, B leaves his willingness in doubt, C gives him a new alliance with Pierce. Only A gets the three-day café scene."
       },
       "scalingAndPacing": {
         "title": "Scaling & Pacing",
-        "content": "Scaling Notes for Different Group Sizes\n\n1-2 Players:\n- Focus on investigation and Inner Space\n- Reduce Tough Crowd to size factor 0\n- Danny's Ignorance limit drops to 3\n- More emphasis on roleplay solutions\n\n3-4 Players:\n- Standard encounters as written\n- Balanced combat and social challenges\n\n5-6 Players:\n- Increase all Ignorance limits by 1-2\n- Add second wave of Tough Crowd in final battle\n- Include more environmental challenges (collapsing venue, fire hazard, civilian evacuation)\n\n7+ Players:\n- Epic confrontation affecting multiple Theater District venues\n- Danny has lieutenant-level allies (other \"old school\" comedians)\n- Multi-stage battle across several locations\n- City-wide consequences for success/failure",
-        "partySize": {}
+        "content": "Scaling Notes for Different Group Sizes\n\nOne hero · Keep the full Danny encounter at 5. Omit the scouts. Start the applause sign unplugged and let the hero decide whether rescuing one isolated Pawn at 1 opens a safe route. Keep the other threats in the background. No extra rolls to recover a lead. Give the hero a willing scene partner if they want one.\n\nTwo or three · Default. Present one immediate danger at a time. Use the sign once. Keep the crowd at size 1. Give every player a chance to shape the confrontation and the memory.\n\nFour or five · Keep the same Limits for the first run. Let a second emergency develop in view. The lights go out by the stairs while the audience starts repeating Danny. Ask different heroes how they divide the work. Resolve each consequence only when earned.\n\nSix or more · Split the action between the floor, booth and street. Cut between players. Let a willing witness lead evacuees. If one clean hit routinely solves the show without discovery, try Danny at 6 on a later run, announced to the MC before play. Track that variant on paper. Never raise a Limit in response to an excellent roll.\n\nTune after play · Did the group see how the sign worked? Did the crowd make them choose? Did they know what they could do for the boy? If the answer is no, improve the signal first. If they found the vulnerability and ended the show immediately, that investigation paid off."
       },
       "combatEncounters": [
         {
@@ -421,47 +415,39 @@
           "enemies": [
             {
               "name": "Tough Crowd Scouts",
-              "type": "Optional · Size Factor 0",
+              "type": "Encounter",
               "ignoranceLimit": 2,
-              "notes": "Use reduced stats. Within three rounds offer Early Warning. After round four Danny can arrive.",
               "moves": [
                 {
-                  "name": "Boo You Off Stage",
-                  "effect": "Collective heckling shakes confidence.",
+                  "name": "Close the circle",
                   "statusApplied": [
-                    "self-doubting-2"
-                  ]
-                },
-                {
-                  "name": "Rush the Stage",
-                  "effect": "The crowd closes in.",
-                  "statusApplied": [
-                    "overwhelmed-2"
-                  ]
-                },
-                {
-                  "name": "Spread the Word",
-                  "effect": "Try to convert bystanders into Pawns.",
-                  "statusApplied": []
+                    "boxed-in-1"
+                  ],
+                  "effect": "The last escape route closes around one hero."
                 }
               ]
             },
             {
-              "name": "Danny Carbone",
-              "type": "Optional early entrance",
+              "name": "Street microphone Construct",
+              "type": "Encounter",
               "ignoranceLimit": 2,
-              "notes": "Only if the fight runs long or the group attracts attention. Danny flees at 2. Save the full confrontation for Scene 4.",
-              "moves": []
+              "moves": [
+                {
+                  "name": "Feedback",
+                  "statusApplied": [
+                    "rattled-1"
+                  ],
+                  "effect": "The amplifier throws a hero’s own words back at them."
+                }
+              ]
             }
           ],
-          "environmentalTags": [
-            "Public Spectacle"
-          ],
+          "environmentalTags": [],
           "quickStatusEffects": {
             "helpful": [],
             "harmful": [
-              "self-doubting-2",
-              "overwhelmed-2"
+              "boxed-in-1",
+              "rattled-1"
             ]
           }
         },
@@ -473,129 +459,126 @@
           "enemies": [
             {
               "name": "Danny “Dice” Carbone",
-              "type": "Justice Knight",
+              "type": "Encounter",
               "ignoranceLimit": 5,
-              "notes": "Starts with commanding-presence-3. Ignore one status once per scene with Old School Cool. Buttons show base tiers. At Moretti’s increase Danny’s attacks by one tier in Resist.",
               "moves": [
                 {
                   "name": "Reality Check Bombardment",
-                  "effect": "Cutting insults force a hero to confront an insecurity.",
                   "statusApplied": [
                     "insecure-2"
-                  ]
-                },
-                {
-                  "name": "Tough Love Treatment",
-                  "effect": "Microphone Snakes wrap around a hero. See the script for release options.",
-                  "statusApplied": [
-                    "restrained-3"
-                  ]
+                  ],
+                  "effect": "Cuts at one hero’s uncertainty about belonging."
                 },
                 {
                   "name": "School of Hard Knocks",
-                  "effect": "Prove your toughness or face the construct.",
                   "statusApplied": [
-                    "brutally-honest-2"
-                  ]
-                },
-                {
-                  "name": "The Crowd Goes Wild",
-                  "effect": "Increase the Tough Crowd size factor by one.",
-                  "statusApplied": []
+                    "afraid-to-show-softness-2"
+                  ],
+                  "effect": "His argument makes kindness look dangerous to one hero."
                 }
-              ],
-              "weaknesses": "Appreciate his original intent or show strength through vulnerability (+2 tiers). See his full Ignorance profile in the script."
+              ]
             },
             {
               "name": "Tough Crowd Members",
-              "type": "Collective · Size Factor 1",
+              "type": "Encounter",
               "ignoranceLimit": 3,
-              "notes": "Individual Pawns have limit 1. See Scaling for other group sizes.",
               "moves": [
                 {
                   "name": "Boo You Off Stage",
-                  "effect": "Collective heckling shakes confidence.",
                   "statusApplied": [
                     "self-doubting-2"
-                  ]
+                  ],
+                  "effect": "Includes size 1 against one hero. Base tier 1."
                 },
                 {
                   "name": "Rush the Stage",
-                  "effect": "The crowd closes in.",
                   "statusApplied": [
                     "overwhelmed-2"
-                  ]
-                },
+                  ],
+                  "effect": "Includes size 1 against one hero. Base tier 1."
+                }
+              ]
+            },
+            {
+              "name": "Microphone Snakes and applause rig",
+              "type": "Encounter",
+              "ignoranceLimit": 2,
+              "moves": [
                 {
-                  "name": "Spread the Word",
-                  "effect": "Try to convert bystanders into Pawns.",
-                  "statusApplied": []
+                  "name": "Tough Love Treatment",
+                  "statusApplied": [
+                    "restrained-2"
+                  ],
+                  "effect": "One cable coils around a hero. Cutting the cable, freeing them or breaking the rig can end it."
                 }
               ]
             }
           ],
-          "environmentalTags": [
-            "Danny's Domain-3",
-            "Nostalgic Perfection",
-            "Hostile Audience",
-            "Cramped Quarters-1"
-          ],
+          "environmentalTags": [],
           "quickStatusEffects": {
             "helpful": [],
             "harmful": [
               "insecure-2",
-              "restrained-3",
-              "brutally-honest-2",
+              "afraid-to-show-softness-2",
               "self-doubting-2",
-              "overwhelmed-2"
+              "overwhelmed-2",
+              "restrained-2"
             ]
           }
         }
       ],
-      "mcNotes": "MC Notes and Inspirations\n\nChanneling Matt Mercer's Style\n- Emotional Stakes: Every NPC, even the Pawns, has a reason for being there - lost jobs, feeling left behind by changing times, genuine nostalgia for \"simpler\" comedy\n- Detailed Environments: Each location should feel lived-in and real, with history bleeding through every detail\n- Character Voices: Danny speaks with the rhythm of classic stand-up - setup, punchline, callback - even when he's being villainous\n- Consequence Consideration: Every action has realistic consequences that ripple through the community\n\nDrawing from Brennan Lee Mulligan's Approach  \n- Thematic Depth: Danny isn't just \"bad comedian\" - he represents how economic anxiety and social change can corrupt good intentions\n- Moral Complexity: His points about resilience and facing hard truths aren't entirely wrong - his methods are the problem\n- Systemic Thinking: The Tough Crowd exists because of real social problems, not just magical influence\n- Emotional Honesty: The Inner Space confronts real intergenerational trauma and how we perpetuate the cycles that hurt us\n\nAdditional MC Guidance\n\nPacing the Chapter:\n- Act 1: Investigation and world-building (30-40% of session time)\n- Act 2: Initial confrontation and discovery of Moretti's (40-50% of session time)  \n- Act 3: Final battle and Inner Space resolution (20-30% of session time)\n\nKey Emotional Beats:\n1. Setup: Community under threat, PCs called to action\n2. Investigation: Uncovering the human story behind the villain\n3. Confrontation: Testing the PCs' resolve and methods\n4. Truth: Revealing the pain behind the cruelty\n5. Resolution: Choosing healing over punishment\n\nImprovisation Hooks:\n- If PCs go off-script, ask \"What does Danny's comedy philosophy suggest he'd do here?\"\n- Every Tough Crowd member can become a mini-character with their own reason for following Danny\n- Danny's comments about other \"cancelled\" celebrities can seed future chapters organically\n- The Theater District has dozens of venues - any of them can become important if PCs show interest\n\nThis structure gives you the framework for a rich, character-driven first chapter that sets the tone for your entire \"Fallen Icons\" campaign while staying true to QUEERZ!'s core themes of empathy, growth, and the power of understanding over conquest."
+      "mcNotes": "MC Notes and Inspirations\n\nChanneling Matt Mercer's Style\n- Emotional Stakes: Every NPC, even the Pawns, has a reason for being there - lost jobs, feeling left behind by changing times, genuine nostalgia for \"simpler\" comedy\n- Detailed Environments: Each location should feel lived-in and real, with history bleeding through every detail\n- Character Voices: Danny speaks with the rhythm of classic stand-up - setup, punchline, callback - even when he's being villainous\n- Consequence Consideration: Every action has realistic consequences that ripple through the community\n\nDrawing from Brennan Lee Mulligan's Approach\n- Thematic Depth: Danny isn't just \"bad comedian\" - he represents how economic anxiety and social change can corrupt good intentions\n- Moral Complexity: His points about resilience and facing hard truths aren't entirely wrong - his methods are the problem\n- Systemic Thinking: The Tough Crowd exists because of real social problems, not just magical influence\n- Emotional Honesty: The Inner Space confronts real intergenerational trauma and how we perpetuate the cycles that hurt us\n\nAdditional MC Guidance\n\nA four-hour route · 20 minutes for coffee, 50 on the street, 35 downstairs, 10 for a break, 50 at the show, 55 inside the memory and 20 to come home. Cut the early encounter first if time is tight. Real time is never a punishment clock.\n\nResolving status tiers · For similar statuses, a higher tier replaces the current one. An equal tier advances it one tier. A smaller status contributes pips toward the next tier. Different conditions stay separate. A zero-tier effect changes nothing. Mark the resulting tier on each desk counter. Do not add totals as damage. A status being tracked against a Limit gives no bonus to the next roll.\n\nTags and statuses · Ask how each selected tag directly changes this action. Each relevant story tag helps by one or hinders by one. An ongoing tag ends when the fiction changes. A one-use tag leaves after its relevant use. The current app sends MC awards as ongoing, so remove one-use awards after use. Shared props stay in the scene. Assign them only to the acting hero as needed. Of relevant statuses use only the strongest help and strongest hindrance. Mark Growth for an invoked weakness under the normal rules, never for a hindering story tag.\n\nExample at the table · A hero turns the projection of the gas bill into a beach and asks the audience to add the waves. Nobody is the butt of this joke. On a Slay total of 8 with Power 3, they choose Killing It! The status starts at 3, rises to 5 for the Vulnerability, then drops to 4 when the sign catches it. Set the tracker to 4. Danny misses his next cue. If someone had cut the plug first, that same moment would break the mask. Let the player describe it.\n\nA fair exchange · Give a soft warning, ask for a response and honor the move. A Slay hit can draw a counterattack if the target can still retaliate and the hero did not choose Killing It! On 7–9 choose one upgrade, on 10+ two. An eligible Overdrive 12+ allows three and repeated picks. On a hit, a status starts at Power (minimum 1) before upgrades and defenses. A hero may instead strip a foe’s positive status tiers or story tags under Slay. Resolve incoming harm with the app’s automatic Resist whenever the fiction permits defense. A 10+ avoids it, 7–9 reduces it by one tier and a miss takes the full status. Follow specific move text when it excludes Resist. A warning alone never burns a tag.\n\nComing home · Ask who walks back to Café Greenwich with whom. Offer downtime before the next chapter. Keep a promise or a person the House cares about in the next opening.\n\nKey Emotional Beats:\n1. Setup: Community under threat, PCs called to action\n2. Investigation: Uncovering the human story behind the villain\n3. Confrontation: Testing the PCs' resolve and methods\n4. Truth: Revealing the pain behind the cruelty\n5. Resolution: Choosing healing over punishment\n\nImprovisation Hooks:\n- If PCs go off-script, ask \"What does Danny's comedy philosophy suggest he'd do here?\"\n- Every Tough Crowd member can become a mini-character with their own reason for following Danny\n- Danny's comments about other \"cancelled\" celebrities can seed future chapters organically\n- The Theater District has dozens of venues - any of them can become important if PCs show interest\n\nLast image · As Mama Jay turns the sign to CLOSED, she finds a little paper umbrella tucked behind the till. Ask a hero where it came from."
     }
   ],
   "storyTags": {
     "opening": [
-      "Mama Jay's Blessing",
-      "Theater District Mission"
+      "Mama Jay's Introduction",
+      "Rainbow Rose Playbill",
+      "Café Back Room"
     ],
     "investigation": [
-      "Creative Energy",
-      "Nervous Tension-2",
-      "Lots of Witnesses",
       "Crowded Streets",
+      "Lots of Witnesses",
+      "Busker's Sightline",
+      "Rosa's Trust",
+      "Safe Walk Home",
       "Early Warning",
-      "Seen the Enemy-2",
-      "Knows His Moves-1",
+      "Knows His Tell",
       "Public Spectacle",
-      "Danny's Shrine-2",
-      "Working Class Roots",
-      "Fresh Grief-3",
-      "Sacred Ground",
-      "Read Danny's Journal"
+      "Sarah's Permission",
+      "Service Stairs",
+      "Old Show Poster",
+      "Fresh Flowers",
+      "Read Danny's Journal",
+      "Danny's First Bit"
     ],
     "confrontation": [
-      "Danny's Domain-3",
-      "Nostalgic Perfection",
+      "Cramped Quarters",
       "Hostile Audience",
-      "Cramped Quarters-1"
+      "Service Stairs",
+      "House Light Switch",
+      "Open Mic",
+      "Room Laughing Together"
     ],
     "innerSpace": [
-      "Safe Haven Destroyed",
-      "Working Class Pride",
-      "Child's Terror-2",
-      "Broken Dreams"
+      "Library Joke Book",
+      "Coney Island Photograph",
+      "Kitchen Door",
+      "Mom's Real Laugh",
+      "Beach on the Fridge",
+      "Space Beside Danny"
     ]
   },
   "statusTags": {
     "beneficial": [],
     "harmful": [
+      "boxed-in-1",
+      "rattled-1",
       "insecure-2",
-      "restrained-3",
-      "brutally-honest-2",
+      "afraid-to-show-softness-2",
       "self-doubting-2",
-      "overwhelmed-2"
+      "overwhelmed-2",
+      "restrained-2"
     ]
   },
   "checkpoints": [
@@ -620,11 +603,11 @@
       "optional": false
     },
     {
-      "description": "Read Danny’s three journal entries",
-      "optional": false
+      "description": "Optional · Found Danny’s first laugh through the journal, recording or another lead",
+      "optional": true
     },
     {
-      "description": "Faced Danny and the Tough Crowd at the show",
+      "description": "Reached Danny at the show or on the street",
       "optional": false
     },
     {
@@ -727,6 +710,21 @@
       "id": "young-danny",
       "name": "Young Danny",
       "description": "",
+      "imageUrl": ""
+    },
+    {
+      "id": "local-11",
+      "name": "Marcus the magician",
+      "imageUrl": ""
+    },
+    {
+      "id": "local-12",
+      "name": "Rosa",
+      "imageUrl": ""
+    },
+    {
+      "id": "local-13",
+      "name": "Detective Chen",
       "imageUrl": ""
     }
   ],
