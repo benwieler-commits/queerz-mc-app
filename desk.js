@@ -1,6 +1,7 @@
 // The MC is the only writer to desk. Clients can read just their own delivery.
 // Keep the public scene and music outside this transaction.
 import {runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import {collect, decide} from './shared/inbox.js';
 import {activeTable} from './table-session.js';
 import {changeRound,viewRound} from './round.js';
 import {validRuling} from './rulings.js';
@@ -98,7 +99,10 @@ export function listenDesk(table,next,failed){
         next({val:()=>prompts});
     },failed);
 }
-function reconcile(desk,sheets){
+export function answerInquiry(table, action) {
+    return transact(table,(desk,ctx)=>decide(desk,ctx.sheets,action));
+}
+function reconcile(desk,sheets,presence){
     let changed=false;
     for(const [uid,item] of Object.entries(desk.to||{})){
         const hero=sheets[uid];
@@ -119,16 +123,16 @@ function reconcile(desk,sheets){
             }
         }
     }
-    return changed || (desk.round && Object.keys(sheets).some(uid=>!desk.to?.[uid]?.round));
+    return collect(desk,sheets,presence) || changed || (desk.round && Object.keys(sheets).some(uid=>!desk.to?.[uid]?.round));
 }
-export function watchDesk(table){
+export function watchDesk(table, onDesk){
     const ctx={sheets:{},requests:{},pending:new Set()};
     state.set(table,ctx);
     const refresh=()=>{
         if(!ctx.loaded || !ctx.desk)return;
-        if(reconcile(structuredClone(ctx.desk),ctx.sheets)&&!ctx.saving){
+        if(reconcile(structuredClone(ctx.desk),ctx.sheets,ctx.presence)&&!ctx.saving){
             ctx.saving=true;
-            transact(table,(desk,{sheets})=>reconcile(desk,sheets))
+            transact(table,(desk,{sheets})=>reconcile(desk,sheets,ctx.presence))
                 .then(()=>{ctx.saving=false;if(table===activeTable)refresh();},
                       e=>{ctx.saving=false;console.warn('Receipt sync failed',e);});
         }
@@ -149,6 +153,11 @@ export function watchDesk(table){
         }
     };
     table.listen(table.ref('playerCharacters'),s=>{ctx.sheets=safeSnapshot(s.val()||{});ctx.loaded=true;refresh();});
-    table.listen(table.ref('desk'),s=>{ctx.desk=s.val()||{};refresh();});
+    table.listen(table.ref('presence'),s=>{ctx.presence=s.val()||{};refresh();},()=>{ctx.presence=null;});
+    table.listen(table.ref('desk'),s=>{
+        ctx.desk=s.val()||{};
+        onDesk?.(table,ctx.desk);
+        refresh();
+    });
     table.listen(table.ref('requests'),s=>{ctx.requests=safeSnapshot(s.val()||{});refresh();});
 }

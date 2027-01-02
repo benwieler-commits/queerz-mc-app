@@ -84,6 +84,7 @@
             <button class="player-btn add-btn" id="addPlayerBtn">+ Add Player</button>
         </div>
         <div class="spotlight-actions">
+            <button type="button" class="grow-button" data-inbox aria-haspopup="dialog" disabled>Investigations (0)</button>
             <button type="button" id="revealAway" hidden>Show hidden</button>
             <button type="button" data-clear-spotlight aria-label="Clear spotlight" disabled>Clear</button>
             <button type="button" data-open-moves aria-haspopup="dialog">Request a move</button>
@@ -97,9 +98,19 @@
             <select id="spotlightPicker"></select>
         </div>
         <button type="button" data-clear-spotlight aria-label="Clear spotlight" disabled>Clear</button>
+        <button type="button" class="grow-button" id="dockInbox" data-inbox aria-haspopup="dialog" disabled>Clues (0)</button>
         <button type="button" data-open-moves id="dockMove" aria-haspopup="dialog">Request a move</button>
         <button type="button" class="grow-button" data-rest aria-haspopup="dialog">Downtime</button>
     </section>
+    <dialog id="investigations" aria-labelledby="inboxHeading">
+        <header><h2 id="inboxHeading">Investigations</h2>
+            <button type="button" class="grow-button" id="closeInbox">Back to table</button></header>
+        <p id="inboxReceipt" role="status"></p>
+        <p>Only you see the incoming question. Share just the answer if everyone can use it. Story tags go to the asking hero.</p>
+        <details hidden><summary>Table announcements</summary><div id="inboxNews"></div></details>
+        <p id="noQuestions">No questions yet. A player can choose Ask MC in their notebook.</p>
+        <div id="inboxRows"></div>
+    </dialog>
     <dialog id="moveDialog" aria-labelledby="requestHeading">
         <div class="move-return">
             <button id="backToTable" type="button">← Back to table</button>

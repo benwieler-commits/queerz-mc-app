@@ -1,5 +1,15 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## V17 · Investigations and Q-Factor
+
+Use both V17 apps with the existing table rules. Keep the MC desk connected so it can receive questions and relay announcements.
+
+1. Open **Investigations** above the spotlight or **Clues** on the floating bar. The number counts unanswered questions. The last four characters of each login distinguish identical hero names.
+2. Write a reply. **Send privately** delivers it to the asking player. Tick **Share the answer with everyone at this table** to publish only the answer in **Table announcements**. Leave out anything you want kept private.
+3. Give a story tag if the discovery creates a usable advantage. You can enter it alongside your reply or use **Award discovery** later. The tag goes to the asking hero even if the answer is public. For example, “The guard leaves at midnight” is information. A **Backstage pass** the hero secured is a tag they could invoke to enter the venue. Remove the active tag when it no longer applies. The discovery stays in their notebook.
+
+Answer before players leave or change characters. The inbox belongs to the current live seats. The player’s saved sheet holds their notebook. **Table announcements** keeps up to 12 recent public answers and form changes. A Q-Factor entrance sets up **Strike a Pose** on the player's sheet. Wait for their actual roll before resolving any effects.
+
 ## V16.2 · An Online hero also appears as Away
 
 If a player changes browser logins and reopens the same character ID, the desk hides the Away copy when it sees the live sheet. Both seats remain visible if both logins are online. A shared name alone never hides a seat.

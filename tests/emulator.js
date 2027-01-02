@@ -390,6 +390,81 @@ async function run() {
     check(b.w.players.length === 4 && stateOf(other) === 'Online' && !errors.length,
         'Two concurrent logins stay distinct even when both use the same export');
 
+    // Use another MC at the first table as an isolation check. Keep an
+    // identical character export on two different logins at the second.
+    const priorRoll = sheet.lastRoll?.id, priorJuice = sheet.juice;
+    y.edit('#qItem','Prism gloves');
+    y.edit('#qPhrase','Light the way!');
+    y.edit('#qfactorUrl','https://example.invalid/hero.png');
+    y.click('#portraitToggle');
+    await until(()=>x.el('#newsList').textContent.includes('Light the way!') &&
+        b.el('#inboxNews').textContent.includes('Prism gloves'), 'Activation announcement');
+    check(sheet.selectedMove === 'strike-a-pose' && sheet.lastRoll?.id === priorRoll &&
+        sheet.juice === priorJuice && y.el('#characterPortrait').src.endsWith('/hero.png') &&
+        !a.el('#inboxNews').textContent, 'Q-Factor sets up a normal Pose, switches portrait and stays in this table');
+    y.w.Math.random = ()=>0.95;
+    y.click('#rollBtn');
+    await until(()=>y.el('#juiceSpendingModal').open && sheet.juice >= priorJuice+2,'Pose reward after activation');
+    y.click('#closeJuiceModalBtn');
+    const earned = sheet.juice;
+    y.click('#portraitToggle');
+    await until(()=>x.el('#newsList').textContent.includes('civilian form'), 'Civilian announcement');
+    check(sheet.currentPortraitMode==='civilian' && sheet.juice===earned &&
+        x.w.document.querySelectorAll('#newsList p').length===2,'Returning never charges Juice or announces a form twice');
+
+    y.click('#openNotebook');
+    for(let i=0;i<3;i++)y.click('#cluesUp');
+    const start = sheet.clues;
+    y.edit('#clueQuestionInput','Personal reminder');
+    y.click('#recordOnly');
+    y.edit('#clueQuestionInput','Where is the key?');
+    y.click('#askMC');
+    const query=sheet.clueJournal[0];
+    const selector='#inboxRows form[data-question="'+query.id+'"]';
+    await until(()=>b.el(selector) && y.el('#clueQuestionsList').textContent.includes('Waiting for the MC'), 'Private inbox delivery');
+    check(sheet.clues===start-2 && !b.el('#inboxRows').textContent.includes('Personal reminder') &&
+        !a.el('#inboxRows').textContent && !other.el('#clueQuestionsList').textContent.includes(query.question),
+        'Only explicitly sent questions arrive and each costs one Clue');
+    b.click('[data-inbox]');
+    b.edit(selector+' textarea','Inside the blue piano');
+    y.edit('#clueQuestionsList textarea','Personal theory');
+    y.click('#sendToMcBtn');
+    await wait(150);
+    check(b.el(selector+' textarea').value==='Inside the blue piano' &&
+        b.w.document.querySelectorAll(selector).length===1 && sheet.clues===start-2,
+        'Sheet updates preserve MC drafts without duplicating questions');
+    b.click(selector+' button');
+    await wait(150);
+    if(b.el(selector+' .grow-error')?.textContent)throw Error(b.el(selector+' .grow-error').textContent);
+    await until(()=>query.mcAnswer==='Inside the blue piano','Private answer');
+    check(query.answer==='Personal theory' && !x.el('#newsList').textContent.includes('piano') &&
+        !other.w.characterData.clueJournal.some(e=>e.id===query.id) && !query.shared,
+        'Private answers reach only the asking login and preserve local notes');
+    b.edit(selector+' input[name=tag]','Brass key');
+    b.click(selector+' button');
+    await wait(150);
+    if(b.el(selector+' .grow-error')?.textContent)throw Error(b.el(selector+' .grow-error').textContent);
+    await until(()=>query.discovery==='Brass key' && sheet.storyTags.some(t=>t.mcCreated&&t.name==='Brass key'),'Award discovery');
+    check(hero().tags.story.includes('Brass key') && !other.w.characterData.storyTags.some(t=>t.name==='Brass key') &&
+        y.el('#clueQuestionsList').textContent.includes('Brass key'), 'A discovery awards an ongoing tag only to its asker and links the notebook');
+    y.edit('#clueQuestionInput','My secret lead');
+    y.click('#askMC');
+    const two=sheet.clueJournal[0];
+    const publicForm='#inboxRows form[data-question="'+two.id+'"]';
+    await until(()=>b.el(publicForm),'Second question');
+    b.edit(publicForm+' textarea','The west gate is unlocked');
+    b.click(publicForm+' input[type=checkbox]');
+    b.click(publicForm+' button');
+    await until(()=>two.shared && x.el('#newsList').textContent.includes('west gate') &&
+        z.el('#newsList').textContent.includes('west gate'), 'Public answer');
+    check(!x.el('#newsList').textContent.includes('secret lead') && !a.el('#inboxNews').textContent &&
+        sheet.clues===start-3 && !two.discovery && !errors.length,'Public answer shares only the answer and never grants an automatic tag');
+    y.click('#exportBtn');
+    const savedJournal = JSON.parse(await y.w.exported.text()).clueJournal;
+    check(savedJournal[1].discovery==='Brass key' && savedJournal[1].mcAnswer==='Inside the blue piano',
+        'Linked discovery and private answer survive export');
+
+
 
 }
 
