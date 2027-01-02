@@ -18,8 +18,8 @@ function walk(arc,n){
   for(const m of s.music)assert(x.music.some(t=>t.id===m));
  }
  if(n===2){
-  assert.equal(x.storyTags.previous.includes('Danny Becomes Ally'),r.letter==='A');
-  assert.equal(x.storyTags.previous.includes('Danny Becomes Enemy'),r.letter==='C');
+  assert.equal(x.storyTags.previous.includes('Reformed Comedian Contact-2'),r.letter==='A');
+  assert.equal(x.storyTags.previous.includes("Danny's Vendetta"),r.letter==='C');
  }
  if(n===5)assert.equal(x.locations.some(p=>p.id==='cafe-greenwich'),!!r.allies.length);
  if(n===4)assert.equal(c.scenes.at(-1).encounter.enemies[0].ignoranceLimit,8+2*r.foes.length);

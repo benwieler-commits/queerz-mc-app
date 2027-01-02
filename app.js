@@ -1,3 +1,4 @@
+import {mountChapters} from './shared/chapter-library.js';
 import {setupInbox} from './shared/inbox.js';
 import {listenDesk, watchDesk, answerInquiry} from './desk.js';
 import {hostDowntime} from './downtime.js';
@@ -111,6 +112,7 @@ let awardGroup = 0;
 let currentArc = 'arc-1';
 let currentChapter = 1;
 let campaigns = {};
+const published = new Map();
 let checkpoints = [];
 let counters = {
     ignorance: { current: 0 },
@@ -166,6 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Load campaigns
     await loadCampaigns();
     await prepareArc();
+    prepareLibrary();
     if (currentSession.campaign) restoreSession(currentSession);
     renderDowntime();
 
@@ -595,18 +598,29 @@ function saveToLocalStorage(named = false) {
 
 async function loadCampaigns() {
     try {
-        // List of campaign files to load (excluding campaign-template.json)
+        // Include registered independent campaigns. Linked chapters load in prepareArc.
         const campaignFiles = [
             'campaign-chapter1-kaylin-vale.json',
             'jesters-last-laugh-campaign.json'
         ];
 
+        try {
+            const catalog=await fetch('./campaigns/catalog.json',{cache:'no-cache'});
+            if(catalog.ok)for(const file of await catalog.json()){
+                if(/^chapter-[a-z0-9-]+\.json$/.test(file))campaignFiles.push(file);
+            }
+        }catch(error){console.warn('Custom chapter catalog unavailable',error);}
         // Load each campaign file
         for (const filename of campaignFiles) {
             try {
                 const response = await fetch(`./campaigns/${filename}`, {cache:"no-cache"});
                 if (response.ok) {
                     const campaign = await response.json();
+                    if(filename.startsWith('chapter-')){
+                        if(filename!==campaign.id+'.json' || campaign.chapters?.length!==1 ||
+                            !campaign.chapters[0].scenes?.length || campaigns[campaign.id])throw Error('Invalid chapter registration');
+                        published.set(campaign.id,campaign);
+                    }
                     campaigns[campaign.id] = campaign;
                     console.log(`✅ Loaded campaign: ${campaign.name || filename}`);
                 } else {
@@ -633,7 +647,7 @@ function populateCampaignSelect() {
     Object.entries(campaigns).forEach(([id, campaign]) => {
         const option = document.createElement('option');
         option.value = id;
-        option.textContent = id===rootId ? 'The Fallen Icons · The Jester’s Last Laugh' : campaign.name || campaign.metadata?.name || id;
+        option.textContent = id===rootId ? 'The Fallen Icons · The Jester’s Last Laugh' : id.startsWith('chapter-') ? (published.get(id)===campaign?'':'Local · ')+campaign.name : campaign.name || campaign.metadata?.name || id;
         campaignSelect.appendChild(option);
     });
 }
@@ -687,9 +701,9 @@ function loadCampaignScript(campaignId, restoring = false) {
     }
 
     // Add other tabs
-    tabs.push({ id: 'innerSpace', label: 'Inner Space' });
-    tabs.push({ id: 'aftermath', label: 'Aftermath' });
-    tabs.push({ id: 'scaling', label: 'Scaling' });
+    if(chapter.innerSpace)tabs.push({ id: 'innerSpace', label: 'Inner Space' });
+    if(chapter.aftermath)tabs.push({ id: 'aftermath', label: 'Aftermath' });
+    if(chapter.scalingAndPacing)tabs.push({ id: 'scaling', label: 'Scaling' });
 
     const initial = tabs.find(tab => tab.id === currentScriptState.tab) || tabs[0];
     currentScriptState.tab=initial.id;
@@ -697,6 +711,10 @@ function loadCampaignScript(campaignId, restoring = false) {
         const tabBtn = document.createElement('button');
         tabBtn.className = `tab-btn ${tab === initial ? 'active' : ''}`;
         tabBtn.textContent = tab.label;
+        if(tab.id==='innerSpace' && chapter.innerSpace.number) {
+            tabBtn.title=chapter.innerSpace.title;
+            tabBtn.textContent='Scene '+chapter.innerSpace.number+' · Inner Space';
+        }
         tabBtn.onclick = () => {
             // Remove active from all tabs
             scriptTabs.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -864,7 +882,7 @@ function renderSceneWithCounters(scene) {
 }
 
 function rememberFight(){
-    if(inArc()&&currentChapter>1&&encounterState.active&&encounterState.chapter===currentChapter){
+    if((inArc()||localChapter())&&encounterState.active&&encounterState.chapter===currentChapter){
         const {enemies,...record}=encounterState;
         (currentScriptState.fights??={})[currentScriptState.sceneId]=copy(record);
     }
@@ -883,9 +901,9 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
     if (tabId.startsWith('scene-') && sceneData) {
         currentScriptState.sceneId = sceneData.number;
 
-        const counterBubbles = inArc()&&currentChapter>1?'':renderSceneWithCounters(sceneData);
-        const loc = inArc() && currentChapter>1 ? campaigns[rootId].locations.find(p=>p.id===sceneData.location)?.name : '';
-        const roles = inArc() && currentChapter>1 ? sceneData.npcs.map(id=>campaigns[rootId].npcs.find(p=>p.id===id)?.name||id) : sceneData.npcs;
+        const counterBubbles = (inArc()||localChapter())?'':renderSceneWithCounters(sceneData);
+        const loc = (inArc()||localChapter()) ? campaigns[currentCampaignId].locations.find(p=>p.id===sceneData.location)?.name : '';
+        const roles = (inArc()||localChapter()) ? sceneData.npcs.map(id=>campaigns[currentCampaignId].npcs.find(p=>p.id===id)?.name||id) : sceneData.npcs;
 
         html = `
             <div class="scene-content">
@@ -960,7 +978,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                             ${chapter.scenes.map(s => `
                                 <li style="margin: 10px 0; padding: 10px; background: rgba(74, 124, 126, 0.15); border-radius: 5px;">
                                     <strong style="color: #F4D35E;">Scene ${s.number}: ${s.name}</strong>
-                                    <br><span style="color: #4A7C7E;">${s.location}</span>
+                                    <br><span style="color: #4A7C7E;">${campaigns[currentCampaignId].locations?.find(p=>p.id===s.location)?.name||s.location||''}</span>
                                 </li>
                             `).join('')}
                         </ul>
@@ -979,7 +997,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
 
                 html = `
                     <div class="innerspace-content">
-                        <h2 style="color: #E89B9B;">Inner Space</h2>
+                        <h2 style="color: #E89B9B;">${chapter.innerSpace.number?'Scene '+chapter.innerSpace.number+' · ':''}Inner Space</h2>
 
                         <div class="innerspace-counters" style="margin: 20px 0; padding: 15px; background: rgba(74, 124, 126, 0.1); border-radius: 10px;">
                             ${renderCounterBubbles('youAreEnough', specs.youAreEnough.max, 'innerspace')}
@@ -1050,7 +1068,7 @@ function displayScriptTab(chapter, tabId, sceneData = null) {
                                         <ul style="margin: 10px 0;">${outcome.consequences.map(c => `<li style="margin: 5px 0;">${c}</li>`).join('')}</ul>
                                     ` : ''}
                                     ${outcome.nextChapterImpact ? `
-                                        <p style="margin-top: 15px;"><strong style="color: #4A7C7E;">Next Chapter Impact:</strong> ${outcome.nextChapterImpact}</p>
+                                        <p style="margin-top: 15px; white-space:pre-line;"><strong style="color: #4A7C7E;">Next Chapter Impact:</strong> ${outcome.nextChapterImpact}</p>
                                     ` : ''}
                                 </div>
                             `).join('')}
@@ -1842,7 +1860,7 @@ function syncSceneTags(){
 }
 
 function formatTagName(tagId) {
-    if((inArc()&&currentChapter>1)||tagId.includes(' '))return tagId;
+    if(inArc()||localChapter()||tagId.includes(' '))return tagId;
     // Convert "mama-jays-blessing" to "Mama Jay's Blessing"
     // Handle possessives and special cases
     return tagId
@@ -1900,7 +1918,8 @@ window.handleAftermathSelection = function(outcome) {
     const chapter = campaigns[currentCampaignId]?.chapters?.find(c => c.number === currentScriptState.chapterId);
     const chosen = chapter?.aftermath?.outcomes?.find(option => option.condition === outcome);
     currentScriptState.nextVariation = chosen?.nextVariation || null;
-    renderDecision(chapter?.innerSpace, true);
+    if(localChapter()) loadCampaignScript(currentCampaignId,true);
+    else renderDecision(chapter?.innerSpace, true);
     if (chosen?.nextVariation) showNotification('Chapter 2 · Variation ' + chosen.nextVariation);
     console.log(`Aftermath outcome selected: ${outcome}`);
     saveToLocalStorage();
@@ -2567,7 +2586,7 @@ window.resetCounter = function(type) {
 
 // Load encounter from scene data
 function loadEncounter(scene, campaignId) {
-    if(inArc()&&currentChapter>1){
+    if(inArc()||localChapter()){
         const saved=currentScriptState.fights??={};
         const key=String(scene.number);
         const prior=saved[key]||encounterState;
@@ -2644,6 +2663,7 @@ function renderEncounterPanel() {
     if (!container) return;
 
     if (currentScriptState.tab === 'innerSpace') {
+        if(localChapter()){container.textContent='Scene counters paused during Inner Space.';return;}
         container.innerHTML = inArc()&&currentChapter>1?'<p>Scene counters paused. Use the two chapter clocks for changes to the core. Confirm the ending in Aftermath.</p>':'<p>Inner Space is active. Scene counters are paused. These moves target heroes. Rejection on a hero does not advance the scene clock.</p>';
         for (const [name, status] of innerSpaceClocks.data?.threats || []) {
             const line = document.createElement('p');
@@ -3461,7 +3481,7 @@ function setupEventListeners() {
         renderBook();
         awardGroup = 0;
         updatePlayerTagsDisplay();
-        currentChapter = 1;
+        currentChapter = localChapter()?campaigns[currentCampaignId].currentChapter:1;
         currentScriptState = { branchChoices: {}, counterStates: {} };
         usedTags = {};
         Object.assign(innerSpaceClocks, { active: false, data: null, youAreEnough: 0, proveYourWorth: 0 });
@@ -3848,7 +3868,7 @@ function renderClockBoxes(filled, total, type) {
 const endings = {
     redeemed: 'Redeemed · Danny accepts himself. The Tough Crowd goes free.',
     partial: 'Partial · Danny escapes. The Tough Crowd goes free.',
-    lost: 'Lost · The team is ejected. The Tough Crowd remains under Danny’s influence.',
+    lost: 'Lost · The heroes are ejected and Danny escapes. The Theater District remains under threat.',
     review: 'Multiple limits reached. Use the first one reached, or resolve a simultaneous finish as MC.'
 };
 function renderDecision(data, recap = false) {
@@ -3863,7 +3883,7 @@ function renderDecision(data, recap = false) {
     const clocks = Object.values(data.counters);
     box.className = 'inner-decision';
     box.innerHTML = `
-        <strong>Accept Himself ${innerSpaceClocks.youAreEnough}/${clocks[0].max} · Rejection ${innerSpaceClocks.proveYourWorth}/${clocks[1].max} · Ejection ${value}/${max}</strong>
+        <strong>${clocks[0].label} ${innerSpaceClocks.youAreEnough}/${clocks[0].max} · ${clocks[1].label} ${innerSpaceClocks.proveYourWorth}/${clocks[1].max} · Ejection ${value}/${max}</strong>
         ${recap ? '' : `
             <div class="pressure-controls">
                 <button type="button" data-shift="-1" ${!value?'disabled':''}>Undo step</button>
@@ -3909,7 +3929,8 @@ function checkInnerSpaceOutcome() {
 
 // Load Inner Space data from chapter
 function loadInnerSpaceData(chapter) {
-    if (chapter && chapter.innerSpace) {
+    if(localChapter() && !chapter?.innerSpace?.counters){unloadInnerSpaceData();return;}
+    if (chapter?.innerSpace) {
         innerSpaceClocks.data = chapter.innerSpace;
         innerSpaceClocks.data.title = chapter.innerSpace.title || `Inner Space: ${chapter.name}`;
         updateInnerSpaceDisplay();
@@ -4033,11 +4054,47 @@ async function prepareArc(){
     box.hidden=true;arcEl('scriptTabs').before(box);
     renderBook();
 }
+function prepareLibrary(){
+    const templates=first?[first,...(book||[])]:[];
+    // Keep the bundled versions untouched so a local override can be removed.
+    if(book)book=book.slice();
+    mountChapters(templates,(record,remove,refresh)=>{
+        const {target,id,data}=record;
+        if(target){
+            const item=remove?templates[target-1]:data;
+            if(target===1)first=item;
+            else book[target-2]=item;
+        }else if(remove && published.has(id))campaigns[id]=published.get(id);
+        else if(remove)delete campaigns[id];
+        else campaigns[id]=data;
+        if(refresh && (target?inArc():currentCampaignId===id)){
+            const selections=['environmentSelect','npcSelect','musicSelect'].map(k=>arcEl(k).value);
+            rememberPage();
+            renderBook();
+            loadCampaignScript(currentCampaignId,true);
+            populateEnvironmentSelect(currentCampaignId);
+            populateNpcSelect(currentCampaignId);
+            populateMusicSelect(currentCampaignId);
+            ['environmentSelect','npcSelect','musicSelect'].forEach((k,i)=>{
+                const select=arcEl(k);
+                select.value=selections[i];
+                if(select.selectedIndex<0)select.selectedIndex=0;
+            });
+            updatePlayerTagsDisplay();
+            preview();
+        }
+        populateCampaignSelect();
+        arcEl('campaignSelect').value=currentCampaignId||'';
+    },()=>currentCampaignId,published);
+}
+const localChapter=()=>currentCampaignId?.startsWith('chapter-');
 function renderBook(){
     if(!first)return;
     const select=arcEl('chapterSelect'),box=arcEl('arcTools');
     if(!box)return;
-    select.replaceChildren(new Option('Chapter 1','1'));
+    const number=localChapter()?campaigns[currentCampaignId]?.currentChapter||1:1;
+    select.replaceChildren(new Option('Chapter '+number,String(number)));
+    select.disabled=!!localChapter();
     box.hidden=!inArc();
     arcEl('arcSelect').disabled=inArc();
     box.replaceChildren();
@@ -4131,9 +4188,13 @@ function selectEnding(outcome){
     if(saveToLocalStorage())showNotification(icons[n-1]+' · '+labels[outcome]+(n<5?' · Chapter '+(n+1)+' unlocked':' · Campaign complete'));
 }
 function arcContent(chapter,tab){
-    if(!inArc())return;
+    if(!inArc()&&!localChapter())return;
     const n=currentChapter,container=arcEl('scriptContent');
-    if(n>1){
+    if(tab==='scaling'&&chapter.scalingAndPacing.content)container.append(arcNode('div',chapter.scalingAndPacing.content,'arc-copy'));
+    if(tab==='innerSpace'||tab==='overview')container.querySelector('.script-text')?.classList.add('arc-copy');
+    if(tab==='innerSpace'&&!chapter.innerSpace.counters)container.querySelector('.innerspace-counters')?.remove();
+    if(tab==='aftermath'&&chapter.aftermath.notes)container.append(arcNode('div',chapter.aftermath.notes,'arc-copy'));
+    {
         for(const section of container.querySelectorAll('.script-text,.arc-copy')){
             const lines=section.textContent.trim().split('\n');
             section.replaceChildren();
@@ -4149,6 +4210,7 @@ function arcContent(chapter,tab){
             }
         }
     }
+    if(!inArc())return;
     if(tab==='aftermath'){
         container.querySelector('.arc-action')?.remove();
         const result=arc.results[n], choice=chapter.aftermath.outcomes.find(v=>v.condition===result);
@@ -4158,7 +4220,7 @@ function arcContent(chapter,tab){
             line.append(arcNode('strong',icons[n-1]+' · '+labels[result]));
             if(choice.followUp){
                 const read=arcNode('details');read.open=true;
-                read.append(arcNode('summary',n===5?'One month later':'One week later'),arcNode('div',choice.followUp,'arc-copy'));
+                read.append(arcNode('summary',choice.followUpLabel||(n===5?'One month later':'One week later')),arcNode('div',choice.followUp,'arc-copy'));
                 line.append(read);
             }
             if(n<5&&book){
@@ -4168,10 +4230,7 @@ function arcContent(chapter,tab){
         }
         container.querySelector('.outcome-branches')?.after(line);
     }
-    if(n<2)return;
-    if(tab==='scaling')container.append(arcNode('div',chapter.scalingAndPacing.content,'arc-copy'));
-    if(tab==='innerSpace'||tab==='overview')container.querySelector('.script-text')?.classList.add('arc-copy');
-    if(n===2)return;
+    if(n<3)return;
     const {allies,foes,letter}=route(arc,n);
     const f=currentScriptState.flags??={};
     const pane=arcNode('details',null,'arc-notes');

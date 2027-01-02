@@ -17,7 +17,7 @@ test('Switching chapters keeps shared tags and isolates story-specific awards', 
         assert.ok(all.includes("Mama Jay's Blessing"));
         assert.equal(all.includes("Read Danny's Journal"), c === danny);
         assert.equal(all.includes('Jade Exchange Flyer'), c === kaylin);
-        assert.equal(all.includes('Danny Becomes Ally'), c === danny);
+        assert.equal(all.includes('Early Warning'), c === danny);
     }
 });
 
