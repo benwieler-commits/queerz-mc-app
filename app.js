@@ -1,4 +1,5 @@
-import {listenDesk, watchDesk} from './desk.js';
+import {setupInbox} from './shared/inbox.js';
+import {listenDesk, watchDesk, answerInquiry} from './desk.js';
 import {hostDowntime} from './downtime.js';
 import {preparation,rootId,icons,labels,results,chapters as chapterFiles,route,valid,restoreArc,record,canOpen,resolveCampaign} from './arc.js';
 import {driveText,slayBudget,triggered} from './shared/move-rewards.js';
@@ -156,6 +157,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Setup event listeners
     setupEventListeners();
     setupRequests();
+    inbox = setupInbox({notify:showNotification, send:submitAnswer});
+    inbox(null);
     setupSpotlight();
     bindDashboard();
     breaks.bind(null);
@@ -2880,7 +2883,22 @@ const liveSeats = () => players.filter(p => p.sessionId && p.characterId);
 const seatFor = q => liveSeats().find(p => p.sessionId === q.uid && p.characterId === q.characterId);
 const reactionKey = (move, uid) => (move === 'resist' ? 'reaction_' : 'action_') + uid;
 
+let inbox;
+async function submitAnswer(table, action) {
+    const player = seatFor({uid:action.uid,characterId:action.hero});
+    if (!player || !table?.online || table !== activeTable) throw Error('Check the connection and current character.');
+    const snapshot = rosterPayload().players.find(p=>p.sessionId===action.uid);
+    await answerInquiry(table,{...action,player:snapshot});
+    if (!action.tag || activeTable !== table) return;
+    const current = seatFor({uid:action.uid,characterId:action.hero});
+    if (!current || current.tags.story.includes(action.tag)) return;
+    current.tags.story.push(action.tag);
+    updatePlayerTagsDisplay();
+    renderPlayerOverview();
+    saveToLocalStorage();
+}
 function startRequests(table) {
+    inbox(null);
     prompts = {};
     promptsReady = pendingSend = false;
     replies.clear(); // Admission teardown detaches its listeners.
@@ -2892,7 +2910,7 @@ function startRequests(table) {
     desk('outcomeEditor').open = desk('powerDetails').open = false;
     renderRequests();
     if (!table) return;
-    watchDesk(table);
+    watchDesk(table,inbox);
     listenDesk(table, snapshot => {
         const previous = prompts;
         prompts = snapshot.val() || {};

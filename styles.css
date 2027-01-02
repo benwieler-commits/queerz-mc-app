@@ -3217,3 +3217,30 @@ body:has(#scriptPanel:not(.hidden)) #spotlightDock{display:none}
 
 .spotlight-actions { flex-wrap: wrap; }
 #revealAway[hidden] { display: none; }
+
+#investigations {
+    margin:auto; padding:0 clamp(15px,4vw,26px) 1.25rem; width:min(95vw,650px);
+    color:#f6f3ff; background:#181432; border:1px solid #8279b4; border-radius:20px;
+    max-height:90dvh; overflow:auto; overflow-wrap:anywhere; line-height:1.45;
+}
+#investigations::backdrop { background:#070421cb }
+#investigations header { position:sticky;top:0;background:#181432;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem;padding:1rem 0 }
+#investigations h2, #inboxReceipt { color:#ffdb4c }
+#investigations p, #investigations details { margin:.6rem 0 }
+#investigations summary { cursor:pointer;color:#a2ece0 }
+#investigations form { display:grid;gap:.7rem;padding:1rem;margin-top:1rem;background:#2d2654;border-radius:16px;grid-template-columns:minmax(0,1fr) }
+#investigations label { color:#a7eee7;display:block }
+#investigations input:not([type=checkbox]), #investigations textarea {
+    display:block;width:100%;border:1px solid #aa9fdc;padding:.6rem .8rem;border-radius:9px;
+    font:inherit;color:white;background:#15122e;margin-top:.3rem
+}
+#investigations input[type=checkbox] { width:1.2rem;height:1.2rem;margin-right:.6rem;vertical-align:middle }
+#investigations textarea { min-height:5rem;resize:vertical }
+#investigations .investigation-prompt { font-size:1.15rem;margin:0 }
+#investigations .grow-error {color:#ffcbca}
+#investigations p:empty {display:none}
+@media(max-width:760px){
+    #spotlightDock:not([hidden]) {flex-wrap:wrap}
+    #spotlightDock .dock-picker {flex:1 1 65%}
+    #spotlightDock button {min-height:36px;font-size:.85rem;padding:.36rem .55rem}
+}

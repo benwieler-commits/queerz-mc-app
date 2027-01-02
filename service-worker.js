@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'queerz-mc-v';
-const CACHE_NAME = CACHE_PREFIX + '2.2.0-r16.2';
+const CACHE_NAME = CACHE_PREFIX + '2.2.0-r17';
 const urlsToCache = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const urlsToCache = [
   './round.js',
   './rulings.js',
   './weakness.js',
+  './shared/inbox.js',
   './shared/actions.js',
   './shared/burnout.js',
   './shared/downtime.js',
