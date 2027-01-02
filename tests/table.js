@@ -245,6 +245,10 @@ async function run() {
         content.scrollTop === line && !mc.el('#scriptPanel').classList.contains('hidden'),
         'Spotlighting someone keeps the script open at the same line on a narrow screen');
     [...mc.w.document.querySelectorAll('#scriptTabs .tab-btn')].find(tab => tab.textContent === 'Scene 3').click();
+    check(content.textContent.includes('Sarah') && content.textContent.includes('Entry 3') &&
+        !mc.el('#enemySelect') && !mc.el('#scriptPanel .quick-status-btn.harmful'),
+        'The cellar investigation has journal clues and no active combat');
+    [...mc.w.document.querySelectorAll('#scriptTabs .tab-btn')].find(tab => tab.textContent === 'Scene 4').click();
     const hazard = mc.el('#scriptPanel .quick-status-btn.harmful');
     content.scrollTop = 270;
     const scenePosition = content.scrollTop;
@@ -303,7 +307,7 @@ async function run() {
     check(reopened.w.recentRolls.length === 3 && !reopened.el('.roll-notification'), 'An MC reload does not replay old prompts');
     const tab = (c, name) => [...c.w.document.querySelectorAll('#scriptTabs .tab-btn')]
         .find(button => button.textContent === name).click();
-    tab(reopened, 'Inner Space');
+    tab(reopened, 'Scene 5 · Inner Space');
     reopened.w.activateInnerSpace();
     reopened.w.adjustClock('youAreEnough', 3);
     check(reopened.el('.clock-total').textContent === '3 / 6' &&

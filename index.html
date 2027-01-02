@@ -34,7 +34,7 @@
                 <button class="header-btn" id="campaignSettingsBtn" title="Campaign Settings">⚙️ Settings</button>
                 <button class="header-btn" id="sessionMgmtBtn" title="Session Management">💾 Sessions</button>
                 <button class="header-btn" id="exportCampaignBtn" title="Export Campaign Progress">📤 Export</button>
-                <button id="importCampaignBtn" class="btn-import" onclick="importCampaignProgress()">📥 Import Campaign</button>
+                <button id="importCampaignBtn" class="btn-import" onclick="importCampaignProgress()">📥 Import progress</button>
             </div>
         </div>
         <form id="tableForm" aria-label="Multiplayer table">
@@ -63,6 +63,7 @@
                 <option value="">Select Campaign...</option>
             </select>
 
+            <button type="button" id="openChapters" class="grow-button" aria-haspopup="dialog">Import chapter</button>
             <label for="arcSelect">Arc:</label>
             <select class="styled-select" id="arcSelect">
                 <option value="arc-1">Arc 1</option>
@@ -76,6 +77,27 @@
             </select>
         </div>
     </header>
+
+    <dialog id="chapterLibrary" aria-labelledby="libraryTitle">
+        <div class="chapter-head">
+            <h2 id="libraryTitle">Chapter library</h2>
+            <button type="button" id="closeChapters">Close</button>
+        </div>
+        <p>Import one Markdown chapter. This library is shared by MC sessions in this browser. Keep the original file for other computers.</p>
+        <button type="button" id="chapterSample">Download Markdown template</button>
+        <label>Where should this chapter go?
+            <select id="chapterSlot"><option value="0">Independent campaign</option></select>
+        </label>
+        <label>Choose chapter (.md)<input id="chapterFile" type="file" accept=".md,text/markdown"></label>
+        <p role="status" id="chapterReport"></p>
+        <div id="chapterPreview"></div>
+        <div class="chapter-actions">
+            <button type="button" id="registerChapter" disabled>Register in this browser</button>
+            <button type="button" id="chapterJson" disabled>Download campaign JSON</button>
+        </div>
+        <h3>Local chapters</h3>
+        <div id="chapterList"></div>
+    </dialog>
 
     <!-- SPOTLIGHT BAR -->
     <section class="spotlight-bar">

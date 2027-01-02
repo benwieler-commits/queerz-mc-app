@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { changeEncounter, resolution, shiftPressure } from '../encounters.js';
 const load = name => JSON.parse(readFileSync('campaigns/'+name+'.json','utf8')).chapters[0];
 const chapter = load('jesters-last-laugh-campaign');
-const scene = chapter.scenes[2];
+const scene = chapter.scenes[3];
 const inner = chapter.innerSpace;
 const kaylin = load('campaign-chapter1-kaylin-vale');
 test('The apartment suspends both enemies and resuming restores both counters and the target',()=>{
@@ -26,7 +26,7 @@ test('The apartment suspends both enemies and resuming restores both counters an
 });
 test('Moves supply named, tiered Resist choices and the collective has a numeric limit',()=>{
     const [d,p]=scene.encounter.enemies;
-    assert.deepEqual(d.moves.flatMap(m=>m.statusApplied||[]),['self-doubting-1','mocked-1','insecure-2','restrained-3','brutally-honest-2']);
+    assert.deepEqual(d.moves.flatMap(m=>m.statusApplied||[]),['insecure-2','restrained-3','brutally-honest-2']);
     assert.equal(p.ignoranceLimit,3);
     assert.ok(p.moves.some(m=>m.statusApplied?.includes('overwhelmed-2')));
 });

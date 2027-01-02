@@ -1,5 +1,37 @@
 # QUEERZ! MC Companion — Deployment Package
 
+## V18 · Chapter library
+
+The Fallen Icons now opens with the full **Jester’s Last Laugh** narrative. The scouts and Danny’s early appearance are optional in Scene 2. Scene 3 covers Elevated, Sarah and the journal. The showdown is Scene 4. Scene 5 opens Inner Space in Queens in 1978. Use **Aftermath** to choose the ending and **Scaling** for group size. Chapter 2 offers the selected ending’s story tags for the MC to award. Tags with a tier in the manuscript retain their names. They do not silently modify a roll or apply a status.
+
+### Import a manuscript
+
+1. Open **Import chapter** by the Campaign menu. **Import progress** restores a saved session JSON separately. Export your progress before changing a live script. An existing save keeps its own checklist and per-tab notes. Start a fresh session to use the revised checklist.
+2. Choose **Independent campaign** for a new story or the specific Fallen Icons chapter for a revision. Download the Markdown template or the chapter’s editable outline. Keep the chapter title, scene numbers and opening letters intact. The linked outline carries the main narrative. The app keeps the registered artwork, audio, conditional material, follow-ups, checkpoints and mechanics unless you change supported controls.
+3. Choose a UTF-8 Markdown file with the .md extension. Expand the preview to review scenes, encounters, tags, notes, clocks and endings. Fix any errors in the manuscript and choose it again. Unmarked prose stays readable. The app cannot infer arbitrary mechanics from dialogue.
+4. Choose **Register in this browser**. Find independent stories under **Local** in Campaign. For a linked chapter, use The Fallen Icons and the normal chapter menu. Chapters unlock through previous outcomes. Chapter 2 requires openings 1A–1C and Chapter 3 requires 1A–1I. A local revision applies to all MC sessions in that browser and takes precedence over the deployed copy.
+5. Keep the source Markdown. The local list offers **Save Markdown** and **Restore bundled chapter** or **Remove**. Registration uses browser storage. Clearing site data removes those copies. Session exports contain progress, so bring the Markdown too when moving to another computer.
+
+### Add interactive controls
+
+The template shows where to put each line. Separate values with a vertical bar. For a new story, use consecutive scene numbers starting with 1. Use a final numbered Inner Space or a separate Inner Space heading. Under Resolution Paths use Success, Partial Success and Failure headings. Add Scaling and MC Notes sections as needed.
+
+| Example line | Effect |
+| --- | --- |
+| `@tags: Backstage pass \| Inside knowledge` | Set the scene or ending’s clickable tags. A bold Markdown bullet with an ongoing, temporary or environmental marker also creates a tag. |
+| `@guide: Offer a clue if the group stalls.` | Add guidance for the MC. |
+| `@location: The lobby` | Add a text location to broadcast. |
+| `@npcs: The host \| The manager` | Add named roles to broadcast. |
+| `@enemy: The guard \| 4` | Begin an enemy with a limit of 4. List every enemy when replacing a scene encounter. |
+| `@move: Slam the door \| shaken-2 \| The exit closes.` | Give the preceding enemy a Resist shortcut. |
+| `@clocks: Trust \| 6 \| Withdrawal \| 5` | Set two Inner Space tracks. Independent stories use the first for success and the second for partial. Confirm the actual outcome in Aftermath. |
+
+### Publish after a playtest
+
+**Download campaign JSON** creates the runtime file for review. For The Fallen Icons, replace the matching file in [campaigns](campaigns/) with that exact filename on a branch. For a new independent story, add the downloaded file there and append its filename to the array in [catalog.json](campaigns/catalog.json). For example, the template produces `["chapter-1-thelasttrain.json"]`. Only list reviewed exports. The catalog is for independent stories. A new linked arc or additional outcome logic requires a routing change.
+
+Review the diff and merge when ready. These files, including MC notes, are public when published with the site. Refresh the app and remove any local override to see the deployed chapter. No database rule changes are needed.
+
 ## V17 · Investigations and Q-Factor
 
 Use both V17 apps with the existing table rules. Keep the MC desk connected so it can receive questions and relay announcements.
@@ -87,7 +119,7 @@ Use the matching Player Companion branch for the [local multiplayer rehearsal](t
 
 - The roster uses Firebase identity and the selected character ID. A short suffix distinguishes identical names. Player-supplied tags are shown separately from the tags the MC controls.
 - The MC applies partial updates to the existing scene. The two roll views share the same ten most recent results per view. The underlying event list is retained in Firebase.
-- The script and Inner Space panel use the chapter's clock limits. Select the final outcome in Aftermath. Danny's partial outcome records the Chapter 2 Variation B handoff. Only the bundled chapters are playable here.
+- The script and Inner Space panel use the chapter's clock limits. Select the final outcome in Aftermath. Danny's partial outcome records the Chapter 2 Variation B handoff. You can also register local Markdown chapters from the chapter library.
 - Named saves and JSON exports include campaign, selected script tab, choices, clocks, encounter, downtime and player history. Loading one restores the MC's local state. Use Broadcast All to send the restored roster and selected scene. Manage live downtime separately.
 
 ### Release checklist
@@ -96,7 +128,7 @@ Use the matching Player Companion branch for the [local multiplayer rehearsal](t
 - Before switching, export sheets and campaign progress and back up current rules and data. Review [database.rules.json](database.rules.json) against any other apps using that project. It is a complete, default-deny ruleset for these apps. A permissive parent rule would grant access regardless of child restrictions.
 - The rules use anonymous Firebase Authentication. Under `tables/{code}`, the MC owns the broadcast and cloud campaigns. Members write their own summary and append their own rolls. Full backups stay at `users/{uid}`. A code is an invitation. Create a fresh table if a code is shared beyond your group.
 - Test both builds together on a separate Firebase project or the local emulators first. Verify joins, roll delivery, pause and rejoin from two player devices. For the live cutover, stop play and coordinate the rules and both app releases. Refresh both installed apps before creating a new table.
-- These rules disable the old shared paths. 2.1 clients will lose live synchronization after the cutover. Existing records remain in place. There is no automatic assignment of legacy data to a group. To continue an older local campaign, export it in standalone mode and use **Import Campaign** in the intended table. Check the roster before broadcasting.
+- These rules disable the old shared paths. 2.1 clients will lose live synchronization after the cutover. Existing records remain in place. There is no automatic assignment of legacy data to a group. To continue an older local campaign, export it in standalone mode and use **Import progress** in the intended table. Check the roster before broadcasting.
 - For rollback, restore the backed-up rules and matching app versions together. Keep new table data separate.
 
 ## Static hosting

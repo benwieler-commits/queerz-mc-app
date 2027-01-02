@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'queerz-mc-v';
-const CACHE_NAME = CACHE_PREFIX + '2.2.0-r17';
+const CACHE_NAME = CACHE_PREFIX + '2.2.0-r18';
 const urlsToCache = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const urlsToCache = [
   './rulings.js',
   './weakness.js',
   './shared/inbox.js',
+  './shared/chapters.js',
+  './shared/chapter-library.js',
   './shared/actions.js',
   './shared/burnout.js',
   './shared/downtime.js',
@@ -20,6 +22,7 @@ const urlsToCache = [
   './shared/move-rewards.js',
   './shared/online.css',
   './shared/progression.js',
+  './campaigns/catalog.json',
   './campaigns/campaign-chapter1-kaylin-vale.json',
   './campaigns/jesters-last-laugh-campaign.json',
   './campaigns/the-champions-last-stand-campaign.json',
@@ -59,6 +62,18 @@ self.addEventListener('install', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
+  // Campaign data may be revised without an app release.
+  if(url.href.startsWith(self.registration.scope+'campaigns/') && url.pathname.endsWith('.json')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE_NAME);
+      try{
+        const fresh=await fetch(event.request,{cache:'no-cache'});
+        if(fresh.ok && fresh.type==='basic')await cache.put(event.request,fresh.clone()).catch(()=>{});
+        return fresh;
+      }catch{return (await cache.match(event.request))||Response.error();}
+    })());
+    return;
+  }
   event.respondWith(
     caches.open(CACHE_NAME).then(cache => cache.match(event.request))
       .then((response) => {

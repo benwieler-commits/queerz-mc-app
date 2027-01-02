@@ -48,7 +48,10 @@ const id=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const list=ix=>ix.map(i=>icons[i]).join(', ')||'None';
 function append(scene,...parts){scene.content+=[...parts].filter(Boolean).map(p=>'\n\n'+p).join('');}
 export function resolveCampaign(base,pack,arc,n,flags={}) {
-    if(n===1)return base;
+    if(n===1){
+        const end=base.chapters[0].aftermath.outcomes.find(o=>o.condition===arc.results[1]);
+        return end?{...base,storyTags:{...base.storyTags,aftermath:end.tags}}:base;
+    }
     const {allies,partial,foes,letter}=route(arc,n);
     const x=structuredClone(pack[n-2]),c=x.chapters[0],m=x.continuity;
     const scenes=c.scenes, ends=c.aftermath.outcomes;
@@ -162,11 +165,8 @@ export function resolveCampaign(base,pack,arc,n,flags={}) {
     const chosen=ends.find(o=>o.condition===arc.results[n]);
     if(chosen)x.storyTags.aftermath=chosen.tags;
     if(n===2){
-        // Use the displayed Chapter 1 consequences rather than internal tag IDs.
-        const consequences=base.storyTags?.consequences||[];
-        const prior={redeemed:['Danny Becomes Ally','Tough Crowd Freed',"Moretti's Safe Space"],
-            partial:['Tough Crowd Freed'],lost:['Danny Becomes Enemy','Tough Crowd Still Loyal',"Moretti's Danger Zone"]};
-        x.storyTags.previous=prior[arc.results[1]].filter(tag=>consequences.includes(tag));
+        const outcome=base.chapters[0].aftermath.outcomes.find(o=>o.condition===arc.results[1]);
+        x.storyTags.previous=[...(outcome?.tags||[])];
     }
     if(n>2){
         const previous=resolveCampaign(base,pack,arc,n-1,arc.pages[n-1]?.script?.flags);
