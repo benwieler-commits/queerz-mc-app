@@ -73,6 +73,37 @@ const CORE_MOVES_REFERENCE = {
 // ===================================
 
 let players = [];
+// A character ID identifies an export, not the person who owns a Firebase login.
+// Never give a new login another seat's pending requests, tags or roll ownership.
+let hiddenSeats = [];
+const revealedSeats = new WeakSet();
+function findSeat(uid) {
+    return players.find(p => p.sessionId === uid) || hiddenSeats.find(p => p.sessionId === uid);
+}
+function reconcileSeats() {
+    if (!activeTable?.online || !connections) return false;
+    const selected = players[activePlayerIndex];
+    const returning = hiddenSeats.filter(p => presence(p) === 'Online' ||
+        (linkedSheets.has(p.sessionId) && linkedSheets.get(p.sessionId).characterId !== p.characterId));
+    if (returning.length) {
+        hiddenSeats = hiddenSeats.filter(p => !returning.includes(p));
+        players.push(...returning);
+    }
+    const online = new Set();
+    for (const p of players) {
+        if (presence(p) === 'Online' && p.characterId) {
+            online.add(p.characterId);
+            revealedSeats.delete(p);
+        }
+    }
+    const stale = players.filter(p => online.has(p.characterId) && !revealedSeats.has(p) &&
+        linkedSheets.get(p.sessionId)?.characterId === p.characterId && presence(p) === 'Away');
+    if (!stale.length && !returning.length) return false;
+    hiddenSeats.push(...stale);
+    players = players.filter(p => !stale.includes(p));
+    activePlayerIndex = selected ? players.indexOf(selected) : -1;
+    return true;
+}
 let activePlayerIndex = -1;
 let currentCampaignId = null;
 let awardGroup = 0;
@@ -181,6 +212,13 @@ function seatLabel(player) {
 }
 
 function refreshPresence() {
+    if (reconcileSeats()) {
+        renderPlayers();
+        renderDowntime();
+        renderPlayerOverview();
+        broadcastTagsOnly();
+        return;
+    }
     for (const badge of document.querySelectorAll('#spotlightPlayers .seat-state')) {
         const state = presence(players[Number(badge.dataset.seat)]);
         badge.textContent = state;
@@ -204,7 +242,11 @@ function playerLabel(player) {
 // several people, or change when someone edits their character.
 function syncPlayer(uid, data) {
     const name = data.name || 'Unnamed Character';
-    let player = players.find(p => p.sessionId === uid);
+    let player = findSeat(uid);
+    if (player && hiddenSeats.includes(player) && player.characterId !== data.characterId) {
+        hiddenSeats = hiddenSeats.filter(p => p !== player);
+        players.push(player);
+    }
     if (!player) {
         // Adopt an existing manual/legacy slot at most once.
         player = players.find(p => !p.sessionId && p.name === name);
@@ -261,6 +303,7 @@ function setupPlayerListener() {
         const previousCount = players.length;
         players = players.filter(p => !p.sessionId || Object.prototype.hasOwnProperty.call(roster, p.sessionId));
         activePlayerIndex = selected ? players.indexOf(selected) : -1;
+        hiddenSeats = hiddenSeats.filter(p => Object.prototype.hasOwnProperty.call(roster, p.sessionId));
         const left = previousCount !== players.length;
         for (const [uid, stop] of rollSubscriptions) {
             if (!roster[uid]) {
@@ -275,14 +318,15 @@ function setupPlayerListener() {
             if (!rollSubscriptions.has(uid)) {
                 const stop = listenToPlayerRolls(uid, (rows, initial) => {
                     // A session load can replace the player object.
-                    const current = players.find(p => p.sessionId === uid);
+                    const current = findSeat(uid);
                     if (current) receiveRolls(current, rows, initial);
                 });
                 rollSubscriptions.set(uid, stop);
             }
         }
+        const changed = reconcileSeats();
         renderDowntime();
-        if (left) broadcastTagsOnly();
+        if (left || changed) broadcastTagsOnly();
         first = false;
         renderPlayers();
         renderPlayerOverview();
@@ -405,6 +449,7 @@ function switchWorkspace(table, defaults) {
     savedSessions = [];
     currentSession = { name: 'Default Session' };
     players = [];
+    hiddenSeats = [];
     checkpoints = [];
     recentRolls = [];
     loadFromLocalStorage();
@@ -457,7 +502,7 @@ function captureSession(name = currentSession.name) {
     return {
         fallenIcons: copy(arc),
         name, campaign: { id: currentCampaignId, arc: currentArc, chapter: currentChapter },
-        players, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
+        players, hiddenSeats, checkpoints, counters, encounterState, recentRolls, activePlayerIndex,
         script: currentScriptState, usedTags, downtime: isDowntimeActive,
         media: ['environmentSelect', 'npcSelect', 'musicSelect'].map(id => document.getElementById(id)?.value || ''),
         clocks: { active, youAreEnough, proveYourWorth }
@@ -477,7 +522,14 @@ function restoreSession(saved) {
     currentArc = state.campaign?.arc || 'arc-1';
     currentChapter = Number(state.campaign?.chapter) || 1;
     players = state.players || [];
+    const known = new Set(players.map(p => p.sessionId));
+    hiddenSeats = (Array.isArray(state.hiddenSeats) ? state.hiddenSeats : []).filter(p => {
+        if (!p?.sessionId || known.has(p.sessionId) || !p.tags || !Array.isArray(p.rolls)) return false;
+        known.add(p.sessionId);
+        return true;
+    });
     activePlayerIndex = players[state.activePlayerIndex] ? state.activePlayerIndex : -1;
+    reconcileSeats();
     recentRolls = state.recentRolls || [];
     checkpoints = state.checkpoints || [];
     counters = state.counters || { ignorance: { current: 0 }, acceptance: { current: 0 }, rejection: { current: 0 } };
@@ -1983,6 +2035,9 @@ function renderPlayers() {
     const spotlightPlayers = document.getElementById('spotlightPlayers');
     if (!spotlightPlayers) return;
 
+    const reveal = desk('revealAway');
+    reveal.hidden = !hiddenSeats.length;
+    reveal.textContent = 'Show hidden (' + hiddenSeats.length + ')';
     const addBtn = spotlightPlayers.querySelector('.add-btn');
     spotlightPlayers.innerHTML = '';
 
@@ -2037,6 +2092,19 @@ function addPlayer(name) {
 }
 
 function removePlayer(index) {
+    const player = players[index];
+    if (presence(player) === 'Away') {
+        if (!confirm('Hide the away seat for ' + playerLabel(player) +
+            '? Its history stays on this desk. It will return when that login reconnects.')) return;
+        const selected = getSelectedPlayer();
+        hiddenSeats.push(player);
+        players.splice(index, 1);
+        activePlayerIndex = selected ? players.indexOf(selected) : -1;
+        renderPlayers();
+        renderDowntime();
+        broadcastTagsOnly();
+        return;
+    }
     if (confirm(`Remove ${players[index].name}?`)) {
         players.splice(index, 1);
         if (activePlayerIndex === index) {
@@ -3316,6 +3384,14 @@ window.deleteSession = function(index) {
 
 function setupEventListeners() {
     // Player management
+    desk('revealAway').addEventListener('click', () => {
+        for (const p of hiddenSeats) revealedSeats.add(p);
+        players.push(...hiddenSeats);
+        hiddenSeats = [];
+        renderPlayers();
+        renderDowntime();
+        renderPlayerOverview();
+    });
     const addPlayerBtn = document.getElementById('addPlayerBtn');
     const playerModal = document.getElementById('playerModal');
     const closePlayerModalBtn = document.getElementById('closePlayerModalBtn');

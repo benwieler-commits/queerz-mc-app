@@ -3214,3 +3214,6 @@ body:has(#scriptPanel:not(.hidden)) #spotlightDock{display:none}
 .spotlight-players .seat-state[hidden] { display: none; }
 .spotlight-players .seat-state[data-state="Online"] { background: #a7f4de; color: #093f39; }
 .spotlight-players .seat-state[data-state="Away"] { background: #ffe097; color: #462407; }
+
+.spotlight-actions { flex-wrap: wrap; }
+#revealAway[hidden] { display: none; }

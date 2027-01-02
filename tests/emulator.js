@@ -367,6 +367,29 @@ async function run() {
     await until(() => stateOf(y) === 'Online' && y.el('#syncBadge').textContent === 'Live sync', 'Rejoin after group request');
     check(y.el('#requestedMove').hidden && b.el('#dockMove').textContent === 'Requests (2)' && !errors.length,
         'The returning player does not inherit a group request issued while away');
+    // An old browser disconnects without pressing Leave. Open the identical export
+    // on a new login while another player with the very same name is online.
+    y.click('#exportBtn');
+    const saved = await y.w.exported.text();
+    const oldUid = y.w.currentUserId;
+    await y.w.setTestOnline(false);
+    await until(() => stateOf(y) === 'Away', 'Disconnect before importing elsewhere');
+    const other = await open('player');
+    other.click('#pasteCharacter');
+    other.edit('#pasteText', saved);
+    other.click('#pasteDialog button[type="submit"]');
+    await join(other, target);
+    await until(() => stateOf(other) === 'Online', 'New browser seat');
+    check(b.w.players.length === 3 && stateOf(x) === 'Online' &&
+        !b.w.players.some(p => p.sessionId === oldUid) && other.w.currentUserId !== oldUid,
+        'A matching away copy is hidden while a distinct namesake remains online');
+    check(!other.w.characterData.currentStatuses.length && other.el('#requestedMove').hidden,
+        'A new login inherits no private requests from another login');
+    await y.w.setTestOnline(true);
+    await until(() => stateOf(y) === 'Online', 'Reconnect original browser');
+    check(b.w.players.length === 4 && stateOf(other) === 'Online' && !errors.length,
+        'Two concurrent logins stay distinct even when both use the same export');
+
 
 }
 
